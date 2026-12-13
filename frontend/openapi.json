@@ -1,0 +1,127 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EduSmart ENSPD",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "santé"
+        ],
+        "summary": "Health",
+        "description": "Le processus répond (n'interroge pas la base).",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "santé"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Ready": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "base": {
+            "type": "boolean",
+            "title": "Base"
+          },
+          "sauvegardes_ecriture": {
+            "type": "boolean",
+            "title": "Sauvegardes Ecriture"
+          },
+          "derniere_sauvegarde_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Sauvegarde H"
+          },
+          "ia_configuree": {
+            "type": "boolean",
+            "title": "Ia Configuree"
+          },
+          "avertissements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avertissements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "base",
+          "sauvegardes_ecriture",
+          "derniere_sauvegarde_h",
+          "ia_configuree",
+          "avertissements"
+        ],
+        "title": "Ready"
+      }
+    }
+  }
+}
