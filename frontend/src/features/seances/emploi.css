@@ -1,0 +1,56 @@
+/* Emploi du temps : semaine, bloc fort (prochaine séance), jours et séances. */
+.e-semaine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.e-semaine > p { flex: 1; margin: 0; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+.e-fleche { inline-size: 48px; block-size: 48px; border: 1px solid var(--trait-champ); border-radius: 10px; }
+.e-retour { inline-size: 100%; }
+
+/* Bloc fort : le seul de l'écran. */
+.e-bloc { display: grid; gap: 16px; padding: 22px 20px; border-radius: 16px; background: var(--bloc); color: var(--bloc-texte); }
+.e-bloc__texte { display: grid; gap: 6px; }
+.e-bloc__texte p { margin: 0; color: var(--bloc-texte-2); }
+.e-bloc__texte p:first-child { color: var(--cyan); font-weight: 650; }
+.e-bloc h2 { font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.e-chiffres {
+  display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none;
+  background: var(--bloc-voile); border: 1px solid var(--bloc-trait); border-radius: 14px;
+}
+.e-chiffres li { display: grid; padding: 12px 14px; color: var(--bloc-texte-2); font-size: 13px; }
+.e-chiffres li + li { border-inline-start: 1px solid var(--bloc-trait); }
+.e-chiffres strong {
+  font-family: var(--titre); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--bloc-texte);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.e-jours { display: grid; gap: 14px; }
+.e-jour { display: grid; gap: 8px; }
+.e-jour h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 700; }
+.e-auj { padding: 2px 8px; border-radius: 8px; background: var(--cyan-pale); color: var(--cyan-profond); font-size: 12.5px; font-weight: 650; }
+.e-vide { margin: 0; padding: 12px 14px; border: 1px dashed var(--trait); border-radius: 14px; font-size: 14px; }
+.e-seances { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.e-seance {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 14px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 14px;
+}
+.e-jour[data-aujourdhui] .e-seance { border-color: var(--cyan); }
+.e-heure { display: grid; align-content: start; gap: 2px; margin: 0; padding-inline-end: 14px; border-inline-end: 1px solid var(--trait); font-variant-numeric: tabular-nums; }
+.e-heure time:first-child { font-weight: 700; }
+.e-heure time:last-child { color: var(--texte-2); font-size: 13.5px; }
+.e-corps { display: grid; gap: 4px; min-inline-size: 0; }
+.e-corps p { margin: 0; }
+.e-titre { display: flex; align-items: baseline; gap: 8px; }
+.e-type { flex: none; padding: 1px 6px; border-radius: 8px; background: var(--encre); color: var(--sur-encre); font-size: 12px; font-weight: 700; }
+.e-intitule { font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.e-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--texte-2); font-size: 13.5px; }
+.e-mode { display: inline-flex; align-items: center; gap: 4px; }
+.e-mode svg { inline-size: 16px; block-size: 16px; }
+.e-motif { color: var(--texte-2); font-size: 13.5px; font-style: italic; }
+.e-motif--annulee { color: var(--danger); font-style: normal; font-weight: 600; }
+.e-seance[data-annulee] .e-intitule { text-decoration: line-through; color: var(--texte-2); }
+
+@media (min-width: 720px) {
+  .e-retour { inline-size: auto; }
+  .e-semaine > p { flex: 0 1 auto; min-inline-size: 260px; }
+  .e-bloc { grid-template-columns: 1fr minmax(260px, auto); align-items: end; padding: 26px 28px; }
+  .e-bloc h2 { font-size: 32px; }
+  .e-jours { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+}

@@ -55,7 +55,7 @@ type Entree = { label: string; court: string; icone: Icon; vers?: string };
 const navEtudiant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
   { label: "Mes cours", court: "Cours", icone: BookOpenText, vers: "/programme" },
-  { label: "Emploi du temps", court: "Planning", icone: CalendarDots },
+  { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
   { label: "Contrôles continus", court: "CC", icone: Exam },
   { label: "Résultats", court: "Notes", icone: ChartBar },
   { label: "Présences", court: "Présences", icone: UserCheck },
@@ -63,6 +63,7 @@ const navEtudiant: Entree[] = [
 const navGestion: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
   { label: "Programme", court: "Programme", icone: BookOpenText, vers: "/programme" },
+  { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
 ];
 // Scolarité et administrateur : la grille des enseignements (SPEC F2).
 const navReferentiel: Entree[] = [
@@ -70,9 +71,9 @@ const navReferentiel: Entree[] = [
   { label: "Grille", court: "Grille", icone: Table, vers: "/grille" },
 ];
 const navEnseignant: Entree[] = [
-  { label: "Accueil", court: "Accueil", icone: House },
+  { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
   { label: "Mes EC", court: "EC", icone: BookOpenText },
-  { label: "Emploi du temps", court: "Planning", icone: CalendarDots },
+  { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
   { label: "Évaluations", court: "Évals", icone: Exam },
   { label: "Présences", court: "Présences", icone: UserCheck },
   { label: "Résultats", court: "Notes", icone: ChartBar },
