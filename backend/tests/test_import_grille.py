@@ -39,6 +39,11 @@ def analyse(lignes):
         return import_grille.analyser(s, import_grille.lire(classeur(lignes)))
 
 
+def analyse_fichier(contenu: bytes):
+    with Session(db.engine) as s:
+        return import_grille.analyser(s, import_grille.lire(contenu))
+
+
 def erreurs(lignes) -> list[str]:
     return [e for x in analyse(lignes) for e in x.erreurs]
 
@@ -115,6 +120,29 @@ def test_zero_a_la_place_de_o(base):
         ),  # fmt: skip
     ]
     assert "Code UE « EPD-TC0402 » : zéro à la place de la lettre O ?" in erreurs(lignes)
+
+
+def test_grille_demo_git_recopiee_du_pdf(base):
+    """Le fichier de démonstration GIT : ses anomalies réelles sont toutes signalées."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from grille_demo_git import ENTETE as ENTETE_DEMO
+    from grille_demo_git import lignes as lignes_demo
+
+    analysees = analyse_fichier(classeur(lignes_demo(), entete=ENTETE_DEMO))
+    signalees = {(x.code_ec, e) for x in analysees for e in x.erreurs}
+    attendues = {
+        ("EPD-GIT-3012", "TH manquant."),  # p. 60
+        ("EPD-GIT-3021", "Code UE « EPD-GIT 309 » mal formé (espace, minuscule ou tiret en trop)."),
+        ("EPD-TC0-4011", "Code UE « EPD-TC0-401 » : zéro à la place de la lettre O ?"),  # p. 62
+        ("EPD-GIT-4031", "Crédits de l'EC manquants."),
+        ("EPD-GIT-4121", "TH 45 différent de CM+TD+TP+TPE (40)."),
+        ("EPD-GIT-4042", "TH 45 différent de CM+TD+TP+TPE (50)."),
+        ("EPD-GIT-4122", "Code UE EPD-GIT-412 utilisé pour plusieurs UE dans la même filière."),
+    }
+    assert attendues <= signalees, attendues - signalees
 
 
 def test_code_ec_identique_a_un_code_d_ue(base):

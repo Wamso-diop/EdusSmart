@@ -25,6 +25,8 @@ Ces cas serviront aussi de jeu d'essai pour l'écran d'anomalies de l'import (SP
 ## Valeurs manquantes ou incohérentes
 - p. 60 : EPD-GIT-3012 (GL, S5), TH absent.
 - p. 62 : EPD-GIT-4031 (GL, S7), crédits absents.
+- p. 62 : EPD-GIT-4121 (GL, S7, Ingénierie et conception logicielle), TH 45 pour CM+TD+TP+TPE = 40 ; EPD-GIT-4042 (Bases de données avancées), TH 45 pour 50. Relevé le 14/12/2026 en recopiant la grille GL.
+- p. 63 : GL S8, la ligne « TOTAL PAR PARCOURS » (CM 248, TD 60, TP 98) ne correspond pas à ses EC (239, 62, 105).
 - p. 123 à 133 : IPME et Génie climatique, totaux CM/TD/TP vides ; S6 IPME sans total.
 - p. 128 : Mémoire et Stage (IPME, S10), la colonne TI contient 15 et 12 (crédits recopiés).
 - p. 132, 133 : Génie climatique S8 et S9 incomplets (UE à 8 et 16 crédits avec un seul EC listé).

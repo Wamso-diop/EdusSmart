@@ -196,11 +196,11 @@ def analyser(session: Session, lignes: list[LigneGrille]) -> list[LigneGrille]:
         for nom, code in (("UE", ligne.code_ue), ("EC", ligne.code_ec)):
             if not code:
                 continue
-            if not CODE.match(code):
-                e.append(f"Code {nom} « {code} » mal formé (espace, minuscule ou tiret en trop).")
-            elif (m := re.match(r"^([A-Z-]*[A-Z])0", code)) and f"{m[1]}O" in prefixes:
-                # EPD-TC0401 : zéro tapé à la place du O, alors qu'EPD-TCO existe dans la grille.
+            if (m := re.match(r"^([A-Z-]*[A-Z])0", code)) and f"{m[1]}O" in prefixes:
+                # EPD-TC0-401 : zéro tapé à la place du O, alors qu'EPD-TCO existe dans la grille.
                 e.append(f"Code {nom} « {code} » : zéro à la place de la lettre O ?")
+            elif not CODE.match(code):
+                e.append(f"Code {nom} « {code} » mal formé (espace, minuscule ou tiret en trop).")
 
         if ligne.th is None:
             e.append("TH manquant.")
