@@ -57,10 +57,645 @@
           }
         }
       }
+    },
+    "/auth/connexion": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Connexion",
+        "operationId": "connexion_auth_connexion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Connexion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/rafraichir": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Rafraichir",
+        "operationId": "rafraichir_auth_rafraichir_post",
+        "parameters": [
+          {
+            "name": "edusmart_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edusmart Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverte"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/auth/deconnexion": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Deconnexion",
+        "operationId": "deconnexion_auth_deconnexion_post",
+        "parameters": [
+          {
+            "name": "edusmart_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edusmart Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/mot-de-passe": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Mot De Passe",
+        "operationId": "mot_de_passe_auth_mot_de_passe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangementMotDePasse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/moi": {
+      "get": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Moi",
+        "operationId": "moi_auth_moi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurPublic"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comptes/import": {
+      "post": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Importer",
+        "description": "Avec apercu=true : rapport ligne par ligne, rien n'est créé. Sinon : tout ou rien.",
+        "operationId": "importer_comptes_import_post",
+        "parameters": [
+          {
+            "name": "apercu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Apercu"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importer_comptes_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultatImport"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RapportImport"
+                    }
+                  ],
+                  "title": "Response Importer Comptes Import Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportImport"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/comptes/reinitialiser": {
+      "post": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Reinitialiser",
+        "description": "Mot de passe oublié : nouveau mot de passe provisoire, toutes les sessions fermées.",
+        "operationId": "reinitialiser_comptes_reinitialiser_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeReinitialisation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reinitialisation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Body_importer_comptes_import_post": {
+        "properties": {
+          "fichier": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Fichier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fichier"
+        ],
+        "title": "Body_importer_comptes_import_post"
+      },
+      "ChangementMotDePasse": {
+        "properties": {
+          "actuel": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Actuel"
+          },
+          "nouveau": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Nouveau"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actuel",
+          "nouveau"
+        ],
+        "title": "ChangementMotDePasse"
+      },
+      "Connexion": {
+        "properties": {
+          "identifiant": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Identifiant"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Mot De Passe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifiant",
+          "mot_de_passe"
+        ],
+        "title": "Connexion"
+      },
+      "DemandeReinitialisation": {
+        "properties": {
+          "identifiant": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Identifiant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifiant"
+        ],
+        "title": "DemandeReinitialisation"
+      },
+      "Erreur": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Erreur"
+      },
+      "ErreurReponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/Erreur"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErreurReponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -73,6 +708,95 @@
           "status"
         ],
         "title": "Health"
+      },
+      "LigneRapport": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "erreurs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erreurs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero",
+          "matricule",
+          "nom",
+          "prenom",
+          "email",
+          "roles",
+          "erreurs"
+        ],
+        "title": "LigneRapport"
+      },
+      "RapportImport": {
+        "properties": {
+          "valide": {
+            "type": "boolean",
+            "title": "Valide"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneRapport"
+            },
+            "type": "array",
+            "title": "Lignes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valide",
+          "total",
+          "lignes"
+        ],
+        "title": "RapportImport"
       },
       "Ready": {
         "properties": {
@@ -121,6 +845,198 @@
           "avertissements"
         ],
         "title": "Ready"
+      },
+      "Reinitialisation": {
+        "properties": {
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "mot_de_passe_provisoire": {
+            "type": "string",
+            "title": "Mot De Passe Provisoire"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricule",
+          "email",
+          "nom",
+          "prenom",
+          "mot_de_passe_provisoire"
+        ],
+        "title": "Reinitialisation"
+      },
+      "ResultatImport": {
+        "properties": {
+          "crees": {
+            "type": "integer",
+            "title": "Crees"
+          },
+          "nom_fichier": {
+            "type": "string",
+            "title": "Nom Fichier"
+          },
+          "fiche_xlsx_base64": {
+            "type": "string",
+            "title": "Fiche Xlsx Base64"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crees",
+          "nom_fichier",
+          "fiche_xlsx_base64"
+        ],
+        "title": "ResultatImport"
+      },
+      "SessionOuverte": {
+        "properties": {
+          "jeton_acces": {
+            "type": "string",
+            "title": "Jeton Acces"
+          },
+          "expire_dans": {
+            "type": "integer",
+            "title": "Expire Dans"
+          },
+          "utilisateur": {
+            "$ref": "#/components/schemas/UtilisateurPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeton_acces",
+          "expire_dans",
+          "utilisateur"
+        ],
+        "title": "SessionOuverte"
+      },
+      "UtilisateurPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "doit_changer_mdp": {
+            "type": "boolean",
+            "title": "Doit Changer Mdp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "matricule",
+          "email",
+          "nom",
+          "prenom",
+          "roles",
+          "doit_changer_mdp"
+        ],
+        "title": "UtilisateurPublic"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

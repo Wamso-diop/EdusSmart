@@ -8,11 +8,6 @@ const SHOTS = "../docs/preuves/captures/etape-1";
 
 const etats: Record<string, string> = {
   accueil: "maquette=accueil",
-  connexion: "maquette=connexion",
-  "connexion-erreur": "maquette=connexion&etat=erreur",
-  "activation-1": "maquette=connexion&vue=activation&etape=1",
-  "activation-2": "maquette=connexion&vue=activation&etape=2",
-  "activation-3": "maquette=connexion&vue=activation&etape=3",
   "cc-unique": "maquette=cc",
   "cc-multiple": "maquette=cc&q=multiple",
   "cc-redigee": "maquette=cc&q=redigee",

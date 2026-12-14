@@ -8,6 +8,7 @@ import {
   FileText,
   Users,
 } from "@phosphor-icons/react";
+import { useSession } from "@/features/auth/session";
 import { Coquille } from "./Coquille";
 import "./enseignant.css";
 import {
@@ -20,10 +21,11 @@ import {
 const fr = (n: number) => n.toLocaleString("fr-FR");
 
 export default function Enseignant() {
+  const nom = useSession((s) => (s.utilisateur ? `${s.utilisateur.prenom} ${s.utilisateur.nom}`.trim() : undefined));
   return (
     <Coquille actif="Accueil" role="enseignant">
       <div className="m-salut">
-        <h1>Bonjour, Dr Ngo Nlend</h1>
+        <h1>Bonjour, {nom ?? "Dr Ngo Nlend"}</h1>
         <p>
           Lundi 14 décembre. {c.total} copies à valider.
         </p>

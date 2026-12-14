@@ -1,11 +1,22 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { rafraichir, rolePrincipal, useSession } from "@/features/auth/session";
 import { api } from "@/lib/api/client";
 import { type ApiStatus, statusLabel } from "@/lib/api/status";
 
-// shortcut: maquettes de l'étape 1 (?maquette=…), chargées à la demande ; à retirer quand les vraies routes existent.
+// Chaque écran est chargé à la demande (bundle initial < 250 Ko, CLAUDE.md règle 3).
+const Connexion = lazy(() => import("@/features/auth/Connexion"));
+const PremierMotDePasse = lazy(() => import("@/features/auth/PremierMotDePasse"));
+const Comptes = lazy(() => import("@/features/comptes/Comptes"));
+const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
+// shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
+// jusqu'à ce que les étapes 3 à 7 les branchent sur l'API.
+const AccueilEtudiant = lazy(() => import("@/prototypes/Accueil"));
+const AccueilEnseignant = lazy(() => import("@/prototypes/Enseignant"));
+
+// shortcut: maquettes de l'étape 1 (?maquette=…) ; chacune disparaît quand son écran réel existe.
 const maquettes = {
   accueil: lazy(() => import("@/prototypes/Accueil")),
-  connexion: lazy(() => import("@/prototypes/Connexion")),
   cc: lazy(() => import("@/prototypes/Cc")),
   resultat: lazy(() => import("@/prototypes/Resultat")),
   salle: lazy(() => import("@/prototypes/Salle")),
@@ -22,10 +33,62 @@ export default function App() {
       </Suspense>
     );
   }
-  return <Statut />;
+  return (
+    <BrowserRouter>
+      <Suspense>
+        <Routes>
+          <Route path="/connexion" element={<AvecSession><Connexion /></AvecSession>} />
+          <Route path="/premier-mot-de-passe" element={<AvecSession><PremierMotDePasse /></AvecSession>} />
+          <Route path="/statut" element={<Statut />} />
+          <Route path="/" element={<Protege><AccueilSelonRole /></Protege>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
 }
 
-// Page provisoire de l'étape 0, sans style.
+/** Attend de savoir si une session existe (cookie de rafraîchissement) avant d'afficher. */
+function AvecSession({ children }: { children: ReactNode }) {
+  const pret = useSession((s) => s.pret);
+  useEffect(() => {
+    if (!useSession.getState().pret) rafraichir();
+  }, []);
+  return pret ? children : null;
+}
+
+function Protege({ children }: { children: ReactNode }) {
+  const utilisateur = useSession((s) => s.utilisateur);
+  return (
+    <AvecSession>
+      {!utilisateur ? (
+        <Navigate to="/connexion" replace />
+      ) : utilisateur.doit_changer_mdp ? (
+        <Navigate to="/premier-mot-de-passe" replace />
+      ) : (
+        children
+      )}
+    </AvecSession>
+  );
+}
+
+function AccueilSelonRole() {
+  const utilisateur = useSession((s) => s.utilisateur)!;
+  switch (rolePrincipal(utilisateur)) {
+    case "admin":
+    case "scolarite":
+      return <Comptes />;
+    case "chef_departement":
+    case "resp_filiere":
+      return <AccueilResponsable />;
+    case "enseignant":
+      return <AccueilEnseignant />;
+    default:
+      return <AccueilEtudiant />;
+  }
+}
+
+// Page technique de l'étape 0 (état de l'API), sans style.
 function Statut() {
   const [status, setStatus] = useState<ApiStatus>("chargement");
 

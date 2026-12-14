@@ -25,7 +25,27 @@ def test_migrations_up_down_up(settings):
     command.downgrade(cfg, "base")
     command.upgrade(cfg, "head")
     with db.engine.connect() as con:
-        assert con.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0001"
+        assert con.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0002"
+
+
+def test_migration_matches_models(settings):
+    """La migration écrite à la main crée exactement le schéma des modèles."""
+    from alembic import command
+    from alembic.autogenerate import compare_metadata
+    from alembic.config import Config
+    from alembic.migration import MigrationContext
+    from sqlmodel import SQLModel
+
+    import app.models  # noqa: F401
+
+    cfg = Config("alembic.ini")
+    cfg.attributes["url"] = settings.database_url
+    command.upgrade(cfg, "head")
+    with db.engine.connect() as con:
+        ecarts = compare_metadata(MigrationContext.configure(con), SQLModel.metadata)
+        roles = con.execute(text("SELECT code FROM role ORDER BY id")).scalars().all()
+    assert ecarts == []
+    assert roles == list(app.models.ROLES)
 
 
 def test_sql_parameters_never_logged(settings):

@@ -11,6 +11,7 @@ import {
   UserCheck,
   VideoCamera,
 } from "@phosphor-icons/react";
+import { useSession } from "@/features/auth/session";
 import { Coquille } from "./Coquille";
 import {
   DUREE_JOURNEE,
@@ -38,11 +39,12 @@ const initiales = (nom: string) =>
     .join("");
 
 export default function Accueil() {
+  const prenom = useSession((s) => s.utilisateur?.prenom || undefined);
   const prochaine = journee.find((s) => s.etat === "a-venir")!;
   return (
     <Coquille actif="Accueil">
       <div className="m-salut">
-        <h1>Bonjour, {etudiant.prenom}</h1>
+        <h1>Bonjour, {prenom ?? etudiant.prenom}</h1>
         <p>
           Lundi 14 décembre. Trois séances et un contrôle continu aujourd'hui.
         </p>

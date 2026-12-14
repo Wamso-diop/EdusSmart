@@ -7,7 +7,7 @@ for (const scheme of ["light", "dark"] as const) {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     await page.emulateMedia({ colorScheme: scheme });
-    await page.goto("/");
+    await page.goto("/statut");
     await expect(page.getByRole("heading", { name: "EduSmart ENSPD" })).toBeVisible();
     await expect(page.getByRole("status")).toHaveText("Serveur joignable");
     expect(errors, "aucune violation CSP ni erreur console").toEqual([]);
@@ -17,7 +17,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 test("API coupée : message clair, pas d'écran blanc", async ({ page }) => {
   await page.route("**/api/health", (r) => r.abort("internetdisconnected"));
-  await page.goto("/");
+  await page.goto("/statut");
   await expect(page.getByRole("status")).toHaveText(/Serveur injoignable/);
 });
 

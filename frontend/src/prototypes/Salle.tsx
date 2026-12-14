@@ -21,8 +21,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { CameroonFlag } from "@/components/CameroonFlag";
-import "./base.css";
-import "./maquette.css";
+import "@/styles/composants.css";
 import "./salle.css";
 import { etudiant, profil, salle as s } from "./data";
 

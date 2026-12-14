@@ -93,11 +93,14 @@ def test_settings_validation():
     with pytest.raises(ValueError):
         Settings(env="production", _env_file=None)  # faute de frappe refusée
     with pytest.raises(ValueError, match="FRONTEND_ORIGIN"):
-        Settings(frontend_origin="*", _env_file=None)
+        Settings(env="dev", frontend_origin="*", _env_file=None)
     with pytest.raises(ValueError):
         Settings(backup_hour=24, _env_file=None)
-    a, b = Settings(_env_file=None), Settings(_env_file=None)
+    a, b = Settings(env="dev", _env_file=None), Settings(env="dev", _env_file=None)
     assert len(a.jwt_secret) >= 32 and a.jwt_secret != b.jwt_secret  # jamais de clé vide
+    # Sans ENV, c'est la production : JWT_SECRET exigé (sûr par défaut).
+    with pytest.raises(ValueError, match="JWT_SECRET"):
+        Settings(_env_file=None)
 
 
 def test_unhandled_error_is_500_with_headers_and_logged(settings):

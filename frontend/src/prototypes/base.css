@@ -1,4 +1,0 @@
-/* Base des maquettes. Drapeau, logo, focus et mouvement réduit sont dans styles/base.css. */
-.proto { min-block-size: 100dvh; -webkit-font-smoothing: antialiased; }
-/* :where() : spécificité nulle, les classes des boutons gardent la main. */
-:where(.proto) :where(button) { font: inherit; cursor: pointer; }

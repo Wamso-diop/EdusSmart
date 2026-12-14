@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     # Le .env racine sert en dev (backend lancé depuis backend/) ; un backend/.env le surcharge.
     model_config = SettingsConfigDict(env_file=(ROOT_ENV, ".env"), extra="ignore")
 
-    env: Literal["dev", "test", "prod"] = "dev"
+    # Sûr par défaut : un serveur où ENV a été oublié se comporte en production (pas de /docs,
+    # pas de comptes de démonstration, JWT_SECRET exigé). Le .env de développement met ENV=dev.
+    env: Literal["dev", "test", "prod"] = "prod"
     database_url: str = "sqlite:///./data/edusmart.db"
     frontend_origin: str = "http://localhost:5173"
     jwt_secret: str = ""
@@ -25,6 +27,21 @@ class Settings(BaseSettings):
     backup_keep: int = Field(14, ge=1)
     backup_hour: int = Field(2, ge=0, le=23)  # heure de Douala
     scheduler_enabled: bool = True
+
+    # Authentification (choix de sécurité, pas des règles de l'école)
+    acces_min: int = Field(15, ge=1, le=60)  # durée du JWT d'accès
+    refresh_jours: int = Field(30, ge=1, le=90)
+    # Verrouillage : 5 échecs depuis un même appareil (IP + identifiant) le bloquent ; le compte
+    # lui-même n'est bloqué qu'après 20 échecs, d'où qu'ils viennent (pas de blocage d'une classe
+    # entière par un tiers qui connaît les matricules).
+    echecs_appareil_max: int = Field(5, ge=3, le=20)
+    echecs_max: int = Field(20, ge=5, le=100)
+    verrou_min: int = Field(15, ge=1, le=1440)
+    # Échecs par adresse IP et par fenêtre de 5 min. Élevé : le campus et les opérateurs mobiles
+    # (CGNAT) font sortir beaucoup d'étudiants sous la même adresse ; le verrou par compte protège.
+    ip_tentatives_max: int = Field(100, ge=5)
+    # Chemin vu par le navigateur : /api est retiré par le relais (nginx, proxy Vite).
+    refresh_cookie_path: str = "/api/auth"
 
     gemini_api_key: str = ""
     mistral_api_key: str = ""

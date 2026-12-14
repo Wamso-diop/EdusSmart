@@ -1,0 +1,35 @@
+/* Comptes (scolarité, administrateur). */
+.k-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.k-import h2, .k-reinit h2 { margin: 0 0 6px; }
+.k-formulaire { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-block: 16px; }
+.k-fichier {
+  position: relative; flex: 1 1 220px; min-inline-size: 0; display: flex; align-items: center; gap: 10px; min-block-size: 48px;
+  padding-inline: 14px; border: 1px dashed var(--trait-champ); border-radius: var(--rayon); color: var(--texte);
+  font-weight: 600; cursor: pointer; overflow: hidden;
+}
+.k-fichier span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-fichier svg { flex: none; inline-size: 22px; block-size: 22px; color: var(--cyan-profond); }
+.k-fichier:hover { background: var(--survol); }
+/* Le vrai champ fichier couvre la zone : clavier et lecteurs d'écran l'utilisent directement. */
+.k-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.k-fichier:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.k-champ { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.k-champ input {
+  min-block-size: 48px; padding-inline: 14px; font: inherit; font-weight: 400; font-size: 16px; color: var(--texte);
+  background: var(--surface); border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+}
+.k-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.k-rapport { display: grid; gap: 12px; justify-items: start; }
+.k-message { display: flex; gap: 8px; align-items: start; margin: 0; font-weight: 600; }
+.k-message svg { flex: none; inline-size: 20px; block-size: 20px; margin-block-start: 1px; color: var(--succes); }
+.k-message--erreur svg { color: var(--danger); }
+.k-anomalies { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
+.k-anomalies li { padding: 12px 0; border-block-start: 1px solid var(--trait); }
+.k-anomalies p { margin: 0; overflow-wrap: anywhere; }
+.k-mdp {
+  margin: 0; padding: 10px 14px; border-radius: var(--rayon); background: var(--page); border: 1px solid var(--trait);
+  font-family: var(--titre); font-weight: 650; font-size: 22px; letter-spacing: 0.06em;
+}
+@media (min-width: 1024px) {
+  .k-grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}

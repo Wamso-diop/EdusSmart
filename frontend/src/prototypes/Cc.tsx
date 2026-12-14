@@ -11,8 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { CameroonFlag } from "@/components/CameroonFlag";
 import { LogoEduSmart } from "@/components/LogoEduSmart";
-import "./base.css";
-import "./maquette.css";
+import "@/styles/composants.css";
 import "./cc.css";
 import { cc, passage, questionsCc } from "./data";
 

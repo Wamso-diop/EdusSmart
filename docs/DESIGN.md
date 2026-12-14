@@ -125,7 +125,7 @@ Phosphor (`@phosphor-icons/react`) : trait « regular » partout, « fill » pou
 
 ### Coquille
 
-- Drapeau pleine largeur en haut de chaque page (32 px sur téléphone, 28 px sur ordinateur). **Exception : la page de connexion n'a pas de drapeau** (demande de Boris, 14 décembre 2026) ; elle s'ouvre sur un bandeau encre avec le logo et le nom de l'école en très grand (Mozilla Headline 700, 40–60 px sur 4 lignes sur téléphone, 5,6 vw sur 2 lignes sur ordinateur), en entier et lisible ; la carte du formulaire mord seulement sur la marge basse du bandeau. La carte a deux onglets (contrôle segmenté) : « Se connecter » et « Activer mon compte » (matricule, code reçu par e-mail, mot de passe : trois étapes avec barre de progression).
+- Drapeau pleine largeur en haut de chaque page (32 px sur téléphone, 28 px sur ordinateur). **Exception : la page de connexion n'a pas de drapeau** (demande de Boris, 14 décembre 2026) ; elle s'ouvre sur un bandeau encre avec le logo et le nom de l'école en très grand (Mozilla Headline 700, 40–60 px sur 4 lignes sur téléphone, 5,6 vw sur 2 lignes sur ordinateur), en entier et lisible ; la carte du formulaire mord seulement sur la marge basse du bandeau. La carte contient le seul formulaire de connexion (matricule ou e-mail, mot de passe, « Mot de passe oublié ? » qui renvoie vers la scolarité). Pas d'activation par e-mail (décision du 14/12/2026) : le premier accès se fait avec le mot de passe provisoire remis par la scolarité, puis l'écran « Choisissez votre mot de passe » (même cadre) l'impose.
 - Téléphone : barre supérieure collante (logo, recherche, notifications) et cinq onglets en bas (Accueil, Cours, Planning, CC, Notes).
 - Ordinateur (≥ 1024 px) : menu latéral de 256 px (logo, six entrées, profil en bas), barre de recherche avec raccourci Ctrl K.
 - Grand écran (≥ 1440 px) : on remplit la largeur avec de l'information utile (fiche de la séance, frise de la journée), jamais avec du vide ni de la décoration.
@@ -138,7 +138,7 @@ Phosphor (`@phosphor-icons/react`) : trait « regular » partout, « fill » pou
 - **Frise de la journée** : lignes d'heures, blocs à deux lignes (intitulé, horaire + icône d'état), repère « maintenant » avec son heure.
 - **Chiffre clé** : grand chiffre Headline + unité réduite ; jauge fine (repère de seuil seulement si une règle de l'école le fixe).
 - **Champ** : libellé au-dessus, 48 px, bordure 1 px, focus 3 px `--focus` ; erreur = bordure `--danger` + encadré d'alerte avec icône au-dessus des champs.
-- **Boutons** : encre plein (action principale d'une carte), cyan (action du bloc fort), contour, icône seule 44 × 44 avec `aria-label`.
+- **Boutons** : encre plein (action principale d'une carte), cyan (action du bloc fort), contour (`m-btn--contour`, sur le bloc encre seulement), trait (`m-btn--trait`, action secondaire sur une surface claire, contour `--trait-champ`), icône seule 44 × 44 avec `aria-label`.
 
 ### Mouvement
 
@@ -149,7 +149,8 @@ Uniquement `transform` et `opacity` : appui des boutons `scale(0.98)` en 120 ms,
 | Écran | État | Maquette |
 | --- | --- | --- |
 | Accueil étudiant | validé (14 déc.) | `?maquette=accueil` |
-| Connexion et activation du compte | validé (14/12/2026) | `?maquette=connexion`, `&etat=erreur`, `&vue=activation&etape=1..3` |
+| Connexion et premier mot de passe | validé (14/12/2026) ; écran réel à l'étape 2 | `/connexion`, `/premier-mot-de-passe` |
+| Comptes (scolarité, administrateur) | étape 2 | `/` avec un compte scolarité ou admin |
 | Passage d'un CC | validé (14/12/2026) | `?maquette=cc`, `&q=multiple`, `&q=redigee`, `&etat=hors-ligne`, `&etat=remise`, `&etat=questions` |
 | Résultat d'un CC | validé (14/12/2026) | `?maquette=resultat` |
 | Salle de cours en direct | validé (14/12/2026) | `?maquette=salle`, `&etat=main`, `&etat=reactions`, `&etat=verification`, `&etat=sondage`, `&etat=video-hs`, `&section=discussion\|participants\|supports` |
@@ -162,3 +163,5 @@ Uniquement `transform` et `opacity` : appui des boutons `scale(0.98)` en 120 ms,
 **Salle de cours en direct** : mode concentré (drapeau, pas de menu). Barre : intitulé et enseignant, « En direct depuis 10:31 », nombre de participants. La scène vidéo (iframe Jitsi, sa propre barre masquée) porte le nom de l'enseignant et la **vignette de l'étudiant** en incrustation (initiales, micro coupé, main levée). **Question en direct** : bandeau « M. Tchakounté répond à la question de Brice » sur la vidéo (ordinateur) ou juste dessous (téléphone). **Barre de commandes** qui pilote Jitsi : micro, caméra (rouge quand coupés), **main** (cyan quand levée, annonce sur la vidéo ; nom lu = texte visible), **réagir** (menu : D'accord, Bravo, Plus fort svp), thermomètre « Vous suivez ? » en contrôle segmenté (Clair, À moitié, Pas du tout), **Quitter** en rouge. La progression de la présence n'est pas affichée (demande de Boris) ; seule la vérification **« Toujours là ? »** apparaît (carte encre, compte à rebours de 60 s, bouton cyan « Je suis là », focus placé dessus). Panneau de 380 px à quatre sections (Questions votées, Discussion, Participants, Supports), saisie en bas. **Sondage éclair** : carte encre en tête du panneau. **Vidéo en panne** : la scène explique que le cours et la discussion continuent, et que la présence reste comptée tant que la page est affichée et que l'étudiant répond aux « Je suis là » (SPEC F5), bouton « Recharger la vidéo ».
 
 **Accueil enseignant** : même coquille que l'étudiant avec son propre menu (Accueil, Mes EC, Emploi du temps, Évaluations, Présences, Résultats). Bloc fort : la prochaine séance (« Prochaine séance dans 3 h 38 », TD, classe, salle, bouton cyan « QR de présence » pour les séances en salle). **Copies à valider** : réponses rédigées pré-notées par l'assistant ; la copie, la proposition de l'assistant (note et justification, carte cyan pâle), le champ « Votre note » prérempli et « Valider et suivante » : rien n'est publié sans validation. À droite : le CC en cours (copies remises, étudiants qui composent) et la journée.
+
+**Comptes (scolarité, administrateur)** : coquille de gestion (menu réduit à Accueil, ni barre d'onglets ni boutons inactifs, déconnexion à droite). Deux cartes : « Importer des comptes » (zone de dépôt en pointillés, « Vérifier le fichier » puis « Créer les N comptes » ; anomalies listées ligne par ligne, rien n'est créé tant qu'il en reste ; la fiche des mots de passe provisoires est téléchargée une seule fois) et « Mot de passe oublié » (matricule ou e-mail, nouveau mot de passe provisoire affiché en grand, à remettre en main propre).
