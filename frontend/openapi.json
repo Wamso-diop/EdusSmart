@@ -1161,10 +1161,307 @@
           }
         }
       }
+    },
+    "/grille/lire": {
+      "post": {
+        "tags": [
+          "grille"
+        ],
+        "summary": "Lire",
+        "description": "Le classeur est lu en mémoire et jamais stocké ; rien n'est créé.",
+        "operationId": "lire_grille_lire_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_lire_grille_lire_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportGrille"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/grille/verifier": {
+      "post": {
+        "tags": [
+          "grille"
+        ],
+        "summary": "Verifier",
+        "operationId": "verifier_grille_verifier_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Grille"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportGrille"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/grille/publier": {
+      "post": {
+        "tags": [
+          "grille"
+        ],
+        "summary": "Publier",
+        "operationId": "publier_grille_publier_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Grille"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BilanGrille"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportGrille"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "BilanGrille": {
+        "properties": {
+          "ue": {
+            "type": "integer",
+            "title": "Ue"
+          },
+          "ec": {
+            "type": "integer",
+            "title": "Ec"
+          },
+          "liens": {
+            "type": "integer",
+            "title": "Liens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ue",
+          "ec",
+          "liens"
+        ],
+        "title": "BilanGrille"
+      },
       "Body_importer_comptes_import_post": {
         "properties": {
           "fichier": {
@@ -1179,6 +1476,21 @@
           "fichier"
         ],
         "title": "Body_importer_comptes_import_post"
+      },
+      "Body_lire_grille_lire_post": {
+        "properties": {
+          "fichier": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Fichier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fichier"
+        ],
+        "title": "Body_lire_grille_lire_post"
       },
       "ChangementMotDePasse": {
         "properties": {
@@ -1453,6 +1765,24 @@
         ],
         "title": "FilierePublique"
       },
+      "Grille": {
+        "properties": {
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneGrille"
+            },
+            "type": "array",
+            "maxItems": 3000,
+            "minItems": 1,
+            "title": "Lignes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lignes"
+        ],
+        "title": "Grille"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1533,6 +1863,200 @@
         ],
         "title": "Inscription"
       },
+      "LigneGrille": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Numero"
+          },
+          "departement": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Departement",
+            "default": ""
+          },
+          "filiere": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Filiere",
+            "default": ""
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niveau"
+          },
+          "semestre": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semestre"
+          },
+          "centre_interet": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Centre Interet",
+            "default": ""
+          },
+          "code_ue": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Code Ue",
+            "default": ""
+          },
+          "intitule_ue": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Intitule Ue",
+            "default": ""
+          },
+          "credits_ue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits Ue"
+          },
+          "code_ec": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Code Ec",
+            "default": ""
+          },
+          "intitule_ec": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Intitule Ec",
+            "default": ""
+          },
+          "cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cm"
+          },
+          "td": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Td"
+          },
+          "tp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tp"
+          },
+          "tpe": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tpe"
+          },
+          "th": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Th"
+          },
+          "credits_ec": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits Ec"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
+          },
+          "erreurs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Erreurs",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero"
+        ],
+        "title": "LigneGrille",
+        "description": "Une ligne de la grille ; sert aussi de schéma d'API (lignes corrigées à l'écran)."
+      },
       "LigneRapport": {
         "properties": {
           "numero": {
@@ -1595,6 +2119,27 @@
           "erreurs"
         ],
         "title": "LigneRapport"
+      },
+      "RapportGrille": {
+        "properties": {
+          "valide": {
+            "type": "boolean",
+            "title": "Valide"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneGrille"
+            },
+            "type": "array",
+            "title": "Lignes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valide",
+          "lignes"
+        ],
+        "title": "RapportGrille"
       },
       "RapportImport": {
         "properties": {

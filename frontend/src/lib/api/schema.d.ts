@@ -298,12 +298,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grille/lire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lire
+         * @description Le classeur est lu en mémoire et jamais stocké ; rien n'est créé.
+         */
+        post: operations["lire_grille_lire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grille/verifier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verifier */
+        post: operations["verifier_grille_verifier_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grille/publier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publier */
+        post: operations["publier_grille_publier_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BilanGrille */
+        BilanGrille: {
+            /** Ue */
+            ue: number;
+            /** Ec */
+            ec: number;
+            /** Liens */
+            liens: number;
+        };
         /** Body_importer_comptes_import_post */
         Body_importer_comptes_import_post: {
+            /**
+             * Fichier
+             * Format: binary
+             */
+            fichier: string;
+        };
+        /** Body_lire_grille_lire_post */
+        Body_lire_grille_lire_post: {
             /**
              * Fichier
              * Format: binary
@@ -392,6 +463,11 @@ export interface components {
             /** Niveau Max */
             niveau_max: number;
         };
+        /** Grille */
+        Grille: {
+            /** Lignes */
+            lignes: components["schemas"]["LigneGrille"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -422,6 +498,74 @@ export interface components {
             /** Mot De Passe */
             mot_de_passe: string;
         };
+        /**
+         * LigneGrille
+         * @description Une ligne de la grille ; sert aussi de schéma d'API (lignes corrigées à l'écran).
+         */
+        LigneGrille: {
+            /** Numero */
+            numero: number;
+            /**
+             * Departement
+             * @default
+             */
+            departement: string;
+            /**
+             * Filiere
+             * @default
+             */
+            filiere: string;
+            /** Niveau */
+            niveau?: number | null;
+            /** Semestre */
+            semestre?: number | null;
+            /**
+             * Centre Interet
+             * @default
+             */
+            centre_interet: string;
+            /**
+             * Code Ue
+             * @default
+             */
+            code_ue: string;
+            /**
+             * Intitule Ue
+             * @default
+             */
+            intitule_ue: string;
+            /** Credits Ue */
+            credits_ue?: number | null;
+            /**
+             * Code Ec
+             * @default
+             */
+            code_ec: string;
+            /**
+             * Intitule Ec
+             * @default
+             */
+            intitule_ec: string;
+            /** Cm */
+            cm?: number | null;
+            /** Td */
+            td?: number | null;
+            /** Tp */
+            tp?: number | null;
+            /** Tpe */
+            tpe?: number | null;
+            /** Th */
+            th?: number | null;
+            /** Credits Ec */
+            credits_ec?: number | null;
+            /** Filiere Id */
+            filiere_id?: number | null;
+            /**
+             * Erreurs
+             * @default []
+             */
+            erreurs: string[];
+        };
         /** LigneRapport */
         LigneRapport: {
             /** Numero */
@@ -438,6 +582,13 @@ export interface components {
             roles: string[];
             /** Erreurs */
             erreurs: string[];
+        };
+        /** RapportGrille */
+        RapportGrille: {
+            /** Valide */
+            valide: boolean;
+            /** Lignes */
+            lignes: components["schemas"]["LigneGrille"][];
         };
         /** RapportImport */
         RapportImport: {
@@ -1479,6 +1630,240 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lire_grille_lire_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_lire_grille_lire_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RapportGrille"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verifier_grille_verifier_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Grille"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RapportGrille"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publier_grille_publier_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Grille"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BilanGrille"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RapportGrille"];
                 };
             };
         };

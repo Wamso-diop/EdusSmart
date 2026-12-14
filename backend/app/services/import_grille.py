@@ -10,8 +10,9 @@ Mutualisation : un code d'EC présent dans plusieurs filières ne crée qu'un se
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
+from typing import Annotated
 
+from pydantic import BaseModel, Field
 from sqlmodel import Session, col, select
 
 from app.models import EC, UE, UEEC, Departement, Filiere, Utilisateur
@@ -21,6 +22,7 @@ from app.services.classeur import FichierInvalide
 
 LIGNES_MAX = 3000  # toute l'école tient en ~1 500 lignes
 TOLERANCE = 0.01
+TEXTE_MAX = 200
 
 COLONNES = {  # en-tête normalisé -> champ
     "departement": "departement",
@@ -54,27 +56,33 @@ LIBELLES = {
 CODE = re.compile(r"^[A-Z]{2,5}(-[A-Z]{2,5})?-?\d{3,5}$")
 
 
-@dataclass
-class LigneGrille:
-    numero: int
-    departement: str = ""
-    filiere: str = ""
-    niveau: float | None = None
-    semestre: float | None = None
-    centre_interet: str = ""
-    code_ue: str = ""
-    intitule_ue: str = ""
-    credits_ue: float | None = None
-    code_ec: str = ""
-    intitule_ec: str = ""
-    cm: float | None = None
-    td: float | None = None
-    tp: float | None = None
-    tpe: float | None = None
-    th: float | None = None
-    credits_ec: float | None = None
-    filiere_id: int | None = None  # rempli par l'analyse
-    erreurs: list[str] = field(default_factory=list)
+Texte = Annotated[str, Field(max_length=TEXTE_MAX)]
+Nombre = Annotated[float | None, Field(ge=0, le=10_000)]
+
+
+class LigneGrille(BaseModel):
+    """Une ligne de la grille ; sert aussi de schéma d'API (lignes corrigées à l'écran)."""
+
+    numero: int = Field(ge=1, le=100_000)
+    departement: Texte = ""
+    filiere: Texte = ""
+    niveau: Nombre = None
+    semestre: Nombre = None
+    centre_interet: Texte = ""
+    code_ue: Texte = ""
+    intitule_ue: Texte = ""
+    credits_ue: Nombre = None
+    code_ec: Texte = ""
+    intitule_ec: Texte = ""
+    cm: Nombre = None
+    td: Nombre = None
+    tp: Nombre = None
+    tpe: Nombre = None
+    th: Nombre = None
+    credits_ec: Nombre = None
+    # Remplis par l'analyse ; ignorés en entrée.
+    filiere_id: int | None = None
+    erreurs: list[str] = []
 
 
 def _nombre(valeur: object) -> float | None | str:
@@ -149,6 +157,12 @@ def analyser(session: Session, lignes: list[LigneGrille]) -> list[LigneGrille]:
 
     for ligne in lignes:
         e = ligne.erreurs
+        for champ, libelle in LIBELLES.items():
+            v = getattr(ligne, champ)
+            if isinstance(v, str) and len(v) > TEXTE_MAX:
+                e.append(f"{libelle} : plus de {TEXTE_MAX} caractères.")
+            elif isinstance(v, float) and v < 0:
+                e.append(f"{libelle} : valeur négative.")
         for champ in OBLIGATOIRES:
             if getattr(ligne, champ) in ("", None):
                 e.append(f"{LIBELLES[champ]} manquant.")

@@ -170,3 +170,113 @@ def test_classeur_vide(base):
     wb.save(sortie)
     with pytest.raises(FichierInvalide, match="vide"):
         import_grille.lire(sortie.getvalue())
+
+
+# --- API --------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def scolarite(compte, connecter):
+    compte(["scolarite"], matricule="SCOL")
+    return connecter("SCOL")
+
+
+def deposer(client, entetes, contenu: bytes):
+    types = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    return client.post(
+        "/grille/lire", headers=entetes, files={"fichier": ("g.xlsx", contenu, types)}
+    )
+
+
+def test_api_lire_corriger_publier(client, scolarite):
+    r = deposer(
+        client,
+        scolarite,
+        classeur(
+            [
+                GRILLE_VALIDE[0],
+                ligne(code_ec="EPD-GIT-3012", intitule_ec="Structures de données", th=99),
+                GRILLE_VALIDE[2],
+            ]
+        ),
+    )
+    assert r.status_code == 200
+    rapport = r.json()
+    assert rapport["valide"] is False
+    assert rapport["lignes"][1]["erreurs"] == ["TH 99 ≠ CM+TD+TP+TPE (45)."]
+
+    lignes = rapport["lignes"]
+    r = client.post("/grille/publier", headers=scolarite, json={"lignes": lignes})
+    assert r.status_code == 422 and r.json()["valide"] is False
+    with Session(db.engine) as s:
+        assert s.exec(select(func.count()).select_from(UE)).one() == 0
+
+    lignes[1]["th"] = 45  # correction à l'écran
+    r = client.post("/grille/verifier", headers=scolarite, json={"lignes": lignes})
+    assert r.json()["valide"] is True
+    r = client.post("/grille/publier", headers=scolarite, json={"lignes": lignes})
+    assert r.status_code == 200 and r.json() == {"ue": 2, "ec": 2, "liens": 3}
+
+
+def test_api_les_anomalies_envoyees_par_le_client_sont_ignorees(client, scolarite):
+    (x,) = deposer(client, scolarite, classeur([ligne(th=99)])).json()["lignes"]
+    x["erreurs"], x["filiere_id"] = [], 9999
+    r = client.post("/grille/publier", headers=scolarite, json={"lignes": [x]})
+    assert r.status_code == 422
+
+
+def test_api_valeurs_hors_bornes_refusees(client, scolarite):
+    (x,) = deposer(client, scolarite, classeur([ligne()])).json()["lignes"]
+    for champ, valeur in (("cm", -1), ("intitule_ec", "x" * 201)):
+        r = client.post(
+            "/grille/verifier", headers=scolarite, json={"lignes": [{**x, champ: valeur}]}
+        )
+        assert r.status_code == 422
+    assert (
+        client.post("/grille/verifier", headers=scolarite, json={"lignes": []}).status_code == 422
+    )
+
+
+def test_api_fichier_negatif_ou_texte_trop_long_signale(client, scolarite):
+    r = deposer(client, scolarite, classeur([ligne(cm=-5, intitule_ec="x" * 250)]))
+    erreurs_ligne = r.json()["lignes"][0]["erreurs"]
+    assert "CM : valeur négative." in erreurs_ligne
+    assert "Intitulé EC : plus de 200 caractères." in erreurs_ligne
+
+
+def test_api_fichier_invalide(client, scolarite):
+    assert deposer(client, scolarite, b"pas un classeur").status_code == 400
+    assert deposer(client, scolarite, b"PK\x03\x04" + b"0" * (2 * 1024 * 1024)).status_code == 413
+
+
+def test_api_admin_autorise(client, compte, connecter):
+    compte(["admin"], matricule="ADM")
+    assert deposer(client, connecter("ADM"), classeur([ligne()])).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "role", ["etudiant", "delegue", "enseignant", "resp_filiere", "chef_departement"]
+)
+def test_api_reservee_a_la_scolarite_et_a_l_admin(client, compte, connecter, role):
+    compte([role], matricule="X1")
+    entetes = connecter("X1")
+    assert deposer(client, entetes, classeur([ligne()])).status_code == 403
+    corps = {"lignes": [{"numero": 2}]}
+    assert client.post("/grille/verifier", headers=entetes, json=corps).status_code == 403
+    assert client.post("/grille/publier", headers=entetes, json=corps).status_code == 403
+
+
+def test_api_sans_connexion(client, base):
+    assert client.post("/grille/verifier", json={"lignes": [{"numero": 2}]}).status_code == 401
+
+
+def test_api_publication_concurrente(client, scolarite, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+
+    def collision(*_):
+        raise IntegrityError("INSERT", {}, Exception("UNIQUE"))
+
+    monkeypatch.setattr(import_grille, "publier", collision)
+    (x,) = deposer(client, scolarite, classeur([ligne()])).json()["lignes"]
+    r = client.post("/grille/publier", headers=scolarite, json={"lignes": [x]})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "conflit"
