@@ -141,8 +141,16 @@ def test_grille_demo_git_recopiee_du_pdf(base):
         ("EPD-GIT-4121", "TH 45 différent de CM+TD+TP+TPE (40)."),
         ("EPD-GIT-4042", "TH 45 différent de CM+TD+TP+TPE (50)."),
         ("EPD-GIT-4122", "Code UE EPD-GIT-412 utilisé pour plusieurs UE dans la même filière."),
+        # RT, p. 66 à 70
+        ("EPD-GIT- 3111", "UE EPD-GIT-311 : 6 crédits, ses EC en totalisent 5."),
+        ("EPD-GIT-3091", "Code EC EPD-GIT-3091 utilisé pour des EC différents."),  # GL ≠ RT
+        ("EPD-TCO-3112", "Code EC EPD-TCO-3112 utilisé pour des EC différents."),
+        ("EPD-GIT-5111", "Code EC EPD-GIT-5111 utilisé pour des EC différents."),
+        ("EPD-GIT-515", "Code EC EPD-GIT-515 identique à un code d'UE."),
     }
     assert attendues <= signalees, attendues - signalees
+    # Mutualisation : un EC identique dans GL et RT n'est pas une anomalie.
+    assert not [x.erreurs for x in analysees if x.code_ec in ("EPD-TCO-3011", "EPD-GIT-3011")]
 
 
 def test_code_ec_identique_a_un_code_d_ue(base):
