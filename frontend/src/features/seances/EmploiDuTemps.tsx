@@ -6,6 +6,7 @@ import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
 import "@/features/comptes/comptes.css";
+import { ActionSeance, type Action } from "./ActionSeance";
 import { ajouter, debutDu, heure, jourCourt, jourDe, lundi, nomDuJour } from "./semaine";
 import "./emploi.css";
 
@@ -29,6 +30,9 @@ export default function EmploiDuTemps() {
   const [erreur, setErreur] = useState<string | null>(null);
   const planifiee = (useLocation().state as { planifiee?: string } | null)?.planifiee;
   const planificateur = utilisateur.roles.some((r) => r === "chef_departement" || r === "admin");
+  const [action, setAction] = useState<Action | null>(null);
+  const [fait, setFait] = useState<string | null>(null);
+  const [version, setVersion] = useState(0); // relit la semaine après un report ou une annulation
 
   useEffect(() => {
     let actuelle = true; // une réponse lente d'une autre semaine ne remplace pas la bonne
@@ -45,7 +49,7 @@ export default function EmploiDuTemps() {
       setSeances(null);
       setErreur(null);
     };
-  }, [debut]);
+  }, [debut, version]);
 
   const aller = (jour: string | null) =>
     setParams((p) => {
@@ -77,10 +81,10 @@ export default function EmploiDuTemps() {
         )}
       </div>
 
-      {planifiee && (
+      {(fait ?? planifiee) && (
         <p className="k-message" role="status">
           <CheckCircle weight="fill" aria-hidden="true" />
-          Séance planifiée : {planifiee}.
+          {fait ?? `Séance planifiée : ${planifiee}.`}
         </p>
       )}
 
@@ -113,11 +117,31 @@ export default function EmploiDuTemps() {
       {seances && (
         <div className="e-jours">
           {affiches.map((j) => (
-            <Jour key={j} jour={j} aujourdhui={j === aujourdhui} seances={parJour(j)} gestion={coquille === "gestion"} enseignant={coquille === "enseignant"} />
+            <Jour
+              key={j}
+              jour={j}
+              aujourdhui={j === aujourdhui}
+              seances={parJour(j)}
+              gestion={coquille === "gestion"}
+              enseignant={coquille === "enseignant"}
+              onAction={planificateur ? setAction : undefined}
+            />
           ))}
         </div>
       )}
       {!seances && !erreur && <p className="m-sec">Chargement des séances…</p>}
+      {action && (
+        <ActionSeance
+          key={`${action.genre}-${action.seance.id}`}
+          action={action}
+          onFermer={() => setAction(null)}
+          onFait={(texte) => {
+            setAction(null);
+            setFait(texte);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
     </Coquille>
   );
 }
@@ -151,12 +175,13 @@ function Bilan({ seances }: { seances: Seance[] }) {
   );
 }
 
-function Jour({ jour, aujourdhui, seances, gestion, enseignant }: {
+function Jour({ jour, aujourdhui, seances, gestion, enseignant, onAction }: {
   jour: string;
   aujourdhui: boolean;
   seances: Seance[];
   gestion: boolean;
   enseignant: boolean;
+  onAction?: (a: Action) => void;
 }) {
   return (
     <section className="e-jour" aria-label={nomDuJour(jour)} data-aujourdhui={aujourdhui || undefined}>
@@ -169,7 +194,7 @@ function Jour({ jour, aujourdhui, seances, gestion, enseignant }: {
       ) : (
         <ul className="e-seances">
           {seances.map((s) => (
-            <CarteSeance key={s.id} s={s} gestion={gestion} enseignant={enseignant} />
+            <CarteSeance key={s.id} s={s} gestion={gestion} enseignant={enseignant} onAction={onAction} />
           ))}
         </ul>
       )}
@@ -177,7 +202,15 @@ function Jour({ jour, aujourdhui, seances, gestion, enseignant }: {
   );
 }
 
-function CarteSeance({ s, gestion, enseignant }: { s: Seance; gestion: boolean; enseignant: boolean }) {
+function CarteSeance({ s, gestion, enseignant, onAction }: {
+  s: Seance;
+  gestion: boolean;
+  enseignant: boolean;
+  onAction?: (a: Action) => void;
+}) {
+  const [ouverture] = useState(() => Date.now());
+  // Le serveur refuse de toute façon une séance commencée ou déjà annulée.
+  const modifiable = onAction && s.statut === "planifiee" && Date.parse(s.debut) > ouverture;
   const annulee = s.statut === "annulee";
   const Icone = s.mode === "salle" ? MapPin : VideoCamera;
   return (
@@ -205,6 +238,18 @@ function CarteSeance({ s, gestion, enseignant }: { s: Seance; gestion: boolean; 
           <p className={annulee ? "e-motif e-motif--annulee" : "e-motif"}>
             {annulee ? "Annulée" : "Reportée"} : {s.motif}
           </p>
+        )}
+        {modifiable && (
+          <div className="e-actions">
+            <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "reporter" })}
+              aria-label={`Reporter ${s.type} ${s.ec_intitule}`}>
+              Reporter
+            </button>
+            <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "annuler" })}
+              aria-label={`Annuler ${s.type} ${s.ec_intitule}`}>
+              Annuler
+            </button>
+          </div>
         )}
       </div>
     </li>
