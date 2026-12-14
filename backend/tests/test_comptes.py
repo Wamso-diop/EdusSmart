@@ -275,9 +275,9 @@ def test_bombe_zip_refusee(client, scolarite):
 
 
 def test_trop_de_lignes_parcourues(client, scolarite, monkeypatch):
-    from app.services import import_comptes
+    from app.services import classeur as module_classeur
 
-    monkeypatch.setattr(import_comptes, "LIGNES_PARCOURUES_MAX", 5)
+    monkeypatch.setattr(module_classeur, "LIGNES_PARCOURUES_MAX", 5)
     lignes = [[f"19G{i}", "N", "P", None, "etudiant"] for i in range(10)]
     r = importer(client, scolarite, classeur(lignes))
     assert r.status_code == 400 and "Au plus 5 lignes" in r.json()["detail"]["message"]

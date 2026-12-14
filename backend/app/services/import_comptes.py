@@ -6,23 +6,21 @@ avec son e-mail. Tout ou rien : si une ligne a une anomalie, aucun compte n'est 
 """
 
 import io
-import unicodedata
-import zipfile
 from dataclasses import dataclass, field
 
 from email_validator import EmailNotValidError, validate_email
-from openpyxl import Workbook, load_workbook
+from openpyxl import Workbook
 from sqlmodel import Session, col, select
 
 from app.core import security
 from app.models import ROLES, Role, Utilisateur
+from app.services import classeur
 from app.services.audit import journaliser
+from app.services.classeur import TAILLE_MAX, FichierInvalide  # noqa: F401  (routeur)
+from app.services.classeur import norme as _norme
+from app.services.classeur import texte as _texte
 from app.services.mots_de_passe import mot_de_passe_provisoire
 
-TAILLE_MAX = 2 * 1024 * 1024  # 2 Mo
-# Un .xlsx est un zip : borne la taille décompressée (bombe zip) et les lignes parcourues.
-DECOMPRESSE_MAX = 40 * 1024 * 1024
-LIGNES_PARCOURUES_MAX = 20_000
 # Une promotion par fichier : chaque compte coûte un hachage argon2 (~80 ms), 500 comptes ≈ 40 s.
 LIGNES_MAX = 500
 # Comptes que la scolarité gère seule ; ceux du personnel relèvent de l'administrateur (un compte
@@ -47,13 +45,6 @@ COLONNES = {  # en-tête normalisé -> champ
     "roles": "roles",
     "role(s)": "roles",
 }
-_DEBUTS_INTERDITS = ("=", "+", "-", "@")  # formules Excel : refusées pour protéger la fiche
-
-
-class FichierInvalide(Exception):
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.message = message
 
 
 @dataclass
@@ -73,38 +64,9 @@ class Creation:
     mot_de_passe: str  # provisoire, remis une seule fois dans la fiche
 
 
-def _norme(texte: object) -> str:
-    t = unicodedata.normalize("NFKD", str(texte).strip().lower())
-    return "".join(c for c in t if not unicodedata.combining(c))
-
-
-def _texte(valeur: object) -> str:
-    if valeur is None:
-        return ""
-    if isinstance(valeur, float) and valeur.is_integer():
-        valeur = int(valeur)  # matricule saisi comme nombre dans Excel
-    return " ".join(str(valeur).split())
-
-
 def lire(contenu: bytes) -> list[Ligne]:
-    if len(contenu) > TAILLE_MAX:
-        raise FichierInvalide("Le fichier dépasse 2 Mo.")
-    if not contenu.startswith(b"PK\x03\x04"):
-        raise FichierInvalide("Le fichier doit être un classeur Excel (.xlsx).")
-    try:
-        with zipfile.ZipFile(io.BytesIO(contenu)) as archive:
-            decompresse = sum(info.file_size for info in archive.infolist())
-    except zipfile.BadZipFile:
-        raise FichierInvalide("Le classeur Excel est illisible.") from None
-    if decompresse > DECOMPRESSE_MAX:
-        raise FichierInvalide("Le classeur est trop volumineux une fois décompressé.")
-    try:
-        classeur = load_workbook(io.BytesIO(contenu), read_only=True, data_only=True)
-    except Exception:
-        raise FichierInvalide("Le classeur Excel est illisible.") from None
-    feuille = classeur.worksheets[0]
-    lignes_brutes = feuille.iter_rows(values_only=True, max_col=50)  # colonnes bornées
-    entete = next(lignes_brutes, None)
+    lignes_brutes = classeur.lignes(contenu)
+    _, entete = next(lignes_brutes, (1, None))
     if not entete:
         raise FichierInvalide("Le classeur est vide.")
     index = {COLONNES[_norme(v)]: i for i, v in enumerate(entete) if v and _norme(v) in COLONNES}
@@ -117,9 +79,7 @@ def lire(contenu: bytes) -> list[Ligne]:
         )
 
     lignes: list[Ligne] = []
-    for numero, valeurs in enumerate(lignes_brutes, start=2):
-        if numero > LIGNES_PARCOURUES_MAX:
-            raise FichierInvalide(f"Au plus {LIGNES_PARCOURUES_MAX} lignes dans la feuille.")
+    for numero, valeurs in lignes_brutes:
 
         def cellule(champ: str, v=valeurs) -> str:
             i = index.get(champ)
@@ -173,7 +133,7 @@ def analyser(session: Session, lignes: list[Ligne], roles_acteur: list[str]) -> 
         if len(li.nom) > 100 or len(li.prenom) > 100:
             e.append("Nom ou prénom trop long (100 caractères au plus).")
         valeurs = (li.matricule or "", li.nom, li.prenom, li.email or "")
-        if any(v.startswith(_DEBUTS_INTERDITS) for v in valeurs):
+        if any(v.startswith(classeur.DEBUTS_INTERDITS) for v in valeurs):
             e.append("Une cellule commence par = + - ou @ : refusée (formule Excel).")
         if li.email:
             try:
