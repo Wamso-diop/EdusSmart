@@ -71,7 +71,7 @@ def test_grille_valide_publiee_avec_mutualisation(base, compte):
         ({"code_ue": "EPD-GIT 309"}, "mal formé"),
         ({"code_ec": "epd-git-3011"}, "mal formé"),
         ({"code_ec": "EPD-QSE--332"}, "mal formé"),
-        ({"th": 50}, "TH 50 ≠ CM+TD+TP+TPE (45)"),
+        ({"th": 50}, "TH 50 différent de CM+TD+TP+TPE (45)"),
         ({"th": None}, "TH manquant"),
         ({"credits_ec": None}, "Crédits de l'EC manquants"),
         ({"filiere": "Inconnue"}, "Filière « Inconnue » inconnue"),
@@ -203,7 +203,7 @@ def test_api_lire_corriger_publier(client, scolarite):
     assert r.status_code == 200
     rapport = r.json()
     assert rapport["valide"] is False
-    assert rapport["lignes"][1]["erreurs"] == ["TH 99 ≠ CM+TD+TP+TPE (45)."]
+    assert rapport["lignes"][1]["erreurs"] == ["TH 99 différent de CM+TD+TP+TPE (45)."]
 
     lignes = rapport["lignes"]
     r = client.post("/grille/publier", headers=scolarite, json={"lignes": lignes})

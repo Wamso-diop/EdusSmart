@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { Link } from "react-router";
 import {
   Bell,
   BookOpenText,
@@ -8,6 +9,7 @@ import {
   House,
   MagnifyingGlass,
   SignOut,
+  Table,
   UserCheck,
   type Icon,
 } from "@phosphor-icons/react";
@@ -49,7 +51,7 @@ async function sortir() {
   window.location.assign("/connexion");
 }
 
-type Entree = { label: string; court: string; icone: Icon };
+type Entree = { label: string; court: string; icone: Icon; vers?: string };
 const navEtudiant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House },
   { label: "Mes cours", court: "Cours", icone: BookOpenText },
@@ -58,8 +60,11 @@ const navEtudiant: Entree[] = [
   { label: "Résultats", court: "Notes", icone: ChartBar },
   { label: "Présences", court: "Présences", icone: UserCheck },
 ];
-const navGestion: Entree[] = [
-  { label: "Accueil", court: "Accueil", icone: House },
+const navGestion: Entree[] = [{ label: "Accueil", court: "Accueil", icone: House, vers: "/" }];
+// Scolarité et administrateur : la grille des enseignements (SPEC F2).
+const navReferentiel: Entree[] = [
+  ...navGestion,
+  { label: "Grille", court: "Grille", icone: Table, vers: "/grille" },
 ];
 const navEnseignant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House },
@@ -69,6 +74,11 @@ const navEnseignant: Entree[] = [
   { label: "Présences", court: "Présences", icone: UserCheck },
   { label: "Résultats", court: "Notes", icone: ChartBar },
 ];
+
+/** Lien du routeur quand l'écran existe ; sinon ancre inerte des maquettes (hors routeur). */
+function Lien({ vers, ...props }: ComponentProps<"a"> & { vers?: string }) {
+  return vers ? <Link to={vers} {...props} /> : <a href="#" {...props} />;
+}
 
 /** Coquille de l'espace étudiant : drapeau, menu latéral (ordinateur), barre et onglets (téléphone). */
 export function Coquille({
@@ -84,7 +94,7 @@ export function Coquille({
   const navigation = {
     etudiant: navEtudiant,
     enseignant: navEnseignant,
-    gestion: navGestion,
+    gestion: utilisateur?.roles.some((r) => r === "admin" || r === "scolarite") ? navReferentiel : navGestion,
   }[role];
   // Sans session (maquettes ?maquette=), les données de démonstration de l'étape 1.
   const moi = utilisateur
@@ -111,10 +121,10 @@ export function Coquille({
         <aside className="m-menu" aria-label="Menu principal">
           <LogoEduSmart />
           <nav className="m-nav">
-            {navigation.map(({ label, icone: Icone }) => (
-              <a
+            {navigation.map(({ label, icone: Icone, vers }) => (
+              <Lien
                 key={label}
-                href="#"
+                vers={vers}
                 aria-current={label === actif ? "page" : undefined}
               >
                 <Icone
@@ -122,7 +132,7 @@ export function Coquille({
                   aria-hidden="true"
                 />
                 {label}
-              </a>
+              </Lien>
             ))}
           </nav>
           <a className="m-profil" href="#">
@@ -182,10 +192,10 @@ export function Coquille({
 
         {navigation.length > 1 && (
           <nav className="m-onglets" aria-label="Navigation">
-            {navigation.slice(0, 5).map(({ court, label, icone: Icone }) => (
-              <a
+            {navigation.slice(0, 5).map(({ court, label, icone: Icone, vers }) => (
+              <Lien
                 key={label}
-                href="#"
+                vers={vers}
                 className="m-onglet"
                 aria-current={label === actif ? "page" : undefined}
               >
@@ -194,7 +204,7 @@ export function Coquille({
                   aria-hidden="true"
                 />
                 {court}
-              </a>
+              </Lien>
             ))}
           </nav>
         )}

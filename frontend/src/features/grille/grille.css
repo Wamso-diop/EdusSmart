@@ -1,0 +1,32 @@
+/* Grille des enseignements (scolarité, administrateur). */
+.g-carte h2 { margin: 0 0 6px; }
+.g-anomalies { display: grid; gap: 12px; margin-block-start: 16px; }
+.g-barre {
+  position: sticky; inset-block-start: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; justify-content: space-between; padding-block: 10px; background: var(--page);
+}
+.g-barre h2 { margin: 0; font-size: 18px; }
+.g-barre .m-btn { inline-size: auto; }
+.g-liste { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.g-ligne { display: grid; gap: 12px; }
+.g-ligne h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.g-ligne h3 .m-sec { font-weight: 400; }
+.g-erreurs { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.g-erreurs li { display: flex; gap: 8px; align-items: start; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.g-erreurs svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; color: var(--danger); }
+.g-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.g-champ { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.g-champ--large { grid-column: 1 / -1; }
+.g-champ input {
+  min-block-size: 44px; min-inline-size: 0; padding-inline: 10px; font: inherit; font-weight: 400; font-size: 16px;
+  color: var(--texte); background: var(--surface); border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+}
+.g-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+@media (min-width: 720px) {
+  .g-champs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .g-champ--large { grid-column: span 4; }
+  .g-champ--large:first-child { grid-column: span 2; }
+  .g-champ--large:nth-child(2), .g-champ--large:nth-child(4) { grid-column: span 2; }
+  .g-champ--large:nth-child(3) { grid-column: span 4; }
+  .g-champ--large:nth-child(5) { grid-column: span 6; }
+}

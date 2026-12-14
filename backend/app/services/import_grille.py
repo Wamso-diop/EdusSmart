@@ -207,7 +207,7 @@ def analyser(session: Session, lignes: list[LigneGrille]) -> list[LigneGrille]:
         elif all(getattr(ligne, h) is not None for h in HEURES):
             somme = sum(getattr(ligne, h) for h in HEURES)
             if abs(somme - ligne.th) > TOLERANCE:
-                e.append(f"TH {ligne.th:g} ≠ CM+TD+TP+TPE ({somme:g}).")
+                e.append(f"TH {ligne.th:g} différent de CM+TD+TP+TPE ({somme:g}).")
         if ligne.credits_ec is None:
             e.append("Crédits de l'EC manquants.")
         if ligne.credits_ue is None:

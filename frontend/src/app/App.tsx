@@ -10,6 +10,7 @@ const PremierMotDePasse = lazy(() => import("@/features/auth/PremierMotDePasse")
 const Inscription = lazy(() => import("@/features/auth/Inscription"));
 const EnAttente = lazy(() => import("@/features/auth/EnAttente"));
 const Comptes = lazy(() => import("@/features/comptes/Comptes"));
+const Grille = lazy(() => import("@/features/grille/Grille"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 // shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
 // jusqu'à ce que les étapes 3 à 7 les branchent sur l'API.
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/premier-mot-de-passe" element={<AvecSession><PremierMotDePasse /></AvecSession>} />
           <Route path="/statut" element={<Statut />} />
           <Route path="/" element={<Protege><AccueilSelonRole /></Protege>} />
+          <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
@@ -67,12 +69,16 @@ function AvecSession({ children }: { children: ReactNode }) {
   return pret ? children : null;
 }
 
-function Protege({ children }: { children: ReactNode }) {
+function Protege({ children, roles }: { children: ReactNode; roles?: string[] }) {
   const utilisateur = useSession((s) => s.utilisateur);
+  // Confort d'affichage seulement : le serveur vérifie les droits sur chaque route.
+  const refuse = roles && utilisateur && !utilisateur.roles.some((r) => roles.includes(r));
   return (
     <AvecSession>
       {!utilisateur ? (
         <Navigate to="/connexion" replace />
+      ) : refuse ? (
+        <Navigate to="/" replace />
       ) : utilisateur.doit_changer_mdp ? (
         <Navigate to="/premier-mot-de-passe" replace />
       ) : utilisateur.inscription_statut === "en_attente" || utilisateur.inscription_statut === "refuse" ? (
