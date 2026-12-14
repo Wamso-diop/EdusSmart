@@ -23,10 +23,10 @@ def test_rattacher_puis_detacher_avec_audit(client, compte, admin):
     assert client.put(url, headers=admin).status_code == 204
     assert client.put(url, headers=admin).status_code == 204  # idempotent
     (vu,) = client.get("/responsables", headers=admin).json()
-    assert vu["filieres"] == [tc]
+    assert vu["perimetre"] == [tc]
     assert client.delete(url, headers=admin).status_code == 204
     assert client.delete(url, headers=admin).status_code == 404
-    assert client.get("/responsables", headers=admin).json()[0]["filieres"] == []
+    assert client.get("/responsables", headers=admin).json()[0]["perimetre"] == []
     with Session(db.engine) as s:
         actions = s.exec(
             select(AuditLog.action).where(AuditLog.objet_type == "responsable_filiere")
@@ -73,3 +73,29 @@ def test_reserve_a_l_administrateur(client, compte, connecter, role):
 
 def test_sans_connexion(client, base):
     assert client.get("/responsables").status_code == 401
+
+
+def test_rattacher_un_chef_a_son_departement(client, compte, admin):
+    from app.models import Departement
+
+    with Session(db.engine) as s:
+        git = s.exec(select(Departement.id).where(Departement.sigle == "GIT")).one()
+    chef = compte(["chef_departement"], matricule="CHEF-GIT")
+    url = f"/chefs/{chef.id}/departements/{git}"
+    assert client.put(url, headers=admin).status_code == 204
+    (vu,) = client.get("/chefs", headers=admin).json()
+    assert vu["perimetre"] == [git]
+    r = client.put(f"/chefs/{chef.id}/departements/9999", headers=admin)
+    assert r.json()["detail"]["message"] == "Département introuvable."
+    assert client.delete(url, headers=admin).status_code == 204
+    r = client.delete(url, headers=admin)
+    assert r.json()["detail"]["message"] == "Ce compte n'est pas rattaché à ce département."
+
+
+def test_rattacher_chef_reserve_a_l_admin(client, compte, connecter):
+    chef = compte(["chef_departement"], matricule="CHEF-X")
+    assert (
+        client.put(f"/chefs/{chef.id}/departements/1", headers=connecter("CHEF-X")).status_code
+        == 403
+    )
+    assert client.get("/chefs").status_code == 401

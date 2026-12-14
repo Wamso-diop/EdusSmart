@@ -49,6 +49,7 @@ export default function Comptes() {
         <Reinitialisation />
       </div>
       {admin && <Responsables />}
+      {admin && <Responsables genre="departements" />}
     </Coquille>
   );
 }

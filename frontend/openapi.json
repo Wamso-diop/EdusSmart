@@ -936,8 +936,7 @@
           "responsables"
         ],
         "summary": "Lister",
-        "description": "Comptes ayant le rôle resp_filiere, avec les filières qui leur sont rattachées.",
-        "operationId": "lister_responsables_get",
+        "operationId": "lister_responsables",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -948,7 +947,7 @@
                     "$ref": "#/components/schemas/Responsable"
                   },
                   "type": "array",
-                  "title": "Response Lister Responsables Get"
+                  "title": "Response Lister Responsables"
                 }
               }
             }
@@ -996,13 +995,13 @@
         }
       }
     },
-    "/responsables/{utilisateur_id}/filieres/{filiere_id}": {
+    "/responsables/{utilisateur_id}/filieres/{cible_id}": {
       "put": {
         "tags": [
           "responsables"
         ],
         "summary": "Rattacher",
-        "operationId": "rattacher_responsables__utilisateur_id__filieres__filiere_id__put",
+        "operationId": "rattacher_responsables",
         "parameters": [
           {
             "name": "utilisateur_id",
@@ -1014,12 +1013,12 @@
             }
           },
           {
-            "name": "filiere_id",
+            "name": "cible_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Filiere Id"
+              "title": "Cible Id"
             }
           }
         ],
@@ -1084,7 +1083,7 @@
           "responsables"
         ],
         "summary": "Detacher",
-        "operationId": "detacher_responsables__utilisateur_id__filieres__filiere_id__delete",
+        "operationId": "detacher_responsables",
         "parameters": [
           {
             "name": "utilisateur_id",
@@ -1096,12 +1095,243 @@
             }
           },
           {
-            "name": "filiere_id",
+            "name": "cible_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Filiere Id"
+              "title": "Cible Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chefs": {
+      "get": {
+        "tags": [
+          "responsables"
+        ],
+        "summary": "Lister",
+        "operationId": "lister_chefs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Responsable"
+                  },
+                  "type": "array",
+                  "title": "Response Lister Chefs"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chefs/{utilisateur_id}/departements/{cible_id}": {
+      "put": {
+        "tags": [
+          "responsables"
+        ],
+        "summary": "Rattacher",
+        "operationId": "rattacher_chefs",
+        "parameters": [
+          {
+            "name": "utilisateur_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Utilisateur Id"
+            }
+          },
+          {
+            "name": "cible_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cible Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "responsables"
+        ],
+        "summary": "Detacher",
+        "operationId": "detacher_chefs",
+        "parameters": [
+          {
+            "name": "utilisateur_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Utilisateur Id"
+            }
+          },
+          {
+            "name": "cible_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cible Id"
             }
           }
         ],
@@ -2943,12 +3173,12 @@
             ],
             "title": "Email"
           },
-          "filieres": {
+          "perimetre": {
             "items": {
               "type": "integer"
             },
             "type": "array",
-            "title": "Filieres"
+            "title": "Perimetre"
           }
         },
         "type": "object",
@@ -2957,7 +3187,7 @@
           "nom",
           "prenom",
           "email",
-          "filieres"
+          "perimetre"
         ],
         "title": "Responsable"
       },

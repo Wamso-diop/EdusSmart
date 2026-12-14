@@ -267,11 +267,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Lister
-         * @description Comptes ayant le rôle resp_filiere, avec les filières qui leur sont rattachées.
-         */
-        get: operations["lister_responsables_get"];
+        /** Lister */
+        get: operations["lister_responsables"];
         put?: never;
         post?: never;
         delete?: never;
@@ -280,7 +277,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/responsables/{utilisateur_id}/filieres/{filiere_id}": {
+    "/responsables/{utilisateur_id}/filieres/{cible_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -289,10 +286,45 @@ export interface paths {
         };
         get?: never;
         /** Rattacher */
-        put: operations["rattacher_responsables__utilisateur_id__filieres__filiere_id__put"];
+        put: operations["rattacher_responsables"];
         post?: never;
         /** Detacher */
-        delete: operations["detacher_responsables__utilisateur_id__filieres__filiere_id__delete"];
+        delete: operations["detacher_responsables"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister */
+        get: operations["lister_chefs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chefs/{utilisateur_id}/departements/{cible_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rattacher */
+        put: operations["rattacher_chefs"];
+        post?: never;
+        /** Detacher */
+        delete: operations["detacher_chefs"];
         options?: never;
         head?: never;
         patch?: never;
@@ -776,8 +808,8 @@ export interface components {
             prenom: string;
             /** Email */
             email: string | null;
-            /** Filieres */
-            filieres: number[];
+            /** Perimetre */
+            perimetre: number[];
         };
         /** ResultatImport */
         ResultatImport: {
@@ -1665,7 +1697,7 @@ export interface operations {
             };
         };
     };
-    lister_responsables_get: {
+    lister_responsables: {
         parameters: {
             query?: never;
             header?: never;
@@ -1721,13 +1753,13 @@ export interface operations {
             };
         };
     };
-    rattacher_responsables__utilisateur_id__filieres__filiere_id__put: {
+    rattacher_responsables: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 utilisateur_id: number;
-                filiere_id: number;
+                cible_id: number;
             };
             cookie?: never;
         };
@@ -1787,13 +1819,201 @@ export interface operations {
             };
         };
     };
-    detacher_responsables__utilisateur_id__filieres__filiere_id__delete: {
+    detacher_responsables: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 utilisateur_id: number;
-                filiere_id: number;
+                cible_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lister_chefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Responsable"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+        };
+    };
+    rattacher_chefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                utilisateur_id: number;
+                cible_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detacher_chefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                utilisateur_id: number;
+                cible_id: number;
             };
             cookie?: never;
         };

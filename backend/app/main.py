@@ -65,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(comptes.router)
     app.include_router(inscriptions.router)
     app.include_router(responsables.router)
+    app.include_router(responsables.router_chefs)
     app.include_router(grille.router)
     app.include_router(seances.router)
     return app
