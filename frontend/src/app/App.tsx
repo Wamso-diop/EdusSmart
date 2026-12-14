@@ -13,6 +13,7 @@ const Comptes = lazy(() => import("@/features/comptes/Comptes"));
 const Programme = lazy(() => import("@/features/grille/Programme"));
 const Grille = lazy(() => import("@/features/grille/Grille"));
 const EmploiDuTemps = lazy(() => import("@/features/seances/EmploiDuTemps"));
+const Planifier = lazy(() => import("@/features/seances/Planifier"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 // shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
 // jusqu'à ce que les étapes 3 à 7 les branchent sur l'API.
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/" element={<Protege><AccueilSelonRole /></Protege>} />
           <Route path="/programme" element={<Protege><Programme /></Protege>} />
           <Route path="/emploi-du-temps" element={<Protege><EmploiDuTemps /></Protege>} />
+          <Route path="/emploi-du-temps/planifier" element={<Protege roles={["chef_departement", "admin"]}><Planifier /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

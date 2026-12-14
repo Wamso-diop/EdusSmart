@@ -119,3 +119,15 @@ def test_chef_ne_voit_pas_un_autre_departement(client, monde, chef, compte, conn
     assert client.get("/seances", headers=connecter("CHEF2"), params=PERIODE).json() == []
     with Session(db.engine) as s:
         assert s.exec(select(Filiere)).first()
+
+
+def test_liste_des_enseignants_pour_le_planificateur(client, monde, chef, compte, connecter):  # noqa: F811
+    r = client.get("/seances/enseignants", headers=chef)
+    assert r.status_code == 200
+    liste = r.json()
+    assert {"id": monde["ens"].id, "nom": "Mbarga", "prenom": "Jean"} in liste
+    assert len(liste) == 2 and all(
+        set(e) == {"id", "nom", "prenom"} for e in liste
+    )  # ni e-mail ni matricule
+    compte(["enseignant"], matricule="ETU9")
+    assert client.get("/seances/enseignants", headers=connecter("ETU9")).status_code == 403

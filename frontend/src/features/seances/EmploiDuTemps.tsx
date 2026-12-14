@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
-import { CaretLeft, CaretRight, MapPin, VideoCamera, WarningCircle } from "@phosphor-icons/react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { CaretLeft, CaretRight, CheckCircle, MapPin, Plus, VideoCamera, WarningCircle } from "@phosphor-icons/react";
 import { rolePrincipal, useSession } from "@/features/auth/session";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -27,6 +27,8 @@ export default function EmploiDuTemps() {
   const debut = lundi(demandee && /^\d{4}-\d{2}-\d{2}$/.test(demandee) ? demandee : aujourdhui);
   const [seances, setSeances] = useState<Seance[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const planifiee = (useLocation().state as { planifiee?: string } | null)?.planifiee;
+  const planificateur = utilisateur.roles.some((r) => r === "chef_departement" || r === "admin");
 
   useEffect(() => {
     let actuelle = true; // une réponse lente d'une autre semaine ne remplace pas la bonne
@@ -68,7 +70,19 @@ export default function EmploiDuTemps() {
               ? "Les séances que vous assurez, à l'heure de Douala."
               : "Les séances de votre périmètre, à l'heure de Douala."}
         </p>
+        {planificateur && (
+          <Link to="/emploi-du-temps/planifier" className="m-btn m-btn--encre e-planifier">
+            <Plus weight="bold" aria-hidden="true" /> Planifier une séance
+          </Link>
+        )}
       </div>
+
+      {planifiee && (
+        <p className="k-message" role="status">
+          <CheckCircle weight="fill" aria-hidden="true" />
+          Séance planifiée : {planifiee}.
+        </p>
+      )}
 
       <nav className="e-semaine" aria-label="Semaine">
         <button type="button" className="m-icone-btn e-fleche" aria-label="Semaine précédente" onClick={() => aller(ajouter(debut, -7))}>

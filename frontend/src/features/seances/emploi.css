@@ -54,3 +54,29 @@
   .e-bloc h2 { font-size: 32px; }
   .e-jours { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
 }
+
+/* Planifier une séance. */
+.e-planifier { inline-size: auto; justify-self: start; margin-block-start: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.pl-retour { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; color: var(--cyan-profond); font-weight: 600; text-decoration: none; }
+.pl-retour:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.pl-form { display: grid; gap: 22px; max-inline-size: 720px; }
+.pl-bloc { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.pl-bloc + .pl-bloc { padding-block-start: 20px; border-block-start: 1px solid var(--trait); }
+.pl-bloc legend { float: inline-start; inline-size: 100%; padding: 0; font-family: var(--titre); font-size: 18px; font-weight: 700; }
+.pl-champ { display: grid; gap: 6px; min-inline-size: 0; }
+.pl-champ label, .pl-label { font-weight: 600; font-size: 14px; }
+.pl-horaire { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pl-horaire > :first-child { grid-column: 1 / -1; }
+.pl-segments { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-segments button {
+  min-block-size: 48px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: 10px;
+  background: var(--surface); color: var(--texte); font: inherit; font-weight: 600; cursor: pointer;
+}
+.pl-segments button:hover { background: var(--survol); }
+.pl-segments button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--sur-encre); }
+.pl-segments button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  .pl-horaire { grid-template-columns: 2fr 1fr 1fr; }
+  .pl-horaire > :first-child { grid-column: auto; }
+}

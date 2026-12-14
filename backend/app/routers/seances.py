@@ -19,12 +19,21 @@ from app.models import (
     Classe,
     Filiere,
     ResponsableFiliere,
+    Role,
     Seance,
     SeanceClasse,
     Utilisateur,
+    UtilisateurRole,
 )
 from app.schemas.auth import ErreurReponse
-from app.schemas.seances import Annulation, ClasseSeance, Report, SeanceCreation, SeancePublique
+from app.schemas.seances import (
+    Annulation,
+    ClasseSeance,
+    EnseignantChoix,
+    Report,
+    SeanceCreation,
+    SeancePublique,
+)
 from app.services import seances
 from app.services.seances import ErreurSeance
 
@@ -120,6 +129,19 @@ def annuler(seance_id: int, corps: Annulation, acteur: Planificateur, session: S
     except ErreurSeance as e:
         raise _http(e) from None
     return _une(session, s)
+
+
+@router.get("/enseignants", response_model=list[EnseignantChoix], responses=_ERREURS)
+def enseignants(acteur: Planificateur, session: SessionDep) -> list[EnseignantChoix]:
+    """Comptes enseignants actifs, que le planificateur peut affecter à une séance."""
+    comptes = session.exec(
+        select(Utilisateur)
+        .join(UtilisateurRole, col(UtilisateurRole.utilisateur_id) == Utilisateur.id)
+        .join(Role, col(Role.id) == UtilisateurRole.role_id)
+        .where(Role.code == "enseignant", col(Utilisateur.actif).is_(True))
+        .order_by(col(Utilisateur.nom), col(Utilisateur.prenom))
+    ).all()
+    return [EnseignantChoix(id=u.id, nom=u.nom, prenom=u.prenom) for u in comptes]
 
 
 @router.get("", response_model=list[SeancePublique], responses=_ERREURS)

@@ -50,3 +50,11 @@ class SeancePublique(BaseModel):
     motif: str | None
     jitsi_room: str | None
     classes: list[ClasseSeance]
+
+
+class EnseignantChoix(BaseModel):
+    """Pour le formulaire de planification : ni e-mail ni matricule, inutiles au choix."""
+
+    id: int
+    nom: str
+    prenom: str

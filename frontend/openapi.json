@@ -2163,6 +2163,82 @@
           }
         }
       }
+    },
+    "/seances/enseignants": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Enseignants",
+        "description": "Comptes enseignants actifs, que le planificateur peut affecter à une séance.",
+        "operationId": "enseignants_seances_enseignants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnseignantChoix"
+                  },
+                  "type": "array",
+                  "title": "Response Enseignants Seances Enseignants Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2538,6 +2614,30 @@
           "filieres"
         ],
         "title": "ECPublic"
+      },
+      "EnseignantChoix": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "prenom"
+        ],
+        "title": "EnseignantChoix",
+        "description": "Pour le formulaire de planification : ni e-mail ni matricule, inutiles au choix."
       },
       "Erreur": {
         "properties": {
