@@ -57,13 +57,14 @@ def test_liste_des_filieres_publique(client, base):
     assert r.status_code == 200
     deps = r.json()
     filieres = [f for d in deps for f in d["filieres"]]
-    # 33 entrées au tableau 1, dont « Cycle licence 1 et 2 » réunies en « Tronc commun ».
-    assert len(deps) == 12 and len(filieres) == 32
+    # 33 entrées au tableau 1 : « Cycle licence 1 et 2 » réunies en « Tronc commun »,
+    # SSI et MSI retirées du GIT (décisions du 14/12/2026).
+    assert len(deps) == 12 and len(filieres) == 30
     tc = next(f for f in filieres if f["nom"] == "Tronc commun")
     assert (tc["niveau_min"], tc["niveau_max"]) == (1, 2)
     assert all((f["niveau_min"], f["niveau_max"]) == (3, 5) for f in filieres if f is not tc)
     git = next(d for d in deps if d["sigle"] == "GIT")
-    assert [f["sigle"] for f in git["filieres"]] == ["RT", "GL", "SSI", "MSI"]
+    assert [f["sigle"] for f in git["filieres"]] == ["RT", "GL"]
 
 
 # --- Inscription ---------------------------------------------------------------------
