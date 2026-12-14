@@ -1,0 +1,27 @@
+# Service systemd du backend EduSmart : redémarrage automatique, compte dédié, fichiers privés.
+# Installation : voir README, section Production.
+[Unit]
+Description=EduSmart ENSPD - API FastAPI
+After=network.target
+
+[Service]
+Type=simple
+User=edusmart
+Group=edusmart
+WorkingDirectory=/opt/edusmart/backend
+# Pas d'EnvironmentFile : systemd garderait les commentaires de fin de ligne du .env.
+# Le backend lit lui-même /opt/edusmart/.env (pydantic-settings).
+UMask=0077
+ExecStartPre=/opt/edusmart/backend/.venv/bin/alembic upgrade head
+# Un seul worker : le planificateur de sauvegarde tourne dans ce process.
+ExecStart=/opt/edusmart/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/edusmart/backend/data /opt/edusmart/backend/backups
+
+[Install]
+WantedBy=multi-user.target

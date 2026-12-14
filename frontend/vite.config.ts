@@ -1,15 +1,24 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+// En-têtes de sécurité : source unique security-headers.conf (nginx en prod, vite preview en e2e).
+const headersConf = readFileSync("security-headers.conf", "utf8");
+const headerLines = [...headersConf.matchAll(/^add_header (\S+) "((?:[^"\\]|\\.)*)"/gm)];
+if (headerLines.length !== (headersConf.match(/^\s*add_header/gm) ?? []).length) {
+  throw new Error("security-headers.conf : une ligne add_header n'a pas le format attendu");
+}
+const securityHeaders = Object.fromEntries(headerLines.map((m) => [m[1], m[2].replace(/\\"/g, '"')]));
+const apiProxy = { "/api": { target: "http://127.0.0.1:8000", rewrite: (p: string) => p.replace(/^\/api/, "") } };
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: {
-    // En dev, /api est relayé vers FastAPI (même chemin qu'en production derrière nginx).
-    proxy: { "/api": { target: "http://localhost:8000", rewrite: (p) => p.replace(/^\/api/, "") } },
-  },
+  // /api est relayé vers FastAPI, comme nginx le fait en production.
+  server: { proxy: apiProxy },
+  preview: { port: 4173, strictPort: true, proxy: apiProxy, headers: securityHeaders },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

@@ -45,8 +45,11 @@ def ready(response: Response) -> Ready:
     except Exception:
         base_ok = False
 
-    s.backup_dir.mkdir(parents=True, exist_ok=True)
-    writable = os.access(s.backup_dir, os.W_OK)
+    try:
+        s.backup_dir.mkdir(parents=True, exist_ok=True)
+        writable = os.access(s.backup_dir, os.W_OK)
+    except OSError:
+        writable = False
     if not writable:
         warnings.append("dossier de sauvegarde non accessible en écriture")
 

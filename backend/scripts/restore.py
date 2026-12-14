@@ -1,6 +1,6 @@
 """Restaure une sauvegarde. Usage : python scripts/restore.py backups/edusmart-XXXX.db
 
-Arrêter le backend avant (docker compose stop backend), le relancer après.
+Arrêter le backend avant (la restauration est refusée sinon), le relancer après.
 """
 
 import sys

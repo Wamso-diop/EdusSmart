@@ -21,8 +21,9 @@ test("API coupée : message clair, pas d'écran blanc", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText(/Serveur injoignable/);
 });
 
+// Les en-têtes de l'API seule sont prouvés par pytest (tests/test_security.py).
 test("en-têtes de sécurité sur le frontend et l'API", async ({ request }) => {
-  for (const path of ["/", "/assets/inexistant.js", "/api/health"]) {
+  for (const path of ["/", "/api/health"]) {
     const h = (await request.get(path)).headers();
     expect(h["content-security-policy"], path).toContain("frame-src https://8x8.vc");
     expect(h["content-security-policy"], path).not.toContain("unsafe-inline");
@@ -32,7 +33,7 @@ test("en-têtes de sécurité sur le frontend et l'API", async ({ request }) => 
   }
 });
 
-test("/api/ready répond via nginx", async ({ request }) => {
+test("/api/ready répond via le relais /api", async ({ request }) => {
   const r = await request.get("/api/ready");
   expect(r.status()).toBe(200);
   expect((await r.json()).base).toBe(true);

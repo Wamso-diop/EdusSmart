@@ -1,24 +1,29 @@
+import secrets
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"  # .env à la racine du dépôt
 
 
 class Settings(BaseSettings):
     """Configuration lue depuis l'environnement et le fichier .env (jamais commité)."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Le .env racine sert en dev (backend lancé depuis backend/) ; un backend/.env le surcharge.
+    model_config = SettingsConfigDict(env_file=(ROOT_ENV, ".env"), extra="ignore")
 
-    env: str = "dev"  # dev | test | prod
+    env: Literal["dev", "test", "prod"] = "dev"
     database_url: str = "sqlite:///./data/edusmart.db"
     frontend_origin: str = "http://localhost:5173"
     jwt_secret: str = ""
     jitsi_domain: str = "8x8.vc"
 
     backup_dir: Path = Path("./backups")
-    backup_keep: int = 14
-    backup_hour: int = 2  # heure de Douala
+    backup_keep: int = Field(14, ge=1)
+    backup_hour: int = Field(2, ge=0, le=23)  # heure de Douala
     scheduler_enabled: bool = True
 
     gemini_api_key: str = ""
@@ -26,9 +31,14 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
 
     @model_validator(mode="after")
-    def _secret_required_outside_dev(self) -> "Settings":
+    def _check(self) -> "Settings":
         if self.env == "prod" and len(self.jwt_secret) < 32:
             raise ValueError("JWT_SECRET (>= 32 caractères) est obligatoire en production")
+        if not self.jwt_secret:
+            # Hors prod : secret aléatoire par démarrage, jamais une clé vide.
+            self.jwt_secret = secrets.token_urlsafe(48)
+        if "*" in self.frontend_origin:
+            raise ValueError("FRONTEND_ORIGIN ne peut pas être '*' (CORS avec cookies)")
         return self
 
     @property

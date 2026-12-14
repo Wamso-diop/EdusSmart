@@ -6,6 +6,8 @@ from app.core import config, db
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
+    # Les tests ne lisent jamais le .env du développeur.
+    monkeypatch.setitem(config.Settings.model_config, "env_file", None)
     monkeypatch.setenv("ENV", "test")
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/test.db")
     monkeypatch.setenv("BACKUP_DIR", str(tmp_path / "backups"))

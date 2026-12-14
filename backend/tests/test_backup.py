@@ -34,6 +34,7 @@ def test_backup_then_restore_after_loss(tmp_path):
 
     b = create_backup(db, bdir, keep=5)
     assert b.exists() and b.suffix == ".db"
+    assert [p.name for p in bdir.iterdir()] == [b.name]  # aucun -wal/-shm orphelin
 
     db.unlink()  # perte de la base
     for s in ("-wal", "-shm"):
@@ -132,3 +133,55 @@ def test_restore_script_cli(settings, tmp_path):
     )
     assert "Restauration ok" in out.stdout
     assert len(rows(settings.sqlite_path)) == 3
+
+
+def test_files_are_private(tmp_path):
+    db = tmp_path / "edusmart.db"
+    make_db(db, 1)
+    b = create_backup(db, tmp_path / "b", keep=2)
+    assert b.stat().st_mode & 0o777 == 0o600
+    restore_backup(b, db)
+    assert db.stat().st_mode & 0o777 == 0o600
+
+
+def test_failed_copy_leaves_no_tmp(tmp_path, monkeypatch):
+    db, bdir = tmp_path / "edusmart.db", tmp_path / "b"
+    make_db(db, 1)
+
+    class Boom(sqlite3.Connection):
+        def backup(self, *a, **k):
+            raise sqlite3.OperationalError("disque plein")
+
+    real = sqlite3.connect
+    monkeypatch.setattr(sqlite3, "connect", lambda p, *a, **k: real(p, factory=Boom))
+    with pytest.raises(sqlite3.OperationalError):
+        create_backup(db, bdir, keep=2)
+    assert list(bdir.iterdir()) == []
+
+
+def test_restore_refused_while_backend_holds_lock(tmp_path):
+    import os
+
+    from app.services.backup import acquire_db_lock
+
+    db = tmp_path / "edusmart.db"
+    make_db(db, 2)
+    b = create_backup(db, tmp_path / "b", keep=2)
+    fd = acquire_db_lock(db)
+    assert fd is not None and acquire_db_lock(db) is None
+    try:
+        with pytest.raises(BackupError, match="arrêter"):
+            restore_backup(b, db)
+        assert len(rows(db)) == 2  # base intacte
+    finally:
+        os.close(fd)
+    restore_backup(b, db)
+
+
+def test_two_restores_same_second_keep_both_copies(tmp_path):
+    db = tmp_path / "edusmart.db"
+    make_db(db, 1)
+    b = create_backup(db, tmp_path / "b", keep=2)
+    a1 = restore_backup(b, db)
+    a2 = restore_backup(b, db)
+    assert a1 != a2 and a1.exists() and a2.exists()

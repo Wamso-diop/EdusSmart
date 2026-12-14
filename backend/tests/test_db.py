@@ -26,3 +26,29 @@ def test_migrations_up_down_up(settings):
     command.upgrade(cfg, "head")
     with db.engine.connect() as con:
         assert con.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0001"
+
+
+def test_sql_parameters_never_logged(settings):
+    import pytest
+    from sqlalchemy.exc import IntegrityError
+
+    with db.engine.begin() as con:
+        con.execute(text("CREATE TABLE u (matricule TEXT UNIQUE)"))
+        con.execute(text("INSERT INTO u VALUES ('19G00001')"))
+    with pytest.raises(IntegrityError) as e, db.engine.begin() as con:
+        con.execute(text("INSERT INTO u VALUES (:m)"), {"m": "19G00001"})
+    assert "19G00001" not in str(e.value)
+
+
+def test_backend_makes_db_private_at_startup(settings):
+    import os
+
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    with db.engine.connect():
+        pass
+    os.chmod(settings.sqlite_path, 0o644)
+    with TestClient(create_app()):
+        assert settings.sqlite_path.stat().st_mode & 0o777 == 0o600

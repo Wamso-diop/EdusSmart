@@ -57,3 +57,25 @@ def test_ready_db_down_returns_503(client, monkeypatch):
     r = client.get("/ready")
     assert r.status_code == 503
     assert r.json()["status"] == "ko"
+
+
+def test_ready_backup_dir_not_creatable_is_degraded(client, settings, monkeypatch):
+    from pathlib import Path
+
+    def refuse(*a, **k):
+        raise PermissionError("lecture seule")
+
+    monkeypatch.setattr(Path, "mkdir", refuse)
+    r = client.get("/ready")
+    assert r.status_code == 200
+    assert r.json()["sauvegardes_ecriture"] is False
+
+
+def test_second_backend_on_same_db_refuses_to_start(client):
+    import pytest
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    with pytest.raises(RuntimeError, match="autre backend"), TestClient(create_app()):
+        pass

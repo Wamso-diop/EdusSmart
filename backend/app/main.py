@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -8,15 +9,29 @@ from app.core.logging import AccessLogMiddleware, setup_logging
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.jobs.scheduler import start_scheduler
 from app.routers import health
+from app.services.backup import acquire_db_lock
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    scheduler = start_scheduler(settings) if settings.scheduler_enabled else None
-    yield
-    if scheduler:
-        scheduler.shutdown(wait=False)
+    # Verrou tenu tant que le backend tourne : empêche une restauration à chaud
+    # et un second process (le planificateur ne doit tourner qu'une fois).
+    lock = acquire_db_lock(settings.sqlite_path)
+    if lock is None:
+        raise RuntimeError("un autre backend utilise déjà cette base")
+    if settings.sqlite_path.exists():
+        # Notes, matricules, hachés : lisibles par le seul compte du service, quel que soit
+        # l'umask (SQLite donne ensuite ce mode aux fichiers -wal et -shm).
+        os.chmod(settings.sqlite_path, 0o600)
+    scheduler = None
+    try:
+        scheduler = start_scheduler(settings) if settings.scheduler_enabled else None
+        yield
+    finally:
+        if scheduler:
+            scheduler.shutdown(wait=False)
+        os.close(lock)
 
 
 def create_app() -> FastAPI:
@@ -32,15 +47,19 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if prod else "/openapi.json",
     )
-    app.add_middleware(SecurityHeadersMiddleware, jitsi_domain=settings.jitsi_domain)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[settings.frontend_origin],
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type"],
-    )
+    # Le dernier ajouté est le plus externe : en-têtes de sécurité > journal d'accès > CORS.
+    if not prod:  # en prod, tout passe par nginx sur la même origine : pas de CORS
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[settings.frontend_origin],
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
     app.add_middleware(AccessLogMiddleware)
+    app.add_middleware(
+        SecurityHeadersMiddleware, jitsi_domain=settings.jitsi_domain, swagger_ok=not prod
+    )
     app.include_router(health.router)
     return app
 

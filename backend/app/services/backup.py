@@ -1,8 +1,9 @@
 """Sauvegarde et restauration de la base SQLite (API .backup de la stdlib, sûre en mode WAL)."""
 
+import fcntl
+import os
 import shutil
 import sqlite3
-import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -41,13 +42,21 @@ def create_backup(db_path: Path, backup_dir: Path, keep: int) -> Path:
     target = backup_dir / f"{PREFIX}{stamp}.db"
     tmp = target.with_suffix(".tmp")
 
-    src = sqlite3.connect(db_path)
-    dst = sqlite3.connect(tmp)
     try:
-        src.backup(dst)
-    finally:
-        dst.close()
-        src.close()
+        src = sqlite3.connect(db_path)
+        dst = sqlite3.connect(tmp)
+        try:
+            src.backup(dst)
+            # La copie hérite du mode WAL : on la repasse en fichier unique, sinon des
+            # .tmp-wal/.tmp-shm orphelins restent à côté de chaque sauvegarde.
+            dst.execute("PRAGMA journal_mode=DELETE")
+        finally:
+            dst.close()
+            src.close()
+    except BaseException:
+        tmp.unlink(missing_ok=True)  # pas de .tmp orphelin sur un disque déjà plein
+        raise
+    os.chmod(tmp, 0o600)  # notes, matricules, hachés : lisibles par le seul compte du service
     if not _integrity_ok(tmp):
         tmp.unlink(missing_ok=True)
         raise BackupError("la sauvegarde ne passe pas integrity_check")
@@ -61,18 +70,37 @@ def create_backup(db_path: Path, backup_dir: Path, keep: int) -> Path:
 def restore_backup(backup: Path, db_path: Path) -> Path | None:
     """Remplace la base par la sauvegarde. L'ancienne base est mise de côté (jamais supprimée).
 
-    À lancer application arrêtée. Retourne le chemin de la copie de l'ancienne base.
+    Refusée si le backend tourne (verrou tenu). Retourne le chemin de la copie de l'ancienne base.
     """
     if not backup.is_file() or not _integrity_ok(backup):
         raise BackupError(f"sauvegarde absente ou corrompue : {backup}")
-    aside = db_path.with_name(f"{db_path.name}.avant-restauration-{int(time.time())}")
-    moved = False
-    # La base et ses journaux WAL sont déplacés ensemble : rien n'est supprimé, rien n'est rejoué.
-    for suffix in ("", "-wal", "-shm"):
-        current = db_path.with_name(db_path.name + suffix)
-        if current.exists():
-            shutil.move(current, aside.with_name(aside.name + suffix))
-            moved = True
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(backup, db_path)
+    lock = acquire_db_lock(db_path)
+    if lock is None:
+        raise BackupError("le backend utilise la base : l'arrêter avant de restaurer")
+    try:
+        stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
+        aside = db_path.with_name(f"{db_path.name}.avant-restauration-{stamp}")
+        moved = False
+        # Base et journaux WAL déplacés ensemble : rien n'est supprimé, rien n'est rejoué.
+        for suffix in ("", "-wal", "-shm"):
+            current = db_path.with_name(db_path.name + suffix)
+            if current.exists():
+                shutil.move(current, aside.with_name(aside.name + suffix))
+                moved = True
+        shutil.copy2(backup, db_path)
+        os.chmod(db_path, 0o600)
+    finally:
+        os.close(lock)
     return aside if moved else None
+
+
+def acquire_db_lock(db_path: Path) -> int | None:
+    """Verrou exclusif tenu par le backend toute sa vie. None si un autre process le tient."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(db_path.with_name(db_path.name + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        return None
+    return fd
