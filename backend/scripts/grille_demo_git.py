@@ -6,9 +6,11 @@ décision explicite de Boris notée sur la ligne concernée. Les
 intitulés abîmés par la conversion du PDF (« PARTPEELLES », « STATPEQUE »…) sont laissés tels
 quels ; None = valeur absente du PDF. L'écran de la grille doit signaler chaque anomalie.
 
-    uv run python scripts/grille_demo_git.py   # écrit docs/referentiel/grille-demo-git.xlsx
+    uv run python scripts/grille_demo_git.py
+    # écrit docs/referentiel/grille-demo-git-brute.xlsx (recopie) et grille-demo-git.xlsx (conforme)
 """
 
+import re
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -311,16 +313,82 @@ def lignes() -> list[list]:
     return sortie
 
 
-def main() -> None:
+CHAMPS = [
+    "departement", "filiere", "niveau", "semestre", "centre_interet", "code_ue", "intitule_ue",
+    "credits_ue", "code_ec", "intitule_ec", "cm", "td", "tp", "tpe", "th", "credits_ec",
+]  # fmt: skip
+
+
+def conforme() -> list[list]:
+    """Grille corrigée pour être publiable : décision de Boris du 14/12/2026, « diminue soit le
+    crédit, soit la matière pour que ce soit conforme ». Chaque correction est écrite ci-dessous ;
+    les fautes de frappe évidentes (espace, zéro pour O) sont redressées, les conflits de code
+    sont résolus en retirant la matière et en diminuant les crédits de son UE."""
+    rows = [dict(zip(CHAMPS, x, strict=True)) for x in lignes()]
+
+    def choisir(filiere: str, **cle) -> list[dict]:
+        trouves = [
+            r for r in rows if r["filiere"] == filiere and all(r[k] == v for k, v in cle.items())
+        ]
+        assert trouves, (filiere, cle)  # une correction qui ne s'applique plus doit casser
+        return trouves
+
+    def corriger(filiere: str, cle: dict, **champs) -> None:
+        for r in choisir(filiere, **cle):
+            r.update(champs)
+
+    def retirer(filiere: str, **cle) -> None:
+        for r in choisir(filiere, **cle):
+            rows.remove(r)
+
+    # Fautes de frappe : « EPD-GIT 309 », « EPD-GIT- 3111 » (espaces), « EPD-TC0 » (zéro).
+    for r in rows:
+        for champ in ("code_ue", "code_ec"):
+            r[champ] = re.sub(r"-? ", "-", r[champ]).replace("EPD-TC0", "EPD-TCO")
+
+    # GL
+    corriger("GL", {"code_ec": "EPD-GIT-3012"}, th=45)  # TH absent : CM+TD+TP+TPE = 45
+    corriger("GL", {"code_ec": "EPD-GIT-4031"}, credits_ec=3)  # absents : UE de 6, l'autre EC a 3
+    corriger("GL", {"code_ec": "EPD-GIT-4121", "intitule_ue": "BIG DATA ET INGENIERIE LOGICIELLE"},
+             th=40)  # TH 45 pour 40 h : diminué à la somme  # fmt: skip
+    corriger("GL", {"code_ec": "EPD-GIT-4042"}, td=5)  # 50 h pour un TH de 45 : TD 10 diminué à 5
+    # Code d'UE EPD-GIT-412 et d'EC EPD-GIT-4121 déjà pris au même semestre : UE retirée.
+    retirer("GL", code_ue="EPD-GIT-412", intitule_ue="SECURITE LOGICIELLE ET RESEAU")
+
+    # RT : même EC que GL sous un autre intitulé ou un code décalé, aligné sur GL (mutualisé).
+    corriger("RT", {"code_ec": "EPD-TCO-3111"}, intitule_ec="TECHNIQUES COMMUNICATION")
+    corriger("RT", {"code_ec": "EPD-TCO-3112"}, intitule_ec="EDUCATION PHYSIQUE ET SPORTPEVE")
+    corriger("RT", {"code_ec": "EPD-HSE-5012"}, code_ec="EPD-HSE-5013")  # stratégie d'entreprise
+    corriger("RT", {"code_ec": "EPD-HSE-5011"}, code_ec="EPD-HSE-5012")  # éthique professionnelle
+    # RT : matière dont le code désigne déjà autre chose, retirée ; crédits de l'UE diminués.
+    retirer("RT", code_ec="EPD-GIT-3091", intitule_ec="ELECTRONIQUE DES COMPOSANTS")
+    corriger("RT", {"code_ue": "EPD-GIT-309"}, credits_ue=3)
+    retirer("RT", code_ec="EPD-GIT-3081", intitule_ec="PROJET TUTORE")
+    corriger("RT", {"code_ue": "EPD-GIT-315"}, credits_ue=3)
+    retirer("RT", code_ec="EPD-GIT-5111", intitule_ec="RESEAUX DE CAPTEURS ET APPLICATIONS")
+    corriger("RT", {"code_ue": "EPD-GIT-511"}, credits_ue=2)
+    retirer("RT", code_ec="EPD-GIT-515")  # code d'UE utilisé comme code d'EC
+    corriger("RT", {"code_ue": "EPD-GIT-515"}, credits_ue=3)
+    # S6 : UE « EPD-GIT 312 » = code de l'UE EPD-GIT-312 du S5, EC 3121 et 3122 aussi : retirée.
+    retirer("RT", code_ue="EPD-GIT-312", intitule_ue="ASSERVISSEMENT ET ELECTRONIQUE")
+    return [[r[c] for c in CHAMPS] for r in rows]
+
+
+def ecrire(nom: str, contenu: list[list]) -> None:
     classeur = Workbook()
     feuille = classeur.active
     feuille.title = "Grille GIT"
     feuille.append(ENTETE)
-    for ligne in lignes():
+    for ligne in contenu:
         feuille.append(ligne)
-    sortie = Path(__file__).resolve().parents[2] / "docs" / "referentiel" / "grille-demo-git.xlsx"
+    sortie = Path(__file__).resolve().parents[2] / "docs" / "referentiel" / nom
     classeur.save(sortie)
-    print(f"{len(lignes())} lignes écrites dans {sortie}")
+    print(f"{len(contenu)} lignes écrites dans {sortie}")
+
+
+def main() -> None:
+    ecrire("grille-demo-git-brute.xlsx", lignes())  # recopie du PDF, anomalies comprises
+    ecrire("grille-demo-git.xlsx", conforme())  # publiable
 
 
 if __name__ == "__main__":

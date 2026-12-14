@@ -46,3 +46,21 @@ Ces cas serviront aussi de jeu d'essai pour l'écran d'anomalies de l'import (SP
 - Tableau 1 : GPTB nomme la filière « Capteurs, instrumentation et mesures », la grille « Métrologie et instrumentation ».
 - Intitulés abîmés par la conversion du document : « STATPEQUE », « PARTPEELLES », « INVESTPEGATION », « COMPUTPENG », « ARTPEFICIELLE », « POLITPEQUE », « TPEC ». Les intitulés corrects sont évidents mais à confirmer.
 - Crédits décimaux (2,5) et TH décimaux (37,5) dans les Sciences de l'ingénieur : le modèle de données doit les accepter.
+
+## Corrections appliquées au fichier de démonstration GIT
+
+Décision de Boris du 14/12/2026 : « diminue soit le crédit, soit la matière pour que ce soit conforme ». `grille-demo-git-brute.xlsx` reste la recopie du PDF ; `grille-demo-git.xlsx` est la version corrigée et publiable. Le détail est dans `backend/scripts/grille_demo_git.py` (fonction `conforme`).
+
+- Fautes de frappe redressées : espaces dans les codes, zéro à la place du O (EPD-TC0).
+- GL :
+  - EPD-GIT-3012 : TH 45, somme de ses heures ;
+  - EPD-GIT-4031 : 3 crédits, reste de son UE ;
+  - EPD-GIT-4121 : TH diminué à 40 ;
+  - EPD-GIT-4042 : TD diminué de 10 à 5 ;
+  - la 2ᵉ UE EPD-GIT-412 (Sécurité logicielle et réseau) est retirée.
+- RT :
+  - EPD-TCO-3111 et 3112 : intitulés alignés sur GL ;
+  - EPD-HSE-5011 et 5012 : codes alignés sur GL (5012 et 5013) ;
+  - EC retirés : EPD-GIT-3091 (Électronique des composants), EPD-GIT-3081 (Projet tutoré), le 2ᵉ EPD-GIT-5111 (Réseaux de capteurs) et EPD-GIT-515 ; les crédits de leurs UE sont diminués d'autant ;
+  - l'UE EPD-GIT 312 du S6 (Asservissement et électronique) est retirée.
+- Conséquence : 4 semestres passent sous 30 crédits (GL S7 : 24 ; RT S5 : 27, S6 : 21, S9 : 25). Les matières retirées sont à recoder par la scolarité pour être réintégrées.

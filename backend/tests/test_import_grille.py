@@ -348,3 +348,19 @@ def test_api_programme_filiere_inconnue_et_acces(client, compte, connecter, base
     assert client.get("/grille/filieres/1").status_code == 401
     compte(["etudiant"], matricule="ETU2", inscription_statut="en_attente")
     assert client.get("/grille/filieres/1", headers=connecter("ETU2")).status_code == 403
+
+
+def test_grille_demo_git_conforme_publiable(base, compte):
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from grille_demo_git import ENTETE as ENTETE_DEMO
+    from grille_demo_git import conforme
+
+    contenu = classeur(conforme(), entete=ENTETE_DEMO)
+    assert [(x.code_ec, x.erreurs) for x in analyse_fichier(contenu) if x.erreurs] == []
+    with Session(db.engine) as s:
+        bilan = import_grille.publier(s, compte(["admin"]), import_grille.lire(contenu))
+    # Les EC identiques dans GL et RT n'existent qu'une fois.
+    assert bilan["ec"] < bilan["liens"]
