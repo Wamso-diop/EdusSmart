@@ -101,3 +101,22 @@
 @media (min-width: 480px) { .c-duo { grid-template-columns: 1fr 1fr; } }
 .c-etat-ico { inline-size: 40px; block-size: 40px; color: var(--cyan-profond); }
 .c-etat-ico--refus { color: var(--danger); }
+
+/* Formulaire par étapes (inscription) : bandeau réduit pour tenir sans défilement. */
+.c-etapes { display: grid; gap: 8px; }
+.c-progression { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.c-progression li { block-size: 4px; border-radius: 2px; background: var(--trait); }
+.c-progression li[data-fait] { background: var(--cyan-profond); }
+.c-actions { display: flex; gap: 10px; }
+.c-actions .m-btn { flex: 1; }
+.c-actions .m-btn--trait { flex: 0 0 auto; padding-inline: 18px; }
+.c-page--compact { --taille-ecole: clamp(26px, 7.4vw, 34px); }
+.c-page--compact .c-bandeau { gap: 14px; padding-block-end: 64px; }
+.c-page--compact .c-champs { gap: 14px; }
+.c-page--compact .c-panneau { padding-block-start: 16px; }
+.c-page--compact .c-centre { gap: 6px; padding-block-end: 8px; }
+.c-page--compact .c-pied { padding-block: 4px 12px; }
+@media (min-width: 1024px) {
+  .c-page--compact { --taille-ecole: clamp(40px, 3.4vw, 56px); }
+  .c-page--compact .c-bandeau { gap: 3vh; padding-block: 24px 96px; }
+}

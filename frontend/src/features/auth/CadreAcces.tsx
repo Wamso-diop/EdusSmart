@@ -4,9 +4,9 @@ import "@/styles/composants.css";
 import "./acces.css";
 
 /** Bandeau encre avec le nom de l'école, carte du formulaire, pied. Pas de drapeau (DESIGN.md). */
-export function CadreAcces({ children, aide }: { children: ReactNode; aide?: ReactNode }) {
+export function CadreAcces({ children, aide, compact }: { children: ReactNode; aide?: ReactNode; compact?: boolean }) {
   return (
-    <div className="proto c-page" data-maquette>
+    <div className={compact ? "proto c-page c-page--compact" : "proto c-page"} data-maquette>
       <header className="c-bandeau">
         <LogoEduSmart />
         <p className="c-ecole">

@@ -31,11 +31,21 @@ const schema = z
 type Saisie = z.input<typeof schema>;
 type Valide = z.output<typeof schema>;
 
+// Deux champs par étape : la page tient sans défilement, même à 360 px.
+const ETAPES = [
+  { titre: "Vos identifiants", champs: ["matricule", "email"] },
+  { titre: "Votre identité", champs: ["nom", "prenom"] },
+  { titre: "Votre filière", champs: ["filiere_id", "niveau"] },
+  { titre: "Votre mot de passe", champs: ["mot_de_passe", "confirmation"] },
+] as const;
+
 export default function Inscription() {
   const navigate = useNavigate();
   const utilisateur = useSession((s) => s.utilisateur);
   const [departements, setDepartements] = useState<Departement[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [etape, setEtape] = useState(0);
+  const derniere = etape === ETAPES.length - 1;
   const idFiliere = useId();
   const idNiveau = useId();
   const {
@@ -44,6 +54,8 @@ export default function Inscription() {
     control,
     setValue,
     getValues,
+    trigger,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<Saisie, unknown, Valide>({ resolver: zodResolver(schema) });
 
@@ -69,7 +81,15 @@ export default function Inscription() {
       .catch(() => setErreur("Pas de connexion internet : la liste des filières n'a pas pu être chargée."));
   }, []);
 
+  useEffect(() => {
+    if (etape > 0) setFocus(ETAPES[etape].champs[0]);
+  }, [etape, setFocus]);
+
   if (utilisateur) return <Navigate to="/" replace />;
+
+  const continuer = async () => {
+    if (await trigger([...ETAPES[etape].champs])) setEtape(etape + 1);
+  };
 
   const envoyer = async (saisie: Valide) => {
     const { matricule, nom, prenom, email, filiere_id, niveau, mot_de_passe } = saisie;
@@ -87,27 +107,38 @@ export default function Inscription() {
 
   return (
     <CadreAcces
+      compact
       aide={
         <>
           Déjà inscrit ? <Link className="c-lien" to="/connexion">Se connecter</Link>
         </>
       }
     >
-      <form className="c-champs" onSubmit={handleSubmit(envoyer)} noValidate>
+      <form className="c-champs" noValidate
+        onSubmit={derniere ? handleSubmit(envoyer) : (e) => { e.preventDefault(); void continuer(); }}>
         <h1>Créer mon compte</h1>
-        <p className="c-intro">
-          Votre compte sera actif dès que le responsable de votre filière aura validé votre inscription.
-        </p>
+        <div className="c-etapes">
+          <p className="c-indice" aria-live="polite">
+            Étape {etape + 1} sur {ETAPES.length} : {ETAPES[etape].titre.toLowerCase()}
+          </p>
+          <ol className="c-progression" aria-hidden="true">
+            {ETAPES.map((e, i) => <li key={e.titre} data-fait={i <= etape || undefined} />)}
+          </ol>
+        </div>
         {erreur && <Alerte id="i-erreur">{erreur}</Alerte>}
-        <Champ label="Matricule" autoComplete="username" erreur={errors.matricule?.message} {...register("matricule")} />
-        <div className="c-duo">
+
+        {etape === 0 && <>
+          <Champ label="Matricule" autoComplete="username" erreur={errors.matricule?.message} {...register("matricule")} />
+          <Champ label="E-mail" icone={At} type="email" autoComplete="email" inputMode="email"
+            erreur={errors.email?.message} {...register("email")} />
+        </>}
+        {etape === 1 && <>
           <Champ label="Nom" icone={User} autoComplete="family-name" autoCapitalize="words"
             erreur={errors.nom?.message} {...register("nom")} />
           <Champ label="Prénom" icone={User} autoComplete="given-name" autoCapitalize="words"
             erreur={errors.prenom?.message} {...register("prenom")} />
-        </div>
-        <Champ label="E-mail" icone={At} type="email" autoComplete="email" inputMode="email"
-          erreur={errors.email?.message} {...register("email")} />
+        </>}
+        {etape === 2 && <>
 
         <div className="c-champ">
           <label htmlFor={idFiliere}>Filière</label>
@@ -146,16 +177,29 @@ export default function Inscription() {
           </select>
           {errors.niveau && <p className="c-erreur-champ" id={`${idNiveau}-e`}>Choisissez votre niveau.</p>}
         </div>
+        </>}
 
+        {derniere && <>
         <ChampMotDePasse label="Mot de passe" autoComplete="new-password"
           indice={`${LONGUEUR_MIN} caractères au moins. Une phrase facile à retenir convient très bien.`}
           erreur={errors.mot_de_passe?.message} {...register("mot_de_passe")} />
         <ChampMotDePasse label="Confirmez le mot de passe" autoComplete="new-password"
           erreur={errors.confirmation?.message} {...register("confirmation")} />
+        </>}
 
-        <button className="m-btn m-btn--encre" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Création…" : "Créer mon compte"}
-        </button>
+        <div className="c-actions">
+          {etape > 0 && (
+            <button className="m-btn m-btn--trait" type="button" onClick={() => setEtape(etape - 1)}>
+              Retour
+            </button>
+          )}
+          <button className="m-btn m-btn--encre" type="submit" disabled={isSubmitting}>
+            {derniere ? (isSubmitting ? "Création…" : "Créer mon compte") : "Continuer"}
+          </button>
+        </div>
+        {etape === 0 && (
+          <p className="c-indice">Le responsable de votre filière validera votre inscription.</p>
+        )}
       </form>
     </CadreAcces>
   );
