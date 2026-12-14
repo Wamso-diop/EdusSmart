@@ -1,7 +1,8 @@
 """Fichier de démonstration : grille du département GIT (GL et RT), recopiée du PDF de l'ENSPD.
 
 Source : docs/referentiel/grilles-enseignements-enspd.pdf (GL p. 60 à 65, RT p. 66 à 71).
-Recopie fidèle, anomalies comprises : rien n'est corrigé ici (CLAUDE.md, règle 12). Les
+Recopie fidèle, anomalies comprises : rien n'est corrigé ici (CLAUDE.md, règle 12), sauf
+décision explicite de Boris notée sur la ligne concernée. Les
 intitulés abîmés par la conversion du PDF (« PARTPEELLES », « STATPEQUE »…) sont laissés tels
 quels ; None = valeur absente du PDF. L'écran de la grille doit signaler chaque anomalie.
 
@@ -167,13 +168,17 @@ RT = [
         ("EPD-GIT-3011", "RESEAUX LAN", 25, 6, 10, 4, 45, 3),
         ("EPD-GIT-3013", "RECHERCHE OPERATIONNELLE", 25, 16, 0, 4, 45, 3),
     ]),
-    (5, "METIERS", "EPD-GIT-311", "TELEPHONIE ET CIRCUIT", 6, [
+    # PDF : 6 crédits (UE du semestre à 32) ; ramené à ses EC, 30 au plus (Boris, 14/12/2026).
+    (5, "METIERS", "EPD-GIT-311", "TELEPHONIE ET CIRCUIT", 5, [
         ("EPD-GIT- 3111", "TELEPHONIE ET COMMUTATION", 25, 10, 6, 4, 45, 3),
         ("EPD-GIT- 3112", "CIRCUITS NUMERIQUES", 16, 6, 4, 4, 30, 2),
     ]),
-    (5, "METIERS", "EPD-GIT-312", "CIRCUITS ET THEORIE DES CHAMPS", 6, [
+    # PDF : 6 crédits (UE du semestre à 32) ; ramené à ses EC, 30 au plus (Boris, 14/12/2026).
+    (5, "METIERS", "EPD-GIT-312", "CIRCUITS ET THEORIE DES CHAMPS", 5, [
         ("EPD-GIT- 3121", "THEORIE DES CHAMPS ET PHYSIQUES DES ONDES", 25, 10, 6, 4, 45, 3),
-        ("EPD-GIT- 3122", "REALISATION DES CIRCUITS INTEGRES", 16, 6, 4, 4, 30, 3),
+        # PDF : 3 crédits, semestre à 31. Boris (14/12/2026) : 30 crédits au plus, le surplus
+        # est retiré ; retiré ici, seul EC de 30 h à 3 crédits de la grille.
+        ("EPD-GIT- 3122", "REALISATION DES CIRCUITS INTEGRES", 16, 6, 4, 4, 30, 2),
     ]),
     # p. 67 — semestre 6 (la ligne de totaux du PDF donne TPE 25 pour 63 dans ses EC)
     (6, "METIERS", "EPD-GIT-304", "IT ENGINNERING ET TIC", 6, [

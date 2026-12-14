@@ -142,7 +142,6 @@ def test_grille_demo_git_recopiee_du_pdf(base):
         ("EPD-GIT-4042", "TH 45 différent de CM+TD+TP+TPE (50)."),
         ("EPD-GIT-4122", "Code UE EPD-GIT-412 utilisé pour plusieurs UE dans la même filière."),
         # RT, p. 66 à 70
-        ("EPD-GIT- 3111", "UE EPD-GIT-311 : 6 crédits, ses EC en totalisent 5."),
         ("EPD-GIT-3091", "Code EC EPD-GIT-3091 utilisé pour des EC différents."),  # GL ≠ RT
         ("EPD-TCO-3112", "Code EC EPD-TCO-3112 utilisé pour des EC différents."),
         ("EPD-GIT-5111", "Code EC EPD-GIT-5111 utilisé pour des EC différents."),
@@ -318,3 +317,14 @@ def test_api_publication_concurrente(client, scolarite, monkeypatch):
     (x,) = deposer(client, scolarite, classeur([ligne()])).json()["lignes"]
     r = client.post("/grille/publier", headers=scolarite, json={"lignes": [x]})
     assert r.status_code == 409 and r.json()["detail"]["code"] == "conflit"
+
+
+def test_semestre_limite_a_30_credits(base):
+    # 11 EC de 3 crédits au semestre 5 de GL : 33 crédits.
+    lignes = [
+        ligne(code_ue=f"EPD-GIT-3{i:02d}", code_ec=f"EPD-GIT-3{i:02d}1", intitule_ec=f"EC {i}",
+              credits_ue=3)
+        for i in range(11)
+    ]  # fmt: skip
+    assert "Semestre 5 de GL : 33 crédits, 30 au plus." in erreurs(lignes)
+    assert not any("au plus" in e for e in erreurs(lignes[:10]))  # 30 : accepté

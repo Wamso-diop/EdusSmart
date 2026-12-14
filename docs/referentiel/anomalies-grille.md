@@ -27,7 +27,7 @@ Ces cas serviront aussi de jeu d'essai pour l'écran d'anomalies de l'import (SP
 - p. 62 : EPD-GIT-4031 (GL, S7), crédits absents.
 - p. 62 : EPD-GIT-4121 (GL, S7, Ingénierie et conception logicielle), TH 45 pour CM+TD+TP+TPE = 40 ; EPD-GIT-4042 (Bases de données avancées), TH 45 pour 50. Relevé le 14/12/2026 en recopiant la grille GL.
 - p. 63 : GL S8, la ligne « TOTAL PAR PARCOURS » (CM 248, TD 60, TP 98) ne correspond pas à ses EC (239, 62, 105).
-- p. 66 : RT S5, UE EPD-GIT-311 à 6 crédits pour 5 dans ses EC ; total des EC 31 crédits pour 30 annoncés ; codes d'EC avec une espace (« EPD-GIT- 3111 », « EPD-GIT- 3121 »…, aussi p. 68 pour EPD-GIT- 418).
+- p. 66 : RT S5, UE EPD-GIT-311 à 6 crédits pour 5 dans ses EC ; total des EC 31 crédits pour 30 annoncés. **Tranché par Boris le 14/12/2026 : 30 crédits au plus par semestre, le surplus est retiré** (fichier de démonstration : EPD-GIT- 3122 passe de 3 à 2 crédits, UE EPD-GIT-311 et 312 de 6 à 5) ; codes d'EC avec une espace (« EPD-GIT- 3111 », « EPD-GIT- 3121 »…, aussi p. 68 pour EPD-GIT- 418).
 - p. 67 : RT S6, UE « EPD-GIT 312 » (sans tiret), alors qu'EPD-GIT-312 désigne déjà une autre UE au S5 ; la ligne de totaux donne TPE 25 pour 63 dans ses EC.
 - GL et RT : 23 codes d'EC communs, 17 identiques (mutualisés), 6 différents d'une filière à l'autre : EPD-GIT-3081 (Programmation logique / Projet tutoré), EPD-GIT-3091 (Programmation JEE / Électronique des composants), EPD-HSE-5011 et 5012 (intitulés décalés), EPD-TCO-3111 (« Techniques communication » / « Techniques de communication »), EPD-TCO-3112 (« Éducation physique et sportive » / « Sport »).
 - p. 123 à 133 : IPME et Génie climatique, totaux CM/TD/TP vides ; S6 IPME sans total.

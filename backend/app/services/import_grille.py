@@ -22,6 +22,7 @@ from app.services.classeur import FichierInvalide
 
 LIGNES_MAX = 3000  # toute l'école tient en ~1 500 lignes
 TOLERANCE = 0.01
+CREDITS_SEMESTRE_MAX = 30  # règle de l'école (décision de Boris, 14/12/2026)
 TEXTE_MAX = 200
 
 COLONNES = {  # en-tête normalisé -> champ
@@ -230,7 +231,7 @@ def _signature_ec(ligne: LigneGrille) -> tuple:
 
 
 def _coherence(session: Session, lignes: list[LigneGrille]) -> None:
-    """Règles entre lignes : doublons, mutualisation, crédits d'UE, déjà publié."""
+    """Règles entre lignes : doublons, mutualisation, crédits d'UE et de semestre, déjà publié."""
     par_ue: dict[tuple, list[LigneGrille]] = defaultdict(list)
     par_ec: dict[str, list[LigneGrille]] = defaultdict(list)
     for ligne in lignes:
@@ -239,6 +240,18 @@ def _coherence(session: Session, lignes: list[LigneGrille]) -> None:
         if ligne.code_ec:
             par_ec[ligne.code_ec].append(ligne)
     codes_ue = {ligne.code_ue for ligne in lignes}
+
+    par_semestre: dict[tuple, list[LigneGrille]] = defaultdict(list)
+    for ligne in lignes:
+        if ligne.filiere_id and ligne.semestre is not None:
+            par_semestre[(ligne.filiere_id, ligne.semestre)].append(ligne)
+    for (_, semestre), groupe in par_semestre.items():
+        total = sum(x.credits_ec or 0 for x in groupe)
+        if total > CREDITS_SEMESTRE_MAX + TOLERANCE:
+            groupe[0].erreurs.append(
+                f"Semestre {semestre:g} de {groupe[0].filiere} : {total:g} crédits, "
+                f"{CREDITS_SEMESTRE_MAX} au plus."
+            )
 
     for (filiere_id, code), groupe in par_ue.items():
         premiere = groupe[0]
