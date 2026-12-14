@@ -5,15 +5,30 @@ Documentation : [CLAUDE.md](CLAUDE.md), [docs/SPEC.md](docs/SPEC.md), [docs/PLAN
 
 ## Prérequis
 
-Python 3.12 et [uv](https://docs.astral.sh/uv/), Node 22. En production : nginx.
+Python 3.12 et [uv](https://docs.astral.sh/uv/), Node 22, [dotenvx](https://dotenvx.com) pour les
+secrets. En production : nginx.
+
+## Secrets (dotenvx)
+
+Les secrets du `.env` (`JWT_SECRET`, clés IA) sont **chiffrés** par dotenvx ; le reste reste lisible.
+La clé de déchiffrement est dans `.env.keys`, ignoré par Git : à garder en lieu sûr, jamais envoyée.
+
+```bash
+curl -sfS "https://dotenvx.sh/install.sh" | sh -s -- --directory="$HOME/.local/bin"   # installation
+cp .env.example .env                                   # puis remplir les valeurs
+dotenvx encrypt -f .env -k JWT_SECRET -k GEMINI_API_KEY -k MISTRAL_API_KEY -k GROQ_API_KEY
+dotenvx set GEMINI_API_KEY "…" -f .env                 # changer un secret (il reste chiffré)
+```
+
+Le backend ne lit aucun fichier : il est toujours lancé par `dotenvx run`, qui déchiffre.
 
 ## Développement
 
 ```bash
-cp .env.example .env
-
 # backend (http://localhost:8000, docs sur /docs)
-cd backend && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py
+cd backend && uv sync
+dotenvx run -f ../.env -- uv run alembic upgrade head
+dotenvx run -f ../.env -- uv run fastapi dev app/main.py
 
 # frontend (http://localhost:5173, /api relayé vers le backend)
 cd frontend && npm install && npm run dev
@@ -43,6 +58,12 @@ Code dans `/opt/edusmart`, compte système dédié `edusmart` :
 sudo useradd --system --home /opt/edusmart --shell /usr/sbin/nologin edusmart
 cp .env.example .env    # ENV=prod, JWT_SECRET : python3 -c "import secrets; print(secrets.token_urlsafe(48))"
                         # FRONTEND_ORIGIN : l'URL https réelle (sans effet en prod pour l'instant)
+sudo curl -sfS "https://dotenvx.sh/install.sh" | sudo sh          # dotenvx dans /usr/local/bin
+dotenvx encrypt -f .env -k JWT_SECRET -k GEMINI_API_KEY -k MISTRAL_API_KEY -k GROQ_API_KEY
+# Clé de déchiffrement : lisible par root seul, lue par systemd (EnvironmentFile)
+sudo install -d -m 700 /etc/edusmart
+grep DOTENV_PRIVATE_KEY .env.keys | sudo tee /etc/edusmart/cle-dotenvx >/dev/null
+sudo chmod 600 /etc/edusmart/cle-dotenvx && shred -u .env.keys   # copie de secours hors du serveur
 chmod 600 .env
 
 # backend : si le serveur n'a pas Python 3.12, uv le télécharge DANS /opt/edusmart

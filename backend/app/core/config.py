@@ -6,14 +6,16 @@ from typing import Literal
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"  # .env à la racine du dépôt
 
 
 class Settings(BaseSettings):
     """Configuration lue depuis l'environnement et le fichier .env (jamais commité)."""
 
     # Le .env racine sert en dev (backend lancé depuis backend/) ; un backend/.env le surcharge.
-    model_config = SettingsConfigDict(env_file=(ROOT_ENV, ".env"), extra="ignore")
+    # Aucun fichier lu ici : les secrets du .env sont chiffrés par dotenvx, qui les déchiffre et les
+    # passe en variables d'environnement (« dotenvx run -f ../.env -- … »). Lire le .env directement
+    # donnerait des valeurs « encrypted:… » sans erreur visible.
+    model_config = SettingsConfigDict(env_file=None, extra="ignore")
 
     # Sûr par défaut : un serveur où ENV a été oublié se comporte en production (pas de /docs,
     # pas de comptes de démonstration, JWT_SECRET exigé). Le .env de développement met ENV=dev.

@@ -1,6 +1,8 @@
 .env
 .env.*
 !.env.example
+# Clé de déchiffrement dotenvx
+.env.keys
 data/
 backups/
 *.db

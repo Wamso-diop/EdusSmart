@@ -9,12 +9,13 @@ Type=simple
 User=edusmart
 Group=edusmart
 WorkingDirectory=/opt/edusmart/backend
-# Pas d'EnvironmentFile : systemd garderait les commentaires de fin de ligne du .env.
-# Le backend lit lui-même /opt/edusmart/.env (pydantic-settings).
+# Secrets chiffrés dans /opt/edusmart/.env (dotenvx) ; la clé de déchiffrement est dans un fichier
+# lisible par root seul : DOTENV_PRIVATE_KEY=… (voir README, section Production).
+EnvironmentFile=/etc/edusmart/cle-dotenvx
 UMask=0077
-ExecStartPre=/opt/edusmart/backend/.venv/bin/alembic upgrade head
+ExecStartPre=/usr/local/bin/dotenvx run -f /opt/edusmart/.env -- /opt/edusmart/backend/.venv/bin/alembic upgrade head
 # Un seul worker : le planificateur de sauvegarde tourne dans ce process.
-ExecStart=/opt/edusmart/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips=127.0.0.1
+ExecStart=/usr/local/bin/dotenvx run -f /opt/edusmart/.env -- /opt/edusmart/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
