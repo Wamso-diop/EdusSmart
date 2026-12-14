@@ -150,7 +150,9 @@ def test_grille_demo_git_recopiee_du_pdf(base):
     }
     assert attendues <= signalees, attendues - signalees
     # Mutualisation : un EC identique dans GL et RT n'est pas une anomalie.
-    assert not [x.erreurs for x in analysees if x.code_ec in ("EPD-TCO-3011", "EPD-GIT-3011")]
+    assert not [
+        e for x in analysees if x.code_ec in ("EPD-TCO-3011", "EPD-GIT-3011") for e in x.erreurs
+    ]
 
 
 def test_code_ec_identique_a_un_code_d_ue(base):
