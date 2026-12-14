@@ -280,3 +280,12 @@
 .proto { min-block-size: 100dvh; -webkit-font-smoothing: antialiased; }
 /* :where() : spécificité nulle, les classes des boutons gardent la main. */
 :where(.proto) :where(button) { font: inherit; cursor: pointer; }
+
+/* Listes déroulantes (filière, niveau) : même allure que les champs. */
+.c-liste {
+  inline-size: 100%; box-sizing: border-box; min-block-size: 50px; padding-inline: 14px;
+  font: inherit; font-size: 16px; color: var(--texte); background: var(--surface);
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+}
+.c-liste:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.c-liste[aria-invalid="true"] { border-color: var(--danger); }

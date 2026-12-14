@@ -1,0 +1,22 @@
+/* Rattachement des responsables à leurs filières (administrateur). */
+.r-resp { display: grid; gap: 10px; }
+.r-resp h2 { margin: 0; }
+.r-liste { margin: 0; padding: 0; list-style: none; }
+.r-liste > li { display: grid; gap: 10px; padding: 14px 0; border-block-start: 1px solid var(--trait); }
+.r-qui { font-weight: 600; overflow-wrap: anywhere; }
+.r-qui .m-sec { font-weight: 400; }
+.r-filieres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.r-filieres li {
+  display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: 999px;
+  background: var(--cyan-pale); color: var(--texte); font-size: 14px; font-weight: 600;
+}
+.r-retirer {
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0;
+  border-radius: 999px; background: none; color: var(--texte-2);
+}
+.r-retirer:hover { color: var(--danger); }
+.r-retirer:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }
+.r-retirer svg { inline-size: 16px; block-size: 16px; }
+.r-ajout { display: flex; flex-wrap: wrap; gap: 8px; max-inline-size: 560px; }
+.r-ajout .c-liste { flex: 1 1 220px; min-inline-size: 0; }
+.r-ajout .m-btn { inline-size: auto; flex: none; }

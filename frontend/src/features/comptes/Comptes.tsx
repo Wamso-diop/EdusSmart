@@ -4,6 +4,7 @@ import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession } from "@/features/auth/session";
 import { Coquille } from "@/prototypes/Coquille";
+import { Responsables } from "@/features/responsables/Responsables";
 import "./comptes.css";
 
 type Rapport = components["schemas"]["RapportImport"];
@@ -36,6 +37,7 @@ async function envoyer(fichier: File, apercu: boolean) {
 
 /** Accueil de la scolarité et de l'administrateur : comptes (SPEC F1). */
 export default function Comptes() {
+  const admin = useSession((s) => s.utilisateur?.roles.includes("admin"));
   return (
     <Coquille actif="Accueil" role="gestion">
       <div className="m-salut">
@@ -46,6 +48,7 @@ export default function Comptes() {
         <Import />
         <Reinitialisation />
       </div>
+      {admin && <Responsables />}
     </Coquille>
   );
 }
