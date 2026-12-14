@@ -1532,10 +1532,426 @@
           }
         }
       }
+    },
+    "/seances": {
+      "post": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Creer",
+        "operationId": "creer_seances_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeanceCreation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Lister",
+        "description": "Séances qui commencent dans [du, au[, au plus 6 semaines, dans le périmètre de chacun.",
+        "operationId": "lister_seances_get",
+        "parameters": [
+          {
+            "name": "du",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Du"
+            }
+          },
+          {
+            "name": "au",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Au"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeancePublique"
+                  },
+                  "title": "Response Lister Seances Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/seances/{seance_id}/reporter": {
+      "post": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Reporter",
+        "operationId": "reporter_seances__seance_id__reporter_post",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/seances/{seance_id}/annuler": {
+      "post": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Annuler",
+        "operationId": "annuler_seances__seance_id__annuler_post",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Annulation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Annulation": {
+        "properties": {
+          "motif": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Motif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "motif"
+        ],
+        "title": "Annulation"
+      },
       "BilanGrille": {
         "properties": {
           "ue": {
@@ -1610,6 +2026,49 @@
           "nouveau"
         ],
         "title": "ChangementMotDePasse"
+      },
+      "ClasseChoisie": {
+        "properties": {
+          "filiere_id": {
+            "type": "integer",
+            "title": "Filiere Id"
+          },
+          "niveau": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Niveau"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filiere_id",
+          "niveau"
+        ],
+        "title": "ClasseChoisie"
+      },
+      "ClasseSeance": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "filiere": {
+            "type": "string",
+            "title": "Filiere"
+          },
+          "niveau": {
+            "type": "integer",
+            "title": "Niveau"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filiere",
+          "niveau"
+        ],
+        "title": "ClasseSeance"
       },
       "Connexion": {
         "properties": {
@@ -2432,6 +2891,33 @@
         ],
         "title": "Reinitialisation"
       },
+      "Report": {
+        "properties": {
+          "debut": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fin"
+          },
+          "motif": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Motif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "debut",
+          "fin",
+          "motif"
+        ],
+        "title": "Report"
+      },
       "Responsable": {
         "properties": {
           "id": {
@@ -2497,6 +2983,182 @@
           "fiche_xlsx_base64"
         ],
         "title": "ResultatImport"
+      },
+      "SeanceCreation": {
+        "properties": {
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CM",
+              "TD",
+              "TP"
+            ],
+            "title": "Type"
+          },
+          "enseignant_id": {
+            "type": "integer",
+            "title": "Enseignant Id"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseChoisie"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Classes"
+          },
+          "debut": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fin"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "en_ligne",
+              "salle",
+              "hybride"
+            ],
+            "title": "Mode"
+          },
+          "salle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ec_id",
+          "type",
+          "enseignant_id",
+          "classes",
+          "debut",
+          "fin",
+          "mode"
+        ],
+        "title": "SeanceCreation"
+      },
+      "SeancePublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "ec_code": {
+            "type": "string",
+            "title": "Ec Code"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "enseignant": {
+            "type": "string",
+            "title": "Enseignant"
+          },
+          "debut": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fin"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "salle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salle"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "motif": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif"
+          },
+          "jitsi_room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jitsi Room"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseSeance"
+            },
+            "type": "array",
+            "title": "Classes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ec_id",
+          "ec_code",
+          "ec_intitule",
+          "type",
+          "enseignant",
+          "debut",
+          "fin",
+          "mode",
+          "salle",
+          "statut",
+          "motif",
+          "jitsi_room",
+          "classes"
+        ],
+        "title": "SeancePublique"
       },
       "SessionOuverte": {
         "properties": {

@@ -1,0 +1,178 @@
+"""Séances (SPEC F3) : planification par le chef de département, emploi du temps de chacun.
+
+Lecture selon le périmètre : l'étudiant voit sa classe, l'enseignant ses séances, le responsable
+ses filières, le chef son département, la scolarité et l'administrateur toute l'école.
+"""
+
+from datetime import timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import AwareDatetime
+from sqlmodel import Session, col, or_, select
+
+from app.core.config import get_settings
+from app.core.deps import Courant, SessionDep, exige_role
+from app.models import (
+    EC,
+    ChefDepartement,
+    Classe,
+    Filiere,
+    ResponsableFiliere,
+    Seance,
+    SeanceClasse,
+    Utilisateur,
+)
+from app.schemas.auth import ErreurReponse
+from app.schemas.seances import Annulation, ClasseSeance, Report, SeanceCreation, SeancePublique
+from app.services import seances
+from app.services.seances import ErreurSeance
+
+router = APIRouter(prefix="/seances", tags=["seances"])
+Planificateur = Annotated[Utilisateur, Depends(exige_role("chef_departement", "admin"))]
+_ERREURS = {c: {"model": ErreurReponse} for c in (400, 401, 403, 404, 409)}
+PERIODE_MAX = timedelta(days=42)
+
+
+def _http(e: ErreurSeance) -> HTTPException:
+    code = (
+        409 if e.code.startswith("conflit_")
+        else 404 if e.code.endswith("_introuvable")
+        else 403 if e.code == "hors_perimetre"
+        else 400
+    )  # fmt: skip
+    return HTTPException(code, detail={"code": e.code, "message": e.message})
+
+
+def _publiques(session: Session, liste: list[Seance]) -> list[SeancePublique]:
+    ids = [s.id for s in liste]
+    classes = session.exec(
+        select(SeanceClasse.seance_id, Classe, Filiere)
+        .join(Classe, col(Classe.id) == SeanceClasse.classe_id)
+        .join(Filiere, col(Filiere.id) == Classe.filiere_id)
+        .where(col(SeanceClasse.seance_id).in_(ids))
+    ).all()
+    ecs = {
+        ec.id: ec for ec in session.exec(select(EC).where(col(EC.id).in_([s.ec_id for s in liste])))
+    }
+    profs = {
+        u.id: u
+        for u in session.exec(
+            select(Utilisateur).where(col(Utilisateur.id).in_([s.enseignant_id for s in liste]))
+        )
+    }
+    return [
+        SeancePublique(
+            id=s.id,
+            ec_id=s.ec_id,
+            ec_code=ecs[s.ec_id].code,
+            ec_intitule=ecs[s.ec_id].intitule,
+            type=s.type,
+            enseignant=f"{profs[s.enseignant_id].prenom} {profs[s.enseignant_id].nom}",
+            debut=s.debut_prevu,
+            fin=s.fin_prevue,
+            mode=s.mode,
+            salle=s.salle,
+            statut=s.statut,
+            motif=s.motif,
+            jitsi_room=s.jitsi_room,
+            classes=[
+                ClasseSeance(id=c.id, filiere=f.sigle or f.nom, niveau=c.niveau)
+                for sid, c, f in classes
+                if sid == s.id
+            ],
+        )
+        for s in liste
+    ]
+
+
+def _une(session: Session, seance: Seance) -> SeancePublique:
+    return _publiques(session, [seance])[0]
+
+
+@router.post("", status_code=201, response_model=SeancePublique, responses=_ERREURS)
+def creer(corps: SeanceCreation, acteur: Planificateur, session: SessionDep) -> SeancePublique:
+    try:
+        s = seances.planifier(
+            session,
+            acteur,
+            **corps.model_dump(exclude={"classes"}),
+            classes=[(c.filiere_id, c.niveau) for c in corps.classes],
+        )
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return _une(session, s)
+
+
+@router.post("/{seance_id}/reporter", response_model=SeancePublique, responses=_ERREURS)
+def reporter(seance_id: int, corps: Report, acteur: Planificateur, session: SessionDep):
+    try:
+        s = seances.reporter(session, acteur, seance_id, corps.debut, corps.fin, corps.motif)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return _une(session, s)
+
+
+@router.post("/{seance_id}/annuler", response_model=SeancePublique, responses=_ERREURS)
+def annuler(seance_id: int, corps: Annulation, acteur: Planificateur, session: SessionDep):
+    try:
+        s = seances.annuler(session, acteur, seance_id, corps.motif)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return _une(session, s)
+
+
+@router.get("", response_model=list[SeancePublique], responses=_ERREURS)
+def lister(
+    moi: Courant,
+    session: SessionDep,
+    du: Annotated[AwareDatetime, Query()],
+    au: Annotated[AwareDatetime, Query()],
+) -> list[SeancePublique]:
+    """Séances qui commencent dans [du, au[, au plus 6 semaines, dans le périmètre de chacun."""
+    if not timedelta(0) < au - du <= PERIODE_MAX:
+        raise HTTPException(
+            400, detail={"code": "periode_invalide", "message": "Période de 6 semaines au plus."}
+        )
+    requete = (
+        select(Seance)
+        .where(Seance.debut_prevu >= du, Seance.debut_prevu < au)
+        .order_by(col(Seance.debut_prevu))
+    )
+    roles = set(moi.codes_roles)
+    if not roles & {"admin", "scolarite"}:
+        classes = select(SeanceClasse.seance_id).join(
+            Classe, col(Classe.id) == SeanceClasse.classe_id
+        )
+        conditions = []
+        if roles & {"etudiant", "delegue"} and moi.filiere_id and moi.niveau:
+            conditions.append(
+                col(Seance.id).in_(
+                    classes.where(
+                        Classe.filiere_id == moi.filiere_id,
+                        Classe.niveau == moi.niveau,
+                        Classe.annee_academique == get_settings().annee_academique,
+                    )
+                )
+            )
+        if "enseignant" in roles:
+            conditions.append(Seance.enseignant_id == moi.id)
+        if "resp_filiere" in roles:
+            filieres = select(ResponsableFiliere.filiere_id).where(
+                ResponsableFiliere.utilisateur_id == moi.id
+            )
+            conditions.append(
+                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
+            )
+        if "chef_departement" in roles:
+            deps = select(ChefDepartement.departement_id).where(
+                ChefDepartement.utilisateur_id == moi.id
+            )
+            filieres = select(Filiere.id).where(col(Filiere.departement_id).in_(deps))
+            conditions.append(
+                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
+            )
+        if not conditions:
+            return []
+        requete = requete.where(or_(*conditions))
+    return _publiques(session, list(session.exec(requete).all()))
