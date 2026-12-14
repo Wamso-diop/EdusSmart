@@ -89,7 +89,7 @@ def test_json_formatter_includes_exception():
     assert out["msg"] == "échec" and "boum" in out["exc"]
 
 
-def test_settings_validation():
+def test_settings_validation(monkeypatch):
     with pytest.raises(ValueError):
         Settings(env="production", _env_file=None)  # faute de frappe refusée
     with pytest.raises(ValueError, match="FRONTEND_ORIGIN"):
@@ -99,6 +99,7 @@ def test_settings_validation():
     a, b = Settings(env="dev", _env_file=None), Settings(env="dev", _env_file=None)
     assert len(a.jwt_secret) >= 32 and a.jwt_secret != b.jwt_secret  # jamais de clé vide
     # Sans ENV, c'est la production : JWT_SECRET exigé (sûr par défaut).
+    monkeypatch.delenv("ENV", raising=False)
     with pytest.raises(ValueError, match="JWT_SECRET"):
         Settings(_env_file=None)
 

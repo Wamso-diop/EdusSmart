@@ -7,7 +7,6 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-
 class Settings(BaseSettings):
     """Configuration lue depuis l'environnement et le fichier .env (jamais commité)."""
 

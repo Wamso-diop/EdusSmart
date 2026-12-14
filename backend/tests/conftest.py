@@ -1,3 +1,9 @@
+import os
+
+# Les tests ne passent pas par dotenvx : sans ENV, la configuration se mettrait en production
+# (sûre par défaut) et exigerait un JWT_SECRET dès l'import des modules.
+os.environ.setdefault("ENV", "test")
+
 import pytest
 from fastapi.testclient import TestClient
 

@@ -122,7 +122,7 @@ def test_restore_script_cli(settings, tmp_path):
     appdb.engine.dispose()
     settings.sqlite_path.unlink()
     root = Path(__file__).resolve().parents[1]
-    env = {"DATABASE_URL": settings.database_url, "PATH": "/usr/bin:/bin"}
+    env = {"ENV": "test", "DATABASE_URL": settings.database_url, "PATH": "/usr/bin:/bin"}
     out = subprocess.run(
         [sys.executable, str(root / "scripts/restore.py"), str(b)],
         env=env,

@@ -24,7 +24,7 @@ jobs:
           uv run pytest --cov=app --cov-report=term-missing
           uv run coverage report --include='app/services/*' --fail-under=90
       - name: Migrations montée / descente
-        env: { DATABASE_URL: "sqlite:///./ci.db" }
+        env: { ENV: "test", DATABASE_URL: "sqlite:///./ci.db" }
         run: |
           uv run alembic upgrade head
           uv run alembic downgrade base
