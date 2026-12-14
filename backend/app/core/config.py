@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
     jwt_secret: str = ""
     jitsi_domain: str = "8x8.vc"
+    # Année académique en cours (décision de Boris, 14/12/2026) : à changer à chaque rentrée.
+    annee_academique: str = Field("2026-2027", pattern=r"^\d{4}-\d{4}$")
 
     backup_dir: Path = Path("./backups")
     backup_keep: int = Field(14, ge=1)

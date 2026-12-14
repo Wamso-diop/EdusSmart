@@ -7,6 +7,13 @@ from app.models.compte import (  # noqa: F401
     Utilisateur,
     UtilisateurRole,
 )
+from app.models.planning import (  # noqa: F401
+    ChefDepartement,
+    Classe,
+    Enseignement,
+    Seance,
+    SeanceClasse,
+)
 from app.models.referentiel import (  # noqa: F401
     EC,
     UE,
