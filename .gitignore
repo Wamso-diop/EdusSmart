@@ -17,3 +17,9 @@ dist/
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+# Outils d'assistance (Claude) : jamais versionnés ni publiés
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
