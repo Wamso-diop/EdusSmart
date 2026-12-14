@@ -32,6 +32,15 @@ Mode d'emploi : ouvre le dossier du projet dans Claude Code, copie le prompt d'u
 
 **Critères :** l'import d'un fichier de démonstration GIT crée les bons objets ; un EC partagé par deux filières n'existe qu'une fois ; les anomalies sont listées.
 
+## Étape 3 bis — Inscription des étudiants et validation par le responsable de filière
+
+Décision de Boris du 14/12/2026. Placée après l'étape 3 : l'étudiant choisit sa filière dans le référentiel, et le responsable de filière n'a accès qu'aux demandes de sa filière (périmètre).
+
+**Prompt :**
+> Implémente l'inscription libre de SPEC F1 : formulaire « Créer mon compte » sur la page de connexion (matricule, nom, prénom, e-mail, filière, niveau, mot de passe) ; compte en attente qui ne donne accès qu'à un écran « Compte en attente de validation » ; pour le responsable de filière, liste des demandes de sa filière avec validation ou refus motivé ; journal d'audit de chaque décision ; affectation du périmètre `resp_filiere` → filière. Écris les tests de chaque règle d'accès, refus compris.
+
+**Critères :** un étudiant s'inscrit, ne voit aucun cours avant validation ; seul le responsable de sa filière peut valider ou refuser ; un responsable d'une autre filière est refusé ; un refus affiche son motif.
+
 ## Étape 4 — Emploi du temps et séances
 
 **Prompt :**
