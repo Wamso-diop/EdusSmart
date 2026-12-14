@@ -38,3 +38,17 @@ export function heure(iso: string) {
     .split(":");
   return `${h} h ${m}`;
 }
+
+/** Où en est une séance par rapport à maintenant : « Commence dans 12 min », « En cours, fin à 10 h 00 »… */
+export function etatSeance(debut: string, fin: string, maintenant: number) {
+  const d = Date.parse(debut);
+  if (maintenant >= Date.parse(fin)) return "Terminée";
+  if (maintenant >= d) return `En cours, fin à ${heure(fin)}`;
+  const min = Math.ceil((d - maintenant) / 60_000);
+  if (min < 60) return `Commence dans ${min} min`;
+  const jour = jourDe(new Date(d));
+  const aujourdhui = jourDe(new Date(maintenant));
+  if (jour === aujourdhui) return `Commence dans ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+  if (jour === ajouter(aujourdhui, 1)) return `Demain à ${heure(debut)}`;
+  return `${nomDuJour(jour)} à ${heure(debut)}`;
+}

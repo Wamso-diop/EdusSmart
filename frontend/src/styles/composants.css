@@ -109,15 +109,16 @@
 
 /* La journée */
 .m-jour { list-style: none; margin: 0; padding: 0; }
-.m-jour li { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; row-gap: 6px; padding: 14px 0; }
+.m-jour li { display: grid; grid-template-columns: 64px 1fr; column-gap: 14px; row-gap: 6px; padding: 14px 0; }
 .m-jour li + li { border-block-start: 1px solid var(--trait); }
-.m-jour time { display: grid; font-family: var(--titre); font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.m-jour time { display: grid; white-space: nowrap; font-family: var(--titre); font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .m-jour time span { font-family: var(--texte-f); font-weight: 400; font-size: 13px; color: var(--texte-2); }
 .m-jour .m-ec { font-weight: 600; }
 .m-jour .m-sec { font-size: 14px; }
 .m-jour__etat { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--texte-2); }
 .m-jour__etat svg { inline-size: 17px; block-size: 17px; }
 .m-jour__etat--ok { color: var(--succes); }
+.m-jour__etat--annulee { color: var(--danger); }
 .m-jour li.m-passe .m-ec, .m-jour li.m-passe time { color: var(--texte-2); }
 
 /* Le CC */
@@ -153,6 +154,7 @@
   .m-jour-carte { order: 3; }
   .m-presence { order: 4; }
   .m-note { order: 5; }
+  .m-suite { order: 6; }
 }
 
 /* Ordinateur : menu latéral, deux colonnes */
@@ -207,7 +209,7 @@
   .m-seance__actions { margin-block-start: 20px; }
   .m-btn--cyan { flex: 0 0 auto; }
   .m-carte { padding: 20px 22px; }
-  .m-jour li { grid-template-columns: 60px 1fr auto; align-items: start; }
+  .m-jour li { grid-template-columns: 68px 1fr auto; align-items: start; }
   .m-jour__etat { grid-column: 3; grid-row: 1; }
 }
 
@@ -232,7 +234,7 @@
   .m-fiche li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-inline-size: 0; }
   .m-fiche li:nth-child(even) { border-inline-start: 1px solid var(--bloc-trait); }
   .m-fiche li:nth-child(n + 3) { border-block-start: 1px solid var(--bloc-trait); }
-  .m-fiche li > span:last-child { display: grid; min-inline-size: 0; white-space: nowrap; font-weight: 600; font-size: 14px; line-height: 1.35; }
+  .m-fiche li > span:last-child { display: grid; min-inline-size: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 14px; line-height: 1.35; }
   .m-fiche__label { font-weight: 400; font-size: 12.5px; color: var(--bloc-texte-2); }
   .m-fiche__ico {
     display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: 10px;

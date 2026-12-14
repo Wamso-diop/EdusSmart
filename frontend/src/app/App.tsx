@@ -15,9 +15,9 @@ const Grille = lazy(() => import("@/features/grille/Grille"));
 const EmploiDuTemps = lazy(() => import("@/features/seances/EmploiDuTemps"));
 const Planifier = lazy(() => import("@/features/seances/Planifier"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
-// shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
-// jusqu'à ce que les étapes 3 à 7 les branchent sur l'API.
-const AccueilEtudiant = lazy(() => import("@/prototypes/Accueil"));
+const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
+// shortcut: accueil enseignant = maquette validée à l'étape 1 (données de démonstration)
+// jusqu'à ce que les étapes 5 à 7 la branchent sur l'API.
 const AccueilEnseignant = lazy(() => import("@/prototypes/Enseignant"));
 
 // shortcut: maquettes de l'étape 1 (?maquette=…) ; chacune disparaît quand son écran réel existe.
