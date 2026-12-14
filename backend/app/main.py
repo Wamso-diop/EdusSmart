@@ -8,7 +8,7 @@ from app.core.config import get_settings
 from app.core.logging import AccessLogMiddleware, setup_logging
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.jobs.scheduler import start_scheduler
-from app.routers import auth, comptes, health, inscriptions
+from app.routers import auth, comptes, health, inscriptions, responsables
 from app.services.backup import acquire_db_lock
 
 
@@ -64,6 +64,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(comptes.router)
     app.include_router(inscriptions.router)
+    app.include_router(responsables.router)
     return app
 
 
