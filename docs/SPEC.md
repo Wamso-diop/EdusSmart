@@ -13,7 +13,7 @@
 | --- | --- |
 | etudiant | Ses cours, ses présences, ses CC, ses notes, tuteur IA |
 | delegue | Étudiant + annonces de classe, signalements |
-| enseignant | Ses EC : séances, supports, CC, correction, validation des présences partielles |
+| enseignant | Ses EC : séances, supports, CC, correction |
 | resp_filiere | Lecture de toute la filière, validation des notes avant publication |
 | chef_departement | Tout le département, emploi du temps |
 | scolarite | Référentiel, import de grille, inscriptions, justificatifs, PV |
@@ -47,7 +47,7 @@ Un utilisateur peut avoir plusieurs rôles (table de liaison).
 - Heartbeat toutes les 30 s (WebSocket) tant que la page de cours est visible (Page Visibility API). Onglet caché > 2 min = temps non compté.
 - 2 à 3 « Je suis là » aléatoires par séance, 60 s pour répondre ; un oubli retire le temps depuis la vérification précédente.
 - Calcul à la clôture : `taux = minutes actives / (fin réelle − début réel) × 100`.
-- Statuts : présent (≥ 80 %), en retard (≥ 80 % mais arrivé > 10 min après le début), partiel (50–79 %, tranché par l'enseignant), absent (< 50 %), justifié (justificatif accepté). Seuils paramétrables.
+- Statuts, attribués automatiquement sans validation de l'enseignant (décision de Boris, 14/12/2026) : présent (≥ 85 %), en retard (≥ 85 % mais arrivé > 10 min après le début), absent (< 85 %), justifié (justificatif accepté). Seuil paramétrable.
 - Séances en salle : QR code tournant (nouveau jeton toutes les 30 s), scanné depuis l'app.
 - Justificatifs : photo déposée, traitée par la scolarité. Alerte au-delà de N absences par EC.
 

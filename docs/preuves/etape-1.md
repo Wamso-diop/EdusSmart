@@ -118,6 +118,18 @@ Pas de `/security-review` à cette étape : elle ne touche ni l'authentification
 - `::backdrop` avec variables CSS : les Chrome antérieurs à la version 122 affichent un fond transparent. Sans gravité.
 - La classe « GIT 3 » est un nom inventé : EPD-GIT-3031 est mutualisé entre GL, MSI et SSI. Le nom réel des classes est à fournir par la scolarité (étape 3).
 
+## 5 bis. Décision de Boris après la relecture (14 décembre 2026)
+
+« Conservons 85 % pour valider la présence ; besoin de la validation de l'enseignant : c'est fastidieux. » Conséquences :
+- **SPEC F5** : présent dès 85 % ; le statut « partiel » et l'arbitrage par l'enseignant sont supprimés ; tout est automatique.
+- **PLAN étape 5** : l'écran d'arbitrage est retiré. Nouveau critère : 102 minutes sur 120 donnent « présent », 100 minutes donnent « absent ».
+- CLAUDE.md et DESIGN.md sont mis à jour (« règle des 85 % »).
+- **Maquettes** :
+  - la carte « Présences à trancher » disparaît de l'accueil enseignant ;
+  - l'accueil étudiant affiche « Dès 85 % suivis ».
+- **Correction annexe** : la carte « Présence » de l'accueil étudiant affichait « minimum exigé 80 % » pour le mois. Cette règle mensuelle n'existe pas dans la SPEC (confusion avec le seuil par séance) : la mention et le repère sur la jauge sont retirés. Si l'école fixe un minimum mensuel, il faudra le fournir.
+- Tests de l'accueil et de l'accueil enseignant relancés : 8 sur 8, audit axe sans violation.
+
 ## 6. Ce qui reste à faire et limites connues
 
 **Décisions attendues de Boris :**

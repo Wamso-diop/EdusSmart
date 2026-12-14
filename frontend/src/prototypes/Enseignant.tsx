@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   CaretRight,
   CheckCircle,
@@ -12,36 +11,21 @@ import {
 import { Coquille } from "./Coquille";
 import "./enseignant.css";
 import {
-  aTrancher,
   ccEnCours,
   copiesAValider as c,
   journeeEnseignant,
   prochaineEnseignant as p,
 } from "./data";
 
-type Decision = "present" | "absent";
 const fr = (n: number) => n.toLocaleString("fr-FR");
 
 export default function Enseignant() {
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({
-    "Brice Mbarga": "present",
-  });
-  const restants = aTrancher.filter((e) => !decisions[e.nom]).length;
-  const decider = (nom: string, d: Decision) =>
-    setDecisions((x) => {
-      const n = { ...x };
-      if (n[nom] === d) delete n[nom];
-      else n[nom] = d;
-      return n;
-    });
-
   return (
     <Coquille actif="Accueil" role="enseignant">
       <div className="m-salut">
         <h1>Bonjour, Dr Ngo Nlend</h1>
         <p>
-          Lundi 14 décembre. {restants} présences à trancher et {c.total} copies
-          à valider.
+          Lundi 14 décembre. {c.total} copies à valider.
         </p>
       </div>
 
@@ -90,57 +74,6 @@ export default function Enseignant() {
             </ul>
           </section>
 
-          <section
-            className="m-carte e-trancher"
-            aria-labelledby="trancher-titre"
-          >
-            <div className="m-carte__tete">
-              <h2 id="trancher-titre">Présences à trancher</h2>
-              <a className="m-lien" href="#">
-                Détail
-                <CaretRight weight="bold" aria-hidden="true" />
-              </a>
-            </div>
-            <p className="m-sec">
-              CM de 08:00. Ces étudiants ont suivi entre 50 et 79 % du cours.
-            </p>
-            <ul className="e-liste">
-              {aTrancher.map((e) => (
-                <li key={e.nom}>
-                  <span className="m-avatar" aria-hidden="true">
-                    {e.nom
-                      .split(" ")
-                      .map((x) => x[0])
-                      .join("")}
-                  </span>
-                  <div className="e-liste__qui">
-                    <p>{e.nom}</p>
-                    <p className="m-sec">
-                      <strong>{e.taux}&nbsp;%</strong> suivi. {e.detail}
-                    </p>
-                  </div>
-                  <div
-                    className="e-decision"
-                    role="group"
-                    aria-label={`Décision pour ${e.nom}`}
-                  >
-                    <button
-                      aria-pressed={decisions[e.nom] === "present"}
-                      onClick={() => decider(e.nom, "present")}
-                    >
-                      Présent
-                    </button>
-                    <button
-                      aria-pressed={decisions[e.nom] === "absent"}
-                      onClick={() => decider(e.nom, "absent")}
-                    >
-                      Absent
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           <section className="m-carte e-copies" aria-labelledby="copies-titre">
             <div className="m-carte__tete">

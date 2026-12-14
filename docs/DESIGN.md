@@ -15,7 +15,7 @@ Refusées aussi (14 décembre 2026) : « Le courant du Wouri » (journée en ban
 
 ## 1. Le produit
 
-EduSmart est la plateforme de cours en ligne de l'École Nationale Supérieure Polytechnique de Douala (ENSPD, Université de Douala, Cameroun) : cours en direct, présence automatique (règle des 80 %), contrôles continus en ligne, résultats, résumés de cours par l'assistant IA. Elle sert toute l'école : 12 départements, 33 filières.
+EduSmart est la plateforme de cours en ligne de l'École Nationale Supérieure Polytechnique de Douala (ENSPD, Université de Douala, Cameroun) : cours en direct, présence automatique (règle des 85 %), contrôles continus en ligne, résultats, résumés de cours par l'assistant IA. Elle sert toute l'école : 12 départements, 33 filières.
 
 - **Utilisateurs** : étudiants (18 à 25 ans, majoritairement sur smartphone Android d'entrée de gamme, connexion instable), enseignants, responsables pédagogiques, scolarité.
 - **Travail principal de l'interface** : dire en un coup d'œil ce qu'il faut faire maintenant (rejoindre un cours, passer un CC, voir une note) et le faire en un geste.
@@ -68,7 +68,7 @@ Règles de respect : ne pas copier les motifs royaux du ndop (grands cercles à 
 3. Salle de cours en direct (vidéo Jitsi + présence en temps réel).
 4. Passage d'un CC (une question par écran, minuteur).
 5. Résultat d'un CC (note, position dans la classe, points à revoir, conseil de l'assistant).
-6. Accueil enseignant (séances du jour, présences à trancher, copies à valider).
+6. Accueil enseignant (séances du jour, copies à valider).
 
 Contenu réel à utiliser : codes et intitulés d'EC de l'ENSPD tirés de `docs/referentiel/grilles-enseignements-enspd.pdf` (ex. EPD-GIT-3011 Réseaux LAN, EPD-GIT-3031 Programmation pour bases de données (langage SQL)), noms d'enseignants plausibles, heures de Douala. Jamais de « Lorem ipsum ».
 
@@ -136,7 +136,7 @@ Phosphor (`@phosphor-icons/react`) : trait « regular » partout, « fill » pou
 - **Carte** : titre 18 px à gauche, lien d'action à droite (« Détail › ») ; contenu ; texte d'appui en `--texte-2`.
 - **Liste de séances** : heure de début en Headline, heure de fin dessous ; intitulé, puis « type, enseignant, mode » ; état en icône + texte (coche verte « Présente », horloge « Dans 8 min »).
 - **Frise de la journée** : lignes d'heures, blocs à deux lignes (intitulé, horaire + icône d'état), repère « maintenant » avec son heure.
-- **Chiffre clé** : grand chiffre Headline + unité réduite ; jauge fine avec repère du seuil (80 %).
+- **Chiffre clé** : grand chiffre Headline + unité réduite ; jauge fine (repère de seuil seulement si une règle de l'école le fixe).
 - **Champ** : libellé au-dessus, 48 px, bordure 1 px, focus 3 px `--focus` ; erreur = bordure `--danger` + encadré d'alerte avec icône au-dessus des champs.
 - **Boutons** : encre plein (action principale d'une carte), cyan (action du bloc fort), contour, icône seule 44 × 44 avec `aria-label`.
 
@@ -161,4 +161,4 @@ Uniquement `transform` et `opacity` : appui des boutons `scale(0.98)` en 120 ms,
 
 **Salle de cours en direct** : mode concentré (drapeau, pas de menu). Barre : intitulé et enseignant, « En direct depuis 10:31 », nombre de participants. La scène vidéo (iframe Jitsi, sa propre barre masquée) porte le nom de l'enseignant et la **vignette de l'étudiant** en incrustation (initiales, micro coupé, main levée). **Question en direct** : bandeau « M. Tchakounté répond à la question de Brice » sur la vidéo (ordinateur) ou juste dessous (téléphone). **Barre de commandes** qui pilote Jitsi : micro, caméra (rouge quand coupés), **main** (cyan quand levée, annonce sur la vidéo ; nom lu = texte visible), **réagir** (menu : D'accord, Bravo, Plus fort svp), thermomètre « Vous suivez ? » en contrôle segmenté (Clair, À moitié, Pas du tout), **Quitter** en rouge. La progression de la présence n'est pas affichée (demande de Boris) ; seule la vérification **« Toujours là ? »** apparaît (carte encre, compte à rebours de 60 s, bouton cyan « Je suis là », focus placé dessus). Panneau de 380 px à quatre sections (Questions votées, Discussion, Participants, Supports), saisie en bas. **Sondage éclair** : carte encre en tête du panneau. **Vidéo en panne** : la scène explique que le cours et la discussion continuent, et que la présence reste comptée tant que la page est affichée et que l'étudiant répond aux « Je suis là » (SPEC F5), bouton « Recharger la vidéo ».
 
-**Accueil enseignant** : même coquille que l'étudiant avec son propre menu (Accueil, Mes EC, Emploi du temps, Évaluations, Présences, Résultats). Bloc fort : la prochaine séance (« Prochaine séance dans 3 h 38 », TD, classe, salle, bouton cyan « QR de présence » pour les séances en salle). **Présences à trancher** : les présences partielles (50 à 79 %) de la séance précédente, avec le taux et la raison (arrivée tardive, « Je suis là » manqués, départ), et un choix Présent / Absent par étudiant. **Copies à valider** : réponses rédigées pré-notées par l'assistant ; la copie, la proposition de l'assistant (note et justification, carte cyan pâle), le champ « Votre note » prérempli et « Valider et suivante » : rien n'est publié sans validation. À droite : le CC en cours (copies remises, étudiants qui composent) et la journée.
+**Accueil enseignant** : même coquille que l'étudiant avec son propre menu (Accueil, Mes EC, Emploi du temps, Évaluations, Présences, Résultats). Bloc fort : la prochaine séance (« Prochaine séance dans 3 h 38 », TD, classe, salle, bouton cyan « QR de présence » pour les séances en salle). **Copies à valider** : réponses rédigées pré-notées par l'assistant ; la copie, la proposition de l'assistant (note et justification, carte cyan pâle), le champ « Votre note » prérempli et « Valider et suivante » : rien n'est publié sans validation. À droite : le CC en cours (copies remises, étudiants qui composent) et la journée.

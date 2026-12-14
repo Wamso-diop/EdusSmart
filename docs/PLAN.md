@@ -42,9 +42,9 @@ Mode d'emploi : ouvre le dossier du projet dans Claude Code, copie le prompt d'u
 ## Étape 5 — Classe virtuelle et présence automatique
 
 **Prompt :**
-> Implémente F4 et F5 : page ClassRoom avec iframe Jitsi (@jitsi/react-sdk), démarrage/fin par l'enseignant ; WebSocket de séance pour heartbeat (30 s, Page Visibility API), check-ins « Je suis là » aléatoires, thermomètre de compréhension ; service de calcul de présence à la clôture avec les statuts et seuils de la SPEC ; écran enseignant pour trancher les « partiel » ; PresenceRing en direct côté étudiant ; QR code tournant pour les séances en salle ; dépôt de justificatif. Écris d'abord les tests du calcul de présence (coupures, onglet caché, check-in manqué, retard), puis le code.
+> Implémente F4 et F5 : page ClassRoom avec iframe Jitsi (@jitsi/react-sdk), démarrage/fin par l'enseignant ; WebSocket de séance pour heartbeat (30 s, Page Visibility API), check-ins « Je suis là » aléatoires, thermomètre de compréhension ; service de calcul de présence à la clôture avec les statuts et le seuil de la SPEC (85 %, sans validation de l'enseignant) ; PresenceRing en direct côté étudiant ; QR code tournant pour les séances en salle ; dépôt de justificatif. Écris d'abord les tests du calcul de présence (coupures, onglet caché, check-in manqué, retard), puis le code.
 
-**Critères :** tests de présence verts ; en simulation, un étudiant présent 100 minutes sur 120 est « présent », 70 minutes est « partiel ».
+**Critères :** tests de présence verts ; en simulation, un étudiant actif 102 minutes sur 120 (85 %) est « présent », 100 minutes (83 %) est « absent ».
 
 ## Étape 6 — Transcription et IA
 

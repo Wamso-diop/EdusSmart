@@ -1,21 +1,5 @@
 /* Accueil enseignant : la prochaine séance en bloc fort, puis les décisions qui n'attendent que lui. */
-.e-trancher > .m-sec, .e-copies > .m-carte__tete + .m-sec { font-size: 14px; }
-
-.e-liste { margin: 8px 0 0; padding: 0; list-style: none; }
-.e-liste li { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 14px 0; }
-.e-liste li + li { border-block-start: 1px solid var(--trait); }
-.e-liste .m-avatar { background: var(--cyan-pale); color: var(--texte); }
-.e-liste__qui p { margin: 0; }
-.e-liste__qui > p:first-child { font-weight: 600; }
-.e-liste__qui .m-sec { font-size: 13.5px; }
-.e-liste__qui strong { color: var(--texte); font-weight: 650; }
-.e-decision { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.e-decision button {
-  min-block-size: 44px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface);
-  color: var(--texte); font-weight: 600; font-size: 14px;
-}
-.e-decision button:hover { border-color: var(--texte-2); }
-.e-decision button[aria-pressed="true"] { background: var(--texte); border-color: var(--texte); color: var(--surface); }
+.e-copies > .m-carte__tete + .m-sec { font-size: 14px; }
 
 .e-copie { margin-block-start: 14px; padding: 16px; border: 1px solid var(--trait); border-radius: 12px; display: grid; gap: 12px; }
 .e-copie p { margin: 0; }
@@ -44,9 +28,5 @@
 .e-cc .m-jauge { display: block; }
 
 @media (max-width: 1023px) {
-  .e-trancher { order: 2; } .e-copies { order: 3; } .e-cc { order: 4; } .e-jour { order: 5; }
-}
-@media (min-width: 640px) {
-  .e-liste li { grid-template-columns: auto 1fr auto; }
-  .e-decision { grid-column: auto; inline-size: 200px; }
+  .e-copies { order: 2; } .e-cc { order: 3; } .e-jour { order: 4; }
 }

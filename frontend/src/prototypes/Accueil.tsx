@@ -268,15 +268,10 @@ export default function Accueil() {
                   className="m-jauge__plein"
                   style={{ inlineSize: `${presenceMois.taux}%` }}
                 />
-                <span
-                  className="m-jauge__seuil"
-                  style={{ insetInlineStart: `${presenceMois.seuil}%` }}
-                />
               </div>
               <p className="m-sec">
                 {presenceMois.suivies} séances suivies sur {presenceMois.total}{" "}
-                en {presenceMois.mois}, minimum exigé {presenceMois.seuil}
-                &nbsp;%.
+                en {presenceMois.mois}.
               </p>
             </section>
 

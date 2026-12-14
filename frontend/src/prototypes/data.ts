@@ -61,7 +61,7 @@ export const cc = {
   duree: 45,
 };
 
-export const presenceMois = { mois: "décembre", taux: 92, suivies: 23, total: 25, seuil: 80 };
+export const presenceMois = { mois: "décembre", taux: 92, suivies: 23, total: 25, seuil: 85 };
 
 /** Minutes depuis 7:00 : position sur une échelle de la journée 7:00 → 19:00. */
 export const minutesDepuis7h = (h: string) => {
@@ -151,7 +151,7 @@ export const salle = {
   maintenant: "11:12",
   dureeMin: 120,
   suiviesMin: 41,
-  seuil: 80,
+  seuil: 85,
   participants: 52,
   questions: [
     { id: 1, texte: "Pourquoi un switch réduit-il les collisions par rapport à un hub ?", auteur: "Brice", votes: 14, votee: true, repondue: false },
@@ -183,13 +183,6 @@ export const journeeEnseignant = [
 ] as const;
 
 export const prochaineEnseignant = { ...journeeEnseignant[1], salle: "Salle B12", inscrits: 58, dans: "3 h 38" };
-
-/** Présences partielles (50 à 79 %) du CM de 08:00, à trancher par l'enseignant (SPEC F5). */
-export const aTrancher = [
-  { nom: "Brice Mbarga", taux: 72, detail: "Arrivé à 08:31" },
-  { nom: "Linda Etoa", taux: 64, detail: "Deux « Je suis là » manqués" },
-  { nom: "Paul Nkoulou", taux: 55, detail: "Parti à 09:12" },
-];
 
 export const ccEnCours = { intitule: `CC de ${SQL}`, fermeture: "18:00", remises: 41, inscrits: 58, enCours: 6 };
 
