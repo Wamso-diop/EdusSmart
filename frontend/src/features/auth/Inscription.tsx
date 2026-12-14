@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { At, User } from "@phosphor-icons/react";
+import { At, Check, User } from "@phosphor-icons/react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { api, messageErreur } from "@/lib/api/client";
@@ -117,14 +117,31 @@ export default function Inscription() {
       <form className="c-champs" noValidate
         onSubmit={derniere ? handleSubmit(envoyer) : (e) => { e.preventDefault(); void continuer(); }}>
         <h1>Créer mon compte</h1>
-        <div className="c-etapes">
-          <p className="c-indice" aria-live="polite">
-            Étape {etape + 1} sur {ETAPES.length} : {ETAPES[etape].titre.toLowerCase()}
-          </p>
-          <ol className="c-progression" aria-hidden="true">
-            {ETAPES.map((e, i) => <li key={e.titre} data-fait={i <= etape || undefined} />)}
+        <nav className="c-etapes" aria-label="Étapes de l'inscription">
+          <ol className="c-pas">
+            {ETAPES.map((e, i) => {
+              const etat = i < etape ? "fait" : i === etape ? "actuel" : "a-venir";
+              return (
+                <li key={e.titre} data-etat={etat} aria-current={i === etape ? "step" : undefined}>
+                  {i < etape ? (
+                    <button type="button" className="c-pas__rond" onClick={() => setEtape(i)}
+                      aria-label={`Revenir à l'étape ${i + 1} : ${e.titre.toLowerCase()}`}>
+                      <Check weight="bold" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span className="c-pas__rond">
+                      <span className="sr-only">Étape </span>{i + 1}
+                      {i > etape && <span className="sr-only"> : {e.titre.toLowerCase()}, à venir</span>}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
-        </div>
+          <p className="c-pas__titre" aria-live="polite">
+            <span>Étape {etape + 1} sur {ETAPES.length}</span> {ETAPES[etape].titre}
+          </p>
+        </nav>
         {erreur && <Alerte id="i-erreur">{erreur}</Alerte>}
 
         {etape === 0 && <>

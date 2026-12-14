@@ -103,16 +103,43 @@
 .c-etat-ico--refus { color: var(--danger); }
 
 /* Formulaire par étapes (inscription) : bandeau réduit pour tenir sans défilement. */
-.c-etapes { display: grid; gap: 8px; }
-.c-progression { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.c-progression li { block-size: 4px; border-radius: 2px; background: var(--trait); }
-.c-progression li[data-fait] { background: var(--cyan-profond); }
+/* Indicateur d'étapes : ronds numérotés reliés par un trait qui se remplit ; une étape faite se rouvre d'un clic. */
+.c-etapes { display: grid; gap: 4px; }
+.c-pas { display: flex; margin: 0; padding: 0; list-style: none; }
+.c-pas li { display: flex; align-items: center; flex: 1; }
+.c-pas li:first-child { flex: 0 0 auto; }
+/* Trait avant chaque rond : fond gris, remplissage cyan par transform. */
+.c-pas li + li::before {
+  content: ""; flex: 1; block-size: 2px; margin-inline: 2px; border-radius: 1px;
+  background: linear-gradient(var(--cyan-profond), var(--cyan-profond)) no-repeat left / 0 100%, var(--trait);
+}
+.c-pas li:is([data-etat="fait"], [data-etat="actuel"])::before { background-size: 100% 100%; }
+.c-pas__rond {
+  position: relative; z-index: 1; display: grid; place-items: center; box-sizing: border-box;
+  inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; font: inherit;
+  font-weight: 700; font-size: 15px; color: var(--texte-2);
+}
+.c-pas__rond::before {
+  content: ""; position: absolute; inset: 7px; border-radius: 50%; z-index: -1;
+  border: 2px solid var(--trait-champ); background: var(--surface);
+}
+.c-pas [data-etat="actuel"] .c-pas__rond { color: var(--bloc-texte); }
+.c-pas [data-etat="actuel"] .c-pas__rond::before { border-color: var(--bloc); background: var(--bloc); }
+.c-pas [data-etat="fait"] .c-pas__rond { color: var(--bloc-texte); cursor: pointer; }
+.c-pas [data-etat="fait"] .c-pas__rond::before { border-color: var(--cyan-profond); background: var(--cyan-profond); }
+.c-pas [data-etat="fait"] .c-pas__rond:hover::before { transform: scale(1.08); }
+.c-pas__rond::before { transition: transform var(--duree-courte) var(--courbe); }
+.c-pas__rond:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 50%; }
+.c-pas__rond svg { inline-size: 18px; block-size: 18px; }
+.c-pas__titre { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px;
+  font-weight: 700; font-size: 16px; }
+.c-pas__titre span { order: 1; color: var(--texte-2); font-weight: 400; font-size: 13.5px; }
 .c-actions { display: flex; gap: 10px; }
 .c-actions .m-btn { flex: 1; }
 .c-actions .m-btn--trait { flex: 0 0 auto; padding-inline: 18px; }
 .c-page--compact { --taille-ecole: clamp(26px, 7.4vw, 34px); }
 .c-page--compact .c-bandeau { gap: 14px; padding-block-end: 64px; }
-.c-page--compact .c-champs { gap: 14px; }
+.c-page--compact .c-champs { gap: 12px; }
 .c-page--compact .c-panneau { padding-block-start: 16px; }
 .c-page--compact .c-centre { gap: 6px; padding-block-end: 8px; }
 .c-page--compact .c-pied { padding-block: 4px 12px; }
