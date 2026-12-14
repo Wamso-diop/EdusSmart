@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useInRouterContext } from "react-router";
 import {
   Bell,
   BookOpenText,
@@ -53,8 +53,8 @@ async function sortir() {
 
 type Entree = { label: string; court: string; icone: Icon; vers?: string };
 const navEtudiant: Entree[] = [
-  { label: "Accueil", court: "Accueil", icone: House },
-  { label: "Mes cours", court: "Cours", icone: BookOpenText },
+  { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
+  { label: "Mes cours", court: "Cours", icone: BookOpenText, vers: "/programme" },
   { label: "Emploi du temps", court: "Planning", icone: CalendarDots },
   { label: "Contrôles continus", court: "CC", icone: Exam },
   { label: "Résultats", court: "Notes", icone: ChartBar },
@@ -80,7 +80,9 @@ const navEnseignant: Entree[] = [
 
 /** Lien du routeur quand l'écran existe ; sinon ancre inerte des maquettes (hors routeur). */
 function Lien({ vers, ...props }: ComponentProps<"a"> & { vers?: string }) {
-  return vers ? <Link to={vers} {...props} /> : <a href="#" {...props} />;
+  // Les maquettes (?maquette=) tournent hors du routeur : leurs liens restent inertes.
+  const routeur = useInRouterContext();
+  return vers && routeur ? <Link to={vers} {...props} /> : <a href="#" {...props} />;
 }
 
 /** Coquille de l'espace étudiant : drapeau, menu latéral (ordinateur), barre et onglets (téléphone). */

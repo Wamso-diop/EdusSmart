@@ -1,34 +1,87 @@
-/* Programme publié d'une filière. */
-.p-filtres { display: grid; gap: 14px; margin-block-end: 20px; }
-.p-filtres .c-champ { display: grid; gap: 6px; max-inline-size: 520px; }
-.p-filtres label { font-weight: 600; font-size: 14px; }
+/* Programme d'une filière : bloc fort (l'année en chiffres), semestres, UE et EC. */
+.p-filtres { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
+.p-filtre { display: grid; gap: 6px; flex: 1 1 280px; max-inline-size: 520px; }
+.p-filtre label { font-weight: 600; font-size: 14px; }
 .p-niveaux { display: flex; flex-wrap: wrap; gap: 8px; }
 .p-niveau {
-  min-block-size: 44px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: 999px;
+  min-block-size: 48px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: 10px;
   background: var(--surface); color: var(--texte); font: inherit; font-weight: 600; cursor: pointer;
 }
 .p-niveau:hover { background: var(--survol); }
-.p-niveau[aria-pressed="true"] { background: var(--bloc); border-color: var(--bloc); color: var(--bloc-texte); }
-.p-niveau:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.p-semestres { display: grid; gap: 28px; }
-.p-semestre { display: grid; gap: 12px; }
-.p-semestre h2 { font-size: 20px; }
-.p-semestre h2 .m-sec { font-weight: 400; font-size: 15px; }
-.p-ue { display: grid; gap: 4px; }
+.p-niveau[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--sur-encre); }
+.p-niveau:focus-visible, .p-onglet:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Bloc fort : le seul de l'écran. */
+.p-bloc {
+  display: grid; gap: 18px; padding: 22px 20px; border-radius: 16px;
+  background: var(--bloc); color: var(--bloc-texte);
+}
+.p-bloc__texte { display: grid; gap: 6px; }
+.p-bloc h2 { font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.p-bloc__texte p { margin: 0; color: var(--bloc-texte-2); }
+.p-fiche {
+  display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none;
+  background: var(--bloc-voile); border: 1px solid var(--bloc-trait); border-radius: 14px;
+}
+.p-fiche li { display: flex; align-items: center; gap: 10px; padding: 12px; min-inline-size: 0; }
+.p-fiche li:nth-child(even) { border-inline-start: 1px solid var(--bloc-trait); }
+.p-fiche li:nth-child(n + 3) { border-block-start: 1px solid var(--bloc-trait); }
+.p-fiche li > span:last-child { display: grid; min-inline-size: 0; font-size: 12.5px; line-height: 1.3; color: var(--bloc-texte-2); }
+.p-fiche strong {
+  font-family: var(--titre); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--bloc-texte);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.p-fiche__ico {
+  display: none; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: 10px;
+  background: var(--bloc-voile); color: var(--cyan);
+}
+.p-fiche__ico svg { inline-size: 19px; block-size: 19px; }
+
+/* Semestres : deux segments, pas de pilule (DESIGN.md). */
+.p-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--trait); }
+.p-onglet {
+  display: grid; gap: 2px; min-block-size: 52px; padding: 6px 12px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--texte-2); font: inherit; font-weight: 650; text-align: center; cursor: pointer;
+}
+.p-onglet span { font-weight: 400; font-size: 13px; }
+.p-onglet:hover { color: var(--texte); }
+.p-onglet[aria-pressed="true"] { background: var(--surface); color: var(--texte); }
+
+/* UE et EC. */
+.p-ues { display: grid; gap: 14px; }
+.p-ue { display: grid; gap: 6px; }
+.p-ue__tete { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .p-ue__tete h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.p-ue__tete p { margin: 2px 0 0; font-size: 14px; }
+.p-ue__tete .m-sec { margin: 4px 0 0; font-size: 13.5px; }
+.p-ue__credits {
+  flex: none; display: grid; justify-items: center; min-inline-size: 64px; margin: 0; padding: 6px 10px;
+  border-radius: 10px; background: var(--cyan-pale); color: var(--texte); font-size: 12.5px;
+}
+.p-ue__credits strong { font-family: var(--titre); font-size: 24px; line-height: 1.05; font-variant-numeric: lining-nums; }
 .p-ecs { margin: 0; padding: 0; list-style: none; }
-.p-ec { display: grid; gap: 8px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
+.p-ec { display: grid; gap: 10px; padding-block: 14px 4px; border-block-start: 1px solid var(--trait); }
+.p-ec:first-child { margin-block-start: 6px; }
 .p-ec p { margin: 0; overflow-wrap: anywhere; }
-.p-ec__intitule { font-weight: 600; }
-.p-ec .m-sec { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; }
+.p-ec__intitule { font-weight: 600; line-height: 1.35; }
+.p-ec__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 2px !important; color: var(--texte-2); font-size: 13.5px; }
 .p-partage { display: inline-flex; align-items: center; gap: 4px; color: var(--cyan-profond); font-weight: 600; }
 .p-partage svg { inline-size: 16px; block-size: 16px; }
 .p-heures { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; }
-.p-heures div { display: grid; justify-items: center; gap: 2px; padding-block: 6px; border-radius: var(--rayon-s); background: var(--page); }
-.p-heures dt { color: var(--texte-2); font-size: 12px; }
-.p-heures dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
-.p-heures__total dd { color: var(--cyan-profond); }
-@media (min-width: 900px) {
-  .p-ec { grid-template-columns: minmax(0, 1fr) 360px; align-items: center; }
+.p-heures div { display: grid; justify-items: center; gap: 1px; padding-block: 6px; border-radius: 8px; background: var(--page); }
+.p-heures dt { color: var(--texte-2); font-size: 11.5px; }
+.p-heures dd { margin: 0; font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
+.p-heures__total { background: var(--cyan-pale) !important; }
+.p-heures__credits dd { color: var(--cyan-profond); }
+
+@media (min-width: 720px) {
+  .p-bloc { padding: 26px 28px; }
+  .p-bloc h2 { font-size: 36px; }
+  .p-fiche__ico { display: grid; }
+  .p-fiche li { padding: 14px 16px; }
+  .p-onglets { max-inline-size: 440px; }
+}
+@media (min-width: 1100px) {
+  .p-bloc { grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr); align-items: center; gap: 32px; }
+  .p-bloc h2 { font-size: 40px; }
+  .p-ec { grid-template-columns: minmax(0, 1fr) 380px; align-items: center; padding-block: 12px; }
 }

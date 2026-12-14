@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlmodel import Session, select  # noqa: E402
+from sqlmodel import Session, col, select  # noqa: E402
 
 from app.core import security  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
@@ -74,6 +74,15 @@ def main() -> None:
             session.add(ResponsableFiliere(utilisateur_id=resp.id, filiere_id=gl.id))
             session.commit()
             print("resp_filiere      → filière Génie logiciel")
+
+        # Étudiant et délégué de démonstration : Génie logiciel, niveau 3 (programme publié).
+        for u in session.exec(
+            select(Utilisateur).where(col(Utilisateur.matricule).in_(["DEMO-ETU", "DEMO-DEL"]))
+        ).all():
+            if u.filiere_id is None:
+                u.filiere_id, u.niveau = gl.id, 3
+                print(f"{u.matricule:17} → Génie logiciel, niveau 3")
+        session.commit()
 
 
 if __name__ == "__main__":
