@@ -1,0 +1,22 @@
+/* Demandes d'inscription (responsable de filière). */
+.d-demandes h2 { margin: 0 0 8px; }
+.d-liste { margin: 0; padding: 0; list-style: none; }
+.d-liste li { display: grid; gap: 12px; padding: 14px 0; border-block-start: 1px solid var(--trait); }
+.d-liste p { margin: 0; overflow-wrap: anywhere; }
+.d-qui { font-weight: 600; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.d-actions .m-btn { inline-size: auto; flex: 1 1 120px; }
+.d-refus { display: grid; gap: 6px; }
+.d-refus label { font-weight: 600; font-size: 14px; }
+.d-refus textarea {
+  font: inherit; font-size: 16px; padding: 10px 12px; color: var(--texte); background: var(--surface);
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon); resize: vertical;
+}
+.d-refus textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.d-erreur { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  .d-liste li { grid-template-columns: 1fr auto; align-items: center; }
+  .d-liste li > .d-actions { flex-wrap: nowrap; }
+  .d-liste li > .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 120px; }
+  .d-refus { grid-column: 1 / -1; }
+}

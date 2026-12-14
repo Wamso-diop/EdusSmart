@@ -1,5 +1,6 @@
 import { Coquille } from "@/prototypes/Coquille";
 import { useSession } from "@/features/auth/session";
+import { Demandes } from "@/features/inscriptions/Demandes";
 
 /** Responsable de filière et chef de département : leur espace arrive avec le référentiel (étape 3)
  * et l'emploi du temps (étape 4). */
@@ -13,9 +14,10 @@ export default function AccueilResponsable() {
         <p>
           {chef
             ? "Votre espace de département ouvrira avec le référentiel des filières et l'emploi du temps."
-            : "Votre espace de filière ouvrira avec le référentiel des filières et la validation des notes."}
+            : "Validez ici les inscriptions des étudiants de votre filière. Le suivi des notes viendra ensuite."}
         </p>
       </div>
+      {u?.roles.includes("resp_filiere") && <Demandes />}
     </Coquille>
   );
 }

@@ -45,7 +45,11 @@ def main() -> None:
         roles = {r.code: r for r in session.exec(select(Role)).all()}
         hache = security.hacher(args.mot_de_passe)
         for code, matricule, email, prenom, nom in COMPTES:
-            if session.exec(select(Utilisateur).where(Utilisateur.email == email)).first():
+            existant = session.exec(select(Utilisateur).where(Utilisateur.email == email)).first()
+            if existant:
+                if roles[code] not in existant.roles:  # rôle perdu : on le repose
+                    existant.roles.append(roles[code])
+                    print(f"{code:17} {matricule or email} (rôle reposé)")
                 continue
             session.add(
                 Utilisateur(

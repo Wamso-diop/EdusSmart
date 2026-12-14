@@ -72,3 +72,28 @@ def test_backend_makes_db_private_at_startup(settings):
     os.chmod(settings.sqlite_path, 0o644)
     with TestClient(create_app()):
         assert settings.sqlite_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_migrations_gardent_les_donnees(settings):
+    """Les migrations qui recréent une table (SQLite batch) ne doivent rien effacer en cascade."""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config("alembic.ini")
+    cfg.attributes["url"] = settings.database_url
+    command.upgrade(cfg, "0002")
+    with db.engine.begin() as con:
+        con.execute(
+            text(
+                "INSERT INTO utilisateur (id, matricule, nom, prenom, mot_de_passe_hash,"
+                " doit_changer_mdp, actif, echecs_connexion, cree_le)"
+                " VALUES (1, 'X1', 'N', 'P', 'h', 0, 1, 0, '2026-12-14')"
+            )
+        )
+        con.execute(text("INSERT INTO utilisateur_role VALUES (1, 1)"))
+    command.upgrade(cfg, "head")
+    command.downgrade(cfg, "0002")
+    command.upgrade(cfg, "head")
+    with db.engine.connect() as con:
+        assert con.execute(text("SELECT count(*) FROM utilisateur_role")).scalar() == 1
+        assert con.execute(text("PRAGMA foreign_keys")).scalar() == 1

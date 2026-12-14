@@ -1,0 +1,138 @@
+import { useEffect, useId, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { At, User } from "@phosphor-icons/react";
+import { Link, Navigate, useNavigate } from "react-router";
+import { z } from "zod";
+import { api, messageErreur } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import { CadreAcces } from "./CadreAcces";
+import { Alerte, Champ, ChampMotDePasse } from "./champs";
+import { LONGUEUR_MIN } from "./regles";
+import { ouvrir, useSession } from "./session";
+
+type Departement = components["schemas"]["DepartementPublic"];
+
+const schema = z
+  .object({
+    matricule: z.string().trim().min(1, "Saisissez votre matricule."),
+    nom: z.string().trim().min(1, "Saisissez votre nom."),
+    prenom: z.string().trim().min(1, "Saisissez votre prénom."),
+    email: z.email("Adresse e-mail invalide."),
+    filiere_id: z.coerce.number<string>().int().positive("Choisissez votre filière."),
+    niveau: z.coerce.number<string>().int().min(1, "Choisissez votre niveau.").max(5),
+    mot_de_passe: z.string().min(LONGUEUR_MIN, `Au moins ${LONGUEUR_MIN} caractères.`).max(128),
+    confirmation: z.string(),
+  })
+  .refine((s) => s.mot_de_passe === s.confirmation, {
+    path: ["confirmation"],
+    message: "Les deux mots de passe ne sont pas identiques.",
+  });
+type Saisie = z.input<typeof schema>;
+type Valide = z.output<typeof schema>;
+
+export default function Inscription() {
+  const navigate = useNavigate();
+  const utilisateur = useSession((s) => s.utilisateur);
+  const [departements, setDepartements] = useState<Departement[] | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const idFiliere = useId();
+  const idNiveau = useId();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Saisie, unknown, Valide>({ resolver: zodResolver(schema) });
+
+  useEffect(() => {
+    api
+      .GET("/referentiel/filieres")
+      .then(({ data }) => setDepartements(data ?? []))
+      .catch(() => setErreur("Pas de connexion internet : la liste des filières n'a pas pu être chargée."));
+  }, []);
+
+  if (utilisateur) return <Navigate to="/" replace />;
+
+  const envoyer = async (saisie: Valide) => {
+    const { matricule, nom, prenom, email, filiere_id, niveau, mot_de_passe } = saisie;
+    const corps = { matricule, nom, prenom, email, filiere_id, niveau, mot_de_passe };
+    setErreur(null);
+    try {
+      const { data, error } = await api.POST("/auth/inscription", { body: corps });
+      if (!data) return setErreur(messageErreur(error));
+      ouvrir(data);
+      navigate("/", { replace: true });
+    } catch {
+      setErreur("Pas de connexion internet. Vérifiez votre réseau, puis réessayez.");
+    }
+  };
+
+  return (
+    <CadreAcces
+      aide={
+        <>
+          Déjà inscrit ? <Link className="c-lien" to="/connexion">Se connecter</Link>
+        </>
+      }
+    >
+      <form className="c-champs" onSubmit={handleSubmit(envoyer)} noValidate>
+        <h1>Créer mon compte</h1>
+        <p className="c-intro">
+          Votre compte sera actif dès que le responsable de votre filière aura validé votre inscription.
+        </p>
+        {erreur && <Alerte id="i-erreur">{erreur}</Alerte>}
+        <Champ label="Matricule" autoComplete="username" erreur={errors.matricule?.message} {...register("matricule")} />
+        <div className="c-duo">
+          <Champ label="Nom" icone={User} autoComplete="family-name" autoCapitalize="words"
+            erreur={errors.nom?.message} {...register("nom")} />
+          <Champ label="Prénom" icone={User} autoComplete="given-name" autoCapitalize="words"
+            erreur={errors.prenom?.message} {...register("prenom")} />
+        </div>
+        <Champ label="E-mail" icone={At} type="email" autoComplete="email" inputMode="email"
+          erreur={errors.email?.message} {...register("email")} />
+
+        <div className="c-champ">
+          <label htmlFor={idFiliere}>Filière</label>
+          <select id={idFiliere} className="c-liste" defaultValue="" aria-invalid={errors.filiere_id ? true : undefined}
+            aria-describedby={errors.filiere_id ? `${idFiliere}-e` : undefined} {...register("filiere_id")}>
+            <option value="" disabled>
+              {departements ? "Choisir dans la liste" : "Chargement…"}
+            </option>
+            {departements?.map((d) => (
+              <optgroup key={d.id} label={d.nom}>
+                {d.filieres.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.sigle ? `${f.nom} (${f.sigle})` : f.nom}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          {errors.filiere_id && <p className="c-erreur-champ" id={`${idFiliere}-e`}>Choisissez votre filière.</p>}
+        </div>
+
+        <div className="c-champ">
+          <label htmlFor={idNiveau}>Niveau</label>
+          <select id={idNiveau} className="c-liste" defaultValue="" aria-invalid={errors.niveau ? true : undefined}
+            aria-describedby={errors.niveau ? `${idNiveau}-e` : undefined} {...register("niveau")}>
+            <option value="" disabled>Choisir</option>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>Niveau {n}</option>
+            ))}
+          </select>
+          {errors.niveau && <p className="c-erreur-champ" id={`${idNiveau}-e`}>Choisissez votre niveau.</p>}
+        </div>
+
+        <ChampMotDePasse label="Mot de passe" autoComplete="new-password"
+          indice={`${LONGUEUR_MIN} caractères au moins. Une phrase facile à retenir convient très bien.`}
+          erreur={errors.mot_de_passe?.message} {...register("mot_de_passe")} />
+        <ChampMotDePasse label="Confirmez le mot de passe" autoComplete="new-password"
+          erreur={errors.confirmation?.message} {...register("confirmation")} />
+
+        <button className="m-btn m-btn--encre" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Création…" : "Créer mon compte"}
+        </button>
+      </form>
+    </CadreAcces>
+  );
+}

@@ -88,3 +88,16 @@
   .c-carte { padding: 10px 10px 30px; }
   .c-panneau { padding: 26px 22px 0; }
 }
+
+/* Listes déroulantes (filière, niveau) : même allure que les champs. */
+.c-liste {
+  inline-size: 100%; box-sizing: border-box; min-block-size: 50px; padding-inline: 14px;
+  font: inherit; font-size: 16px; color: var(--texte); background: var(--surface);
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+}
+.c-liste:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.c-liste[aria-invalid="true"] { border-color: var(--danger); }
+.c-duo { display: grid; gap: 18px; }
+@media (min-width: 480px) { .c-duo { grid-template-columns: 1fr 1fr; } }
+.c-etat-ico { inline-size: 40px; block-size: 40px; color: var(--cyan-profond); }
+.c-etat-ico--refus { color: var(--danger); }

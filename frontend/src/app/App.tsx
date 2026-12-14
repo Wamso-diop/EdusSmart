@@ -7,6 +7,8 @@ import { type ApiStatus, statusLabel } from "@/lib/api/status";
 // Chaque écran est chargé à la demande (bundle initial < 250 Ko, CLAUDE.md règle 3).
 const Connexion = lazy(() => import("@/features/auth/Connexion"));
 const PremierMotDePasse = lazy(() => import("@/features/auth/PremierMotDePasse"));
+const Inscription = lazy(() => import("@/features/auth/Inscription"));
+const EnAttente = lazy(() => import("@/features/auth/EnAttente"));
 const Comptes = lazy(() => import("@/features/comptes/Comptes"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 // shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
@@ -38,6 +40,14 @@ export default function App() {
       <Suspense>
         <Routes>
           <Route path="/connexion" element={<AvecSession><Connexion /></AvecSession>} />
+          <Route
+            path="/inscription"
+            element={
+              <AvecSession>
+                <Inscription />
+              </AvecSession>
+            }
+          />
           <Route path="/premier-mot-de-passe" element={<AvecSession><PremierMotDePasse /></AvecSession>} />
           <Route path="/statut" element={<Statut />} />
           <Route path="/" element={<Protege><AccueilSelonRole /></Protege>} />
@@ -65,6 +75,8 @@ function Protege({ children }: { children: ReactNode }) {
         <Navigate to="/connexion" replace />
       ) : utilisateur.doit_changer_mdp ? (
         <Navigate to="/premier-mot-de-passe" replace />
+      ) : utilisateur.inscription_statut === "en_attente" || utilisateur.inscription_statut === "refuse" ? (
+        <EnAttente />
       ) : (
         children
       )}

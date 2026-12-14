@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { api, messageErreur } from "@/lib/api/client";
 import { CadreAcces } from "./CadreAcces";
@@ -42,7 +42,16 @@ export default function Connexion() {
   };
 
   return (
-    <CadreAcces aide="Première visite ? Utilisez le mot de passe provisoire remis par la scolarité.">
+    <CadreAcces
+      aide={
+        <>
+          Nouvel étudiant ?{" "}
+          <Link className="c-lien" to="/inscription">
+            Créer mon compte
+          </Link>
+        </>
+      }
+    >
       <form className="c-champs" onSubmit={handleSubmit(envoyer)} noValidate>
         <h1>Connexion</h1>
         <p className="c-intro">Avec votre matricule ou votre e-mail et votre mot de passe.</p>
