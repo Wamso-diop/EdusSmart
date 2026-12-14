@@ -10,6 +10,7 @@ const PremierMotDePasse = lazy(() => import("@/features/auth/PremierMotDePasse")
 const Inscription = lazy(() => import("@/features/auth/Inscription"));
 const EnAttente = lazy(() => import("@/features/auth/EnAttente"));
 const Comptes = lazy(() => import("@/features/comptes/Comptes"));
+const Programme = lazy(() => import("@/features/grille/Programme"));
 const Grille = lazy(() => import("@/features/grille/Grille"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 // shortcut: accueils étudiant et enseignant = maquettes validées à l'étape 1 (données de démonstration)
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/premier-mot-de-passe" element={<AvecSession><PremierMotDePasse /></AvecSession>} />
           <Route path="/statut" element={<Statut />} />
           <Route path="/" element={<Protege><AccueilSelonRole /></Protege>} />
+          <Route path="/programme" element={<Protege><Programme /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

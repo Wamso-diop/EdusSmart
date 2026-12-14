@@ -60,7 +60,10 @@ const navEtudiant: Entree[] = [
   { label: "Résultats", court: "Notes", icone: ChartBar },
   { label: "Présences", court: "Présences", icone: UserCheck },
 ];
-const navGestion: Entree[] = [{ label: "Accueil", court: "Accueil", icone: House, vers: "/" }];
+const navGestion: Entree[] = [
+  { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
+  { label: "Programme", court: "Programme", icone: BookOpenText, vers: "/programme" },
+];
 // Scolarité et administrateur : la grille des enseignements (SPEC F2).
 const navReferentiel: Entree[] = [
   ...navGestion,
