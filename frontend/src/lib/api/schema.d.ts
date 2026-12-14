@@ -352,6 +352,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grille/filieres/{filiere_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Programme
+         * @description UE et EC publiés d'une filière, par semestre : consultable par tout compte validé.
+         */
+        get: operations["programme_grille_filieres__filiere_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -438,6 +458,29 @@ export interface components {
             nom: string;
             /** Filieres */
             filieres: components["schemas"]["FilierePublique"][];
+        };
+        /** ECPublic */
+        ECPublic: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Intitule */
+            intitule: string;
+            /** Cm */
+            cm: number;
+            /** Td */
+            td: number;
+            /** Tp */
+            tp: number;
+            /** Tpe */
+            tpe: number;
+            /** Th */
+            th: number;
+            /** Credits */
+            credits: number;
+            /** Filieres */
+            filieres: number;
         };
         /** Erreur */
         Erreur: {
@@ -661,6 +704,23 @@ export interface components {
             /** Expire Dans */
             expire_dans: number;
             utilisateur: components["schemas"]["UtilisateurPublic"];
+        };
+        /** UEPublique */
+        UEPublique: {
+            /** Id */
+            id: number;
+            /** Semestre */
+            semestre: number;
+            /** Code */
+            code: string;
+            /** Intitule */
+            intitule: string;
+            /** Credits */
+            credits: number;
+            /** Centre Interet */
+            centre_interet: string | null;
+            /** Ecs */
+            ecs: components["schemas"]["ECPublic"][];
         };
         /** UtilisateurPublic */
         UtilisateurPublic: {
@@ -1864,6 +1924,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RapportGrille"];
+                };
+            };
+        };
+    };
+    programme_grille_filieres__filiere_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filiere_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UEPublique"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

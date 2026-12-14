@@ -328,3 +328,23 @@ def test_semestre_limite_a_30_credits(base):
     ]  # fmt: skip
     assert "Semestre 5 de GL : 33 crédits, 30 au plus." in erreurs(lignes)
     assert not any("au plus" in e for e in erreurs(lignes[:10]))  # 30 : accepté
+
+
+def test_api_programme_d_une_filiere(client, compte, connecter, base):
+    admin = compte(["admin"])
+    with Session(db.engine) as s:
+        import_grille.publier(s, admin, import_grille.lire(classeur(GRILLE_VALIDE)))
+        gl = s.exec(select(UE.filiere_id).where(UE.code == "EPD-GIT-301")).one()
+    compte(["etudiant"], matricule="ETU1")
+    (ue,) = client.get(f"/grille/filieres/{gl}", headers=connecter("ETU1")).json()
+    assert (ue["code"], ue["semestre"], len(ue["ecs"])) == ("EPD-GIT-301", 5, 2)
+    partage = {ec["code"]: ec["filieres"] for ec in ue["ecs"]}
+    assert partage == {"EPD-GIT-3011": 2, "EPD-GIT-3012": 1}  # 3011 mutualisé avec RT
+
+
+def test_api_programme_filiere_inconnue_et_acces(client, compte, connecter, base):
+    compte(["etudiant"], matricule="ETU1")
+    assert client.get("/grille/filieres/9999", headers=connecter("ETU1")).status_code == 404
+    assert client.get("/grille/filieres/1").status_code == 401
+    compte(["etudiant"], matricule="ETU2", inscription_statut="en_attente")
+    assert client.get("/grille/filieres/1", headers=connecter("ETU2")).status_code == 403

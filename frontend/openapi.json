@@ -1435,6 +1435,103 @@
           }
         }
       }
+    },
+    "/grille/filieres/{filiere_id}": {
+      "get": {
+        "tags": [
+          "grille"
+        ],
+        "summary": "Programme",
+        "description": "UE et EC publiés d'une filière, par semestre : consultable par tout compte validé.",
+        "operationId": "programme_grille_filieres__filiere_id__get",
+        "parameters": [
+          {
+            "name": "filiere_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filiere Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UEPublique"
+                  },
+                  "title": "Response Programme Grille Filieres  Filiere Id  Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1694,6 +1791,64 @@
           "filieres"
         ],
         "title": "DepartementPublic"
+      },
+      "ECPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "intitule": {
+            "type": "string",
+            "title": "Intitule"
+          },
+          "cm": {
+            "type": "number",
+            "title": "Cm"
+          },
+          "td": {
+            "type": "number",
+            "title": "Td"
+          },
+          "tp": {
+            "type": "number",
+            "title": "Tp"
+          },
+          "tpe": {
+            "type": "number",
+            "title": "Tpe"
+          },
+          "th": {
+            "type": "number",
+            "title": "Th"
+          },
+          "credits": {
+            "type": "number",
+            "title": "Credits"
+          },
+          "filieres": {
+            "type": "integer",
+            "title": "Filieres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "intitule",
+          "cm",
+          "td",
+          "tp",
+          "tpe",
+          "th",
+          "credits",
+          "filieres"
+        ],
+        "title": "ECPublic"
       },
       "Erreur": {
         "properties": {
@@ -2364,6 +2519,59 @@
           "utilisateur"
         ],
         "title": "SessionOuverte"
+      },
+      "UEPublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "semestre": {
+            "type": "integer",
+            "title": "Semestre"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "intitule": {
+            "type": "string",
+            "title": "Intitule"
+          },
+          "credits": {
+            "type": "number",
+            "title": "Credits"
+          },
+          "centre_interet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre Interet"
+          },
+          "ecs": {
+            "items": {
+              "$ref": "#/components/schemas/ECPublic"
+            },
+            "type": "array",
+            "title": "Ecs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "semestre",
+          "code",
+          "intitule",
+          "credits",
+          "centre_interet",
+          "ecs"
+        ],
+        "title": "UEPublique"
       },
       "UtilisateurPublic": {
         "properties": {

@@ -16,3 +16,26 @@ class BilanGrille(BaseModel):
     ue: int
     ec: int
     liens: int
+
+
+class ECPublic(BaseModel):
+    id: int
+    code: str
+    intitule: str
+    cm: float
+    td: float
+    tp: float
+    tpe: float
+    th: float
+    credits: float
+    filieres: int  # nombre de filières qui partagent cet EC (mutualisation)
+
+
+class UEPublique(BaseModel):
+    id: int
+    semestre: int
+    code: str
+    intitule: str
+    credits: float
+    centre_interet: str | None
+    ecs: list[ECPublic]

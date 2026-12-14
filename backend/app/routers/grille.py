@@ -8,11 +8,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
+from sqlmodel import col, func, select
 
-from app.core.deps import SessionDep, exige_role
-from app.models import Utilisateur
+from app.core.deps import Courant, SessionDep, exige_role
+from app.models import EC, UE, UEEC, Filiere, Utilisateur
 from app.schemas.auth import ErreurReponse
-from app.schemas.grille import BilanGrille, Grille, RapportGrille
+from app.schemas.grille import BilanGrille, ECPublic, Grille, RapportGrille, UEPublique
 from app.services import import_grille
 from app.services.classeur import TAILLE_MAX, FichierInvalide
 
@@ -73,3 +74,40 @@ def publier(grille: Grille, acteur: Gestionnaire, session: SessionDep):
             },
         ) from None
     return BilanGrille(**bilan)
+
+
+@router.get("/filieres/{filiere_id}", response_model=list[UEPublique], responses=_ERREURS)
+def programme(filiere_id: int, moi: Courant, session: SessionDep) -> list[UEPublique]:
+    """UE et EC publiés d'une filière, par semestre : consultable par tout compte validé."""
+    if session.get(Filiere, filiere_id) is None:
+        raise HTTPException(
+            404, detail={"code": "filiere_introuvable", "message": "Filière introuvable."}
+        )
+    ues = session.exec(
+        select(UE).where(UE.filiere_id == filiere_id).order_by(col(UE.semestre), col(UE.code))
+    ).all()
+    liens = session.exec(
+        select(UEEC.ue_id, EC)
+        .join(EC, col(EC.id) == UEEC.ec_id)
+        .where(col(UEEC.ue_id).in_([u.id for u in ues]))
+        .order_by(col(EC.code))
+    ).all()
+    partages = dict(
+        session.exec(
+            select(UEEC.ec_id, func.count(func.distinct(UE.filiere_id)))
+            .join(UE, col(UE.id) == UEEC.ue_id)
+            .where(col(UEEC.ec_id).in_([ec.id for _, ec in liens]))
+            .group_by(col(UEEC.ec_id))
+        ).all()
+    )
+    return [
+        UEPublique(
+            **u.model_dump(exclude={"filiere_id"}),
+            ecs=[
+                ECPublic(**ec.model_dump(), filieres=partages.get(ec.id, 1))
+                for ue_id, ec in liens
+                if ue_id == u.id
+            ],
+        )
+        for u in ues
+    ]
