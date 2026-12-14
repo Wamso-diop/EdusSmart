@@ -71,6 +71,11 @@ def lire(contenu: bytes) -> list[Ligne]:
         raise FichierInvalide("Le classeur est vide.")
     index = {COLONNES[_norme(v)]: i for i, v in enumerate(entete) if v and _norme(v) in COLONNES}
     manquantes = [c for c in ("matricule", "nom", "prenom", "roles") if c not in index]
+    if {"code ec", "intitule ec"} <= {_norme(v) for v in entete if v}:
+        raise FichierInvalide(
+            "Ce fichier est une grille des enseignements, pas une liste de comptes : "
+            "importez-le depuis l'onglet « Grille »."
+        )
     if manquantes:
         raise FichierInvalide(
             "Colonnes manquantes : "

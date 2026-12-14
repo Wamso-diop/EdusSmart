@@ -364,3 +364,13 @@ def test_grille_demo_git_conforme_publiable(base, compte):
         bilan = import_grille.publier(s, compte(["admin"]), import_grille.lire(contenu))
     # Les EC identiques dans GL et RT n'existent qu'une fois.
     assert bilan["ec"] < bilan["liens"]
+
+
+def test_grille_deposee_dans_l_import_des_comptes(client, scolarite):
+    types = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    r = client.post(
+        "/comptes/import?apercu=true",
+        headers=scolarite,
+        files={"fichier": ("g.xlsx", classeur([ligne()]), types)},
+    )
+    assert r.status_code == 400 and "onglet « Grille »" in r.json()["detail"]["message"]
