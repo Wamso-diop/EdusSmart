@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { At, User } from "@phosphor-icons/react";
 import { Link, Navigate, useNavigate } from "react-router";
@@ -41,8 +41,26 @@ export default function Inscription() {
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<Saisie, unknown, Valide>({ resolver: zodResolver(schema) });
+
+  const filiereChoisie = useWatch({ control, name: "filiere_id" });
+  // Niveaux 1 et 2 : tronc commun ; niveaux 3 à 5 : filière de spécialité.
+  const filieres = departements?.flatMap((d) => d.filieres) ?? [];
+  const troncs = filieres.filter((f) => f.niveau_min === 1);
+  const choisie = filieres.find((f) => String(f.id) === String(filiereChoisie ?? ""));
+  const niveaux = choisie
+    ? Array.from({ length: choisie.niveau_max - choisie.niveau_min + 1 }, (_, i) => choisie.niveau_min + i)
+    : [];
+  const [min, max] = [choisie?.niveau_min, choisie?.niveau_max];
+  useEffect(() => {
+    // Changement de filière : un niveau hors de ses niveaux est effacé.
+    const n = Number(getValues("niveau"));
+    if (min && max && n && (n < min || n > max)) setValue("niveau", "");
+  }, [min, max, getValues, setValue]);
 
   useEffect(() => {
     api
@@ -98,9 +116,14 @@ export default function Inscription() {
             <option value="" disabled>
               {departements ? "Choisir dans la liste" : "Chargement…"}
             </option>
-            {departements?.map((d) => (
+            {troncs.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.nom} (niveaux 1 et 2)
+              </option>
+            ))}
+            {departements?.filter((d) => d.filieres.some((f) => f.niveau_min > 1)).map((d) => (
               <optgroup key={d.id} label={d.nom}>
-                {d.filieres.map((f) => (
+                {d.filieres.filter((f) => f.niveau_min > 1).map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.sigle ? `${f.nom} (${f.sigle})` : f.nom}
                   </option>
@@ -113,10 +136,11 @@ export default function Inscription() {
 
         <div className="c-champ">
           <label htmlFor={idNiveau}>Niveau</label>
-          <select id={idNiveau} className="c-liste" defaultValue="" aria-invalid={errors.niveau ? true : undefined}
+          <select id={idNiveau} className="c-liste" defaultValue="" disabled={!choisie}
+            aria-invalid={errors.niveau ? true : undefined}
             aria-describedby={errors.niveau ? `${idNiveau}-e` : undefined} {...register("niveau")}>
-            <option value="" disabled>Choisir</option>
-            {[1, 2, 3, 4, 5].map((n) => (
+            <option value="" disabled>{choisie ? "Choisir" : "Choisissez d'abord la filière"}</option>
+            {niveaux.map((n) => (
               <option key={n} value={n}>Niveau {n}</option>
             ))}
           </select>

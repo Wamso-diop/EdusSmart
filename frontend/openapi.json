@@ -1201,13 +1201,23 @@
           "nom": {
             "type": "string",
             "title": "Nom"
+          },
+          "niveau_min": {
+            "type": "integer",
+            "title": "Niveau Min"
+          },
+          "niveau_max": {
+            "type": "integer",
+            "title": "Niveau Max"
           }
         },
         "type": "object",
         "required": [
           "id",
           "sigle",
-          "nom"
+          "nom",
+          "niveau_min",
+          "niveau_max"
         ],
         "title": "FilierePublique"
       },

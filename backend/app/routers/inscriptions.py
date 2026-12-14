@@ -36,7 +36,13 @@ def filieres(session: SessionDep) -> list[DepartementPublic]:
             sigle=d.sigle,
             nom=d.nom,
             filieres=[
-                FilierePublique(id=f.id, sigle=f.sigle, nom=f.nom)
+                FilierePublique(
+                    id=f.id,
+                    sigle=f.sigle,
+                    nom=f.nom,
+                    niveau_min=f.niveau_min,
+                    niveau_max=f.niveau_max,
+                )
                 for f in fils
                 if f.departement_id == d.id
             ],

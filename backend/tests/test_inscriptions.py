@@ -56,7 +56,12 @@ def test_liste_des_filieres_publique(client, base):
     r = client.get("/referentiel/filieres")
     assert r.status_code == 200
     deps = r.json()
-    assert len(deps) == 12 and sum(len(d["filieres"]) for d in deps) == 33
+    filieres = [f for d in deps for f in d["filieres"]]
+    # 33 entrées au tableau 1, dont « Cycle licence 1 et 2 » réunies en « Tronc commun ».
+    assert len(deps) == 12 and len(filieres) == 32
+    tc = next(f for f in filieres if f["nom"] == "Tronc commun")
+    assert (tc["niveau_min"], tc["niveau_max"]) == (1, 2)
+    assert all((f["niveau_min"], f["niveau_max"]) == (3, 5) for f in filieres if f is not tc)
     git = next(d for d in deps if d["sigle"] == "GIT")
     assert [f["sigle"] for f in git["filieres"]] == ["RT", "GL", "SSI", "MSI"]
 
@@ -97,6 +102,7 @@ def test_compte_en_attente_n_ouvre_aucune_route_metier(client, base):
         ({"mot_de_passe": "moi-21g00042-x"}, "matricule"),
         ({"nom": "=1+1"}, "ne peuvent pas commencer"),
         ({"matricule": "a@b"}, "Matricule invalide"),
+        ({"niveau": 1}, "Génie logiciel : niveaux 3 à 5"),
     ],
 )
 def test_inscription_refusee(client, compte, champs, attendu):
@@ -196,3 +202,11 @@ def test_traitement_refuse_aux_autres_roles(client, compte, connecter, role):
 def test_traitement_sans_connexion(client, base):
     assert client.get("/inscriptions").status_code == 401
     assert client.post("/inscriptions/1/valider").status_code == 401
+
+
+def test_tronc_commun_niveaux_1_et_2_seulement(client, base):
+    with Session(db.engine) as s:
+        tc = s.exec(select(Filiere.id).where(Filiere.nom == "Tronc commun")).one()
+    assert inscrire(client, filiere_id=tc, niveau=1).status_code == 201
+    r = inscrire(client, matricule="21G00099", email="z@enspd.cm", filiere_id=tc, niveau=3)
+    assert r.status_code == 422 and "Tronc commun : niveaux 1 et 2" in r.json()["detail"]["message"]

@@ -20,6 +20,9 @@ class Filiere(SQLModel, table=True):
     departement_id: int = Field(foreign_key="departement.id", index=True, ondelete="CASCADE")
     sigle: str | None = Field(default=None, max_length=16)  # absent dans la grille pour certaines
     nom: str = Field(max_length=150)
+    # Niveaux ouverts : 1 et 2 pour le tronc commun, 3 à 5 pour une filière de spécialité.
+    niveau_min: int = Field(default=3, ge=1, le=5)
+    niveau_max: int = Field(default=5, ge=1, le=5)
 
 
 class ResponsableFiliere(SQLModel, table=True):

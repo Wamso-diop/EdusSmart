@@ -349,6 +349,10 @@ export interface components {
             sigle: string | null;
             /** Nom */
             nom: string;
+            /** Niveau Min */
+            niveau_min: number;
+            /** Niveau Max */
+            niveau_max: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

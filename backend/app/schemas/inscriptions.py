@@ -7,6 +7,8 @@ class FilierePublique(BaseModel):
     id: int
     sigle: str | None
     nom: str
+    niveau_min: int
+    niveau_max: int
 
 
 class DepartementPublic(BaseModel):

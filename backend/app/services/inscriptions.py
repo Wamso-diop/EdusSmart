@@ -55,8 +55,15 @@ def inscrire(
         raisons.append("Matricule invalide.")
     if any(v.startswith(_DEBUTS_INTERDITS) for v in (matricule, nom, prenom, email)):
         raisons.append("Les champs ne peuvent pas commencer par = + - ou @.")
-    if session.get(Filiere, filiere_id) is None:
+    filiere = session.get(Filiere, filiere_id)
+    if filiere is None:
         raisons.append("Choisissez votre filière dans la liste.")
+    elif not filiere.niveau_min <= niveau <= filiere.niveau_max:
+        # Niveaux 1 et 2 : tronc commun ; niveaux 3 à 5 : filière de spécialité.
+        lien = "et" if filiere.niveau_max - filiere.niveau_min == 1 else "à"
+        raisons.append(
+            f"{filiere.nom} : niveaux {filiere.niveau_min} {lien} {filiere.niveau_max} seulement."
+        )
     if session.exec(select(Utilisateur.id).where(Utilisateur.matricule == matricule)).first():
         raisons.append(
             "Ce matricule a déjà un compte. Connectez-vous ou adressez-vous à la scolarité."
