@@ -2,7 +2,7 @@
 
 Date : 14 décembre 2026. Rapport rédigé pour le porteur du projet (Boris) et pour les relecteurs des étapes suivantes.
 
-**Statut : livré, en attente de deux décisions de Boris** (voir § 6). L'étape n'est pas déclarée terminée tant qu'elles ne sont pas prises.
+**Statut : terminé.** Boris a validé les six écrans le 14 décembre 2026 (« c'est bon, continue »), après les avoir consultés sur le serveur de développement, et a accepté de garder la ligne de statut au-dessus du titre du bloc fort (exception ajoutée à DESIGN.md §2).
 
 ## Périmètre livré
 
@@ -157,4 +157,4 @@ Pas de `/security-review` à cette étape : elle ne touche ni l'authentification
 
 Les contrôles automatiques sont verts : types, lint, tests unitaires, build, audit des dépendances, 106 tests Playwright dont 92 audits axe sans violation. Les points bloquants et importants de la relecture qui relèvent du code sont corrigés.
 
-L'étape 1 sera terminée quand Boris aura validé les cinq écrans et tranché la question de la ligne de statut.
+Les six écrans sont validés par Boris et la question de la ligne de statut est tranchée : **l'étape 1 est terminée.** Les questions ouvertes du § 6 restent à fournir par l'école ; elles concernent les étapes suivantes.

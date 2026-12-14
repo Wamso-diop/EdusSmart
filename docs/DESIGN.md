@@ -33,7 +33,7 @@ EduSmart est la plateforme de cours en ligne de l'École Nationale Supérieure P
 
 ### Ce que Boris a explicitement rejeté
 
-- Les **surtitres** : petites lignes au-dessus d'un titre (« Résultat publié », « Lundi 15 décembre », « Prochain cours »…). Une information de contexte va dans la phrase ou sous le titre, jamais au-dessus.
+- Les **surtitres** : petites lignes au-dessus d'un titre (« Résultat publié », « Lundi 15 décembre », « Prochain cours »…). Une information de contexte va dans la phrase ou sous le titre, jamais au-dessus. Exception validée par Boris le 14/12/2026 : la ligne de **statut** du bloc fort (icône + état en cyan, ex. « Salle ouverte, début dans 8 min ») reste au-dessus du titre, car c'est un état qui change, pas une étiquette.
 - Les **barres verticales** devant un texte (citation, note de l'assistant…).
 - Les **étiquettes colorées en pastille** pour les statuts (« Présent », « En cours », « Absent ») : leurs couleurs font « IA ».
 - Tout ce qui ressemble à un site généré par IA : dégradés décoratifs, bleu-violet, icône d'étincelles pour l'IA, cartes identiques avec la même ombre grise, MAJUSCULES espacées, métadonnées séparées par des points médians, flèche « → » sur les boutons, police monospace pour de petites étiquettes, un mot du titre mis en couleur, numérotation 01/02/03 décorative, fond crème + titre serif + accent terracotta, fond noir + accent vert acide.
@@ -149,11 +149,11 @@ Uniquement `transform` et `opacity` : appui des boutons `scale(0.98)` en 120 ms,
 | Écran | État | Maquette |
 | --- | --- | --- |
 | Accueil étudiant | validé (14 déc.) | `?maquette=accueil` |
-| Connexion et activation du compte | à valider | `?maquette=connexion`, `&etat=erreur`, `&vue=activation&etape=1..3` |
-| Passage d'un CC | à valider | `?maquette=cc`, `&q=multiple`, `&q=redigee`, `&etat=hors-ligne`, `&etat=remise`, `&etat=questions` |
-| Résultat d'un CC | à valider | `?maquette=resultat` |
-| Salle de cours en direct | à valider | `?maquette=salle`, `&etat=main`, `&etat=reactions`, `&etat=verification`, `&etat=sondage`, `&etat=video-hs`, `&section=discussion\|participants\|supports` |
-| Accueil enseignant | à valider | `?maquette=enseignant` |
+| Connexion et activation du compte | validé (14/12/2026) | `?maquette=connexion`, `&etat=erreur`, `&vue=activation&etape=1..3` |
+| Passage d'un CC | validé (14/12/2026) | `?maquette=cc`, `&q=multiple`, `&q=redigee`, `&etat=hors-ligne`, `&etat=remise`, `&etat=questions` |
+| Résultat d'un CC | validé (14/12/2026) | `?maquette=resultat` |
+| Salle de cours en direct | validé (14/12/2026) | `?maquette=salle`, `&etat=main`, `&etat=reactions`, `&etat=verification`, `&etat=sondage`, `&etat=video-hs`, `&section=discussion\|participants\|supports` |
+| Accueil enseignant | validé (14/12/2026) | `?maquette=enseignant` |
 
 **Passage d'un CC** : mode concentré, sans menu ni onglets (le drapeau reste). Barre du haut : intitulé du CC, état d'enregistrement (« Réponses enregistrées » ou « En attente du réseau ») ; dessous, une barre à 20 segments (répondue en plein, en cours en cyan, vide en gris). La question est posée sur une **copie** blanche : « Question 7 sur 20 » et le type de question, bouton « Y revenir », énoncé en 18–21 px, code en police à chasse fixe (seul usage autorisé), choix repérés par une lettre A, B, C… (touches du clavier A à D ; la lettre choisie passe en cyan profond avec une coche), pied de copie avec « Précédente » et « Suivante ». **Le minuteur est le bloc fort** : sur ordinateur, bloc encre en haut de la colonne de droite (chiffre Headline 52 px, « restantes sur 45 minutes », jauge cyan du temps restant), puis la grille des 20 questions et « Remettre ma copie » ; sur téléphone, minuteur plein encre dans la barre, barre fixe en bas (précédente, grille en feuille glissante, suivante). Remise confirmée par une boîte de dialogue native qui liste les questions sans réponse. Hors connexion : bandeau explicatif, on continue de répondre.
 
