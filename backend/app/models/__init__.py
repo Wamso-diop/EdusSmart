@@ -7,3 +7,4 @@ from app.models.compte import (  # noqa: F401
     Utilisateur,
     UtilisateurRole,
 )
+from app.models.referentiel import Departement, Filiere, ResponsableFiliere  # noqa: F401

@@ -48,6 +48,15 @@ class Utilisateur(SQLModel, table=True):
     # de passe) : sans cela, un jeton volé resterait valable jusqu'à 15 min.
     jetons_valides_apres: datetime | None = None
     cree_le: datetime = Field(default_factory=_maintenant)
+    # Inscription libre (SPEC F1) : None pour les comptes créés par l'administration.
+    inscription_statut: str | None = Field(default=None, max_length=16)  # en_attente|valide|refuse
+    filiere_id: int | None = Field(default=None, foreign_key="filiere.id", ondelete="SET NULL")
+    niveau: int | None = Field(default=None, ge=1, le=5)
+    inscription_decidee_par: int | None = Field(
+        default=None, foreign_key="utilisateur.id", ondelete="SET NULL"
+    )
+    inscription_decidee_le: datetime | None = None
+    motif_refus: str | None = Field(default=None, max_length=500)
 
     roles: list[Role] = Relationship(link_model=UtilisateurRole)
 
