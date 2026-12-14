@@ -20,6 +20,7 @@ from app.models import (
     ChefDepartement,
     Classe,
     Filiere,
+    ResponsableFiliere,
     Seance,
     SeanceClasse,
     Utilisateur,
@@ -303,3 +304,68 @@ def annuler(session: Session, acteur: Utilisateur, seance_id: int, motif: str) -
     session.commit()
     session.refresh(seance)
     return seance
+
+
+def bilan_heures(session: Session, acteur: Utilisateur, filiere_id: int, niveau: int) -> list[dict]:
+    """Heures par EC et par type pour la classe de l'année : prévues par la grille, réalisées
+    (séances non annulées déjà finies) et planifiées (à venir)."""
+    filiere = session.get(Filiere, filiere_id)
+    if filiere is None:
+        raise ErreurSeance("filiere_introuvable", "Filière introuvable.")
+    roles = set(acteur.codes_roles)
+    if not roles & {"admin", "scolarite"}:
+        autorise = False
+        if "chef_departement" in roles:
+            autorise = filiere.departement_id in (departements_geres(session, acteur) or set())
+        if not autorise and "resp_filiere" in roles:
+            autorise = session.get(ResponsableFiliere, (acteur.id, filiere_id)) is not None
+        if not autorise:
+            raise ErreurSeance("hors_perimetre", f"{filiere.nom} ne relève pas de votre périmètre.")
+    if not filiere.niveau_min <= niveau <= filiere.niveau_max:
+        raise ErreurSeance(
+            "niveau_invalide",
+            f"{filiere.nom} va du niveau {filiere.niveau_min} au niveau {filiere.niveau_max}.",
+        )
+
+    lignes = session.exec(
+        select(EC, UE.semestre)
+        .join(UEEC, col(UEEC.ec_id) == EC.id)
+        .join(UE, col(UE.id) == UEEC.ue_id)
+        .where(UE.filiere_id == filiere_id, col(UE.semestre).in_([2 * niveau - 1, 2 * niveau]))
+        .order_by(col(UE.semestre), col(EC.code))
+    ).all()
+    la_classe = session.exec(
+        select(Classe).where(
+            Classe.filiere_id == filiere_id,
+            Classe.niveau == niveau,
+            Classe.annee_academique == get_settings().annee_academique,
+        )
+    ).first()
+    faites: dict[tuple[int, str], float] = {}
+    a_venir: dict[tuple[int, str], float] = {}
+    if la_classe:
+        maintenant = horloge.maintenant()
+        for se in session.exec(
+            select(Seance)
+            .join(SeanceClasse, col(SeanceClasse.seance_id) == Seance.id)
+            .where(SeanceClasse.classe_id == la_classe.id, Seance.statut != "annulee")
+        ).all():
+            cible = faites if se.fin_prevue <= maintenant else a_venir
+            cle = (se.ec_id, se.type)
+            cible[cle] = cible.get(cle, 0) + (se.fin_prevue - se.debut_prevu).total_seconds() / 3600
+
+    bilan, vus = [], set()
+    for ec, semestre in lignes:
+        if ec.id in vus:  # un EC rattaché deux fois à la même filière n'est compté qu'une fois
+            continue
+        vus.add(ec.id)
+        for t in TYPES:
+            prevu = getattr(ec, t.lower())
+            cle = (ec.id, t)
+            if prevu or cle in faites or cle in a_venir:
+                bilan.append({
+                    "ec_id": ec.id, "code": ec.code, "intitule": ec.intitule, "semestre": semestre,
+                    "type": t, "prevu": prevu, "realise": round(faites.get(cle, 0), 2),
+                    "planifie": round(a_venir.get(cle, 0), 2),
+                })  # fmt: skip
+    return bilan

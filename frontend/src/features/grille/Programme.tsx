@@ -19,6 +19,7 @@ import "./programme.css";
 type Departement = components["schemas"]["DepartementPublic"];
 type UE = components["schemas"]["UEPublique"];
 type EC = components["schemas"]["ECPublic"];
+type Heures = components["schemas"]["HeuresEC"];
 
 const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revient.";
 const nombre = (n: number) => n.toLocaleString("fr-FR");
@@ -77,6 +78,21 @@ export default function Programme() {
       }
       return p;
     });
+
+  // Gestion : heures faites et planifiées de la classe, comparées à la grille (hors périmètre : rien).
+  const [suivi, setSuivi] = useState<Heures[] | null>(null);
+  useEffect(() => {
+    if (etudiant || !filiereId || !niveau) return;
+    let actuel = true;
+    api
+      .GET("/seances/heures", { params: { query: { filiere_id: filiereId, niveau } } })
+      .then(({ data }) => actuel && setSuivi(data ?? null))
+      .catch(() => undefined);
+    return () => {
+      actuel = false;
+      setSuivi(null);
+    };
+  }, [etudiant, filiereId, niveau]);
 
   const duNiveau = ues?.filter((u) => semestres.includes(u.semestre)) ?? [];
   const duSemestre = duNiveau.filter((u) => u.semestre === semestre);
@@ -145,7 +161,7 @@ export default function Programme() {
           )}
           <div className="p-ues">
             {duSemestre.map((u) => (
-              <CarteUE key={u.id} ue={u} />
+              <CarteUE key={u.id} ue={u} suivi={suivi} />
             ))}
             {duNiveau.length > 0 && duSemestre.length === 0 && (
               <p className="m-sec">Aucune UE publiée pour le semestre {semestre}.</p>
@@ -244,7 +260,7 @@ function Chiffre({ icone: Icone, valeur, label }: { icone: Icon; valeur: ReactNo
   );
 }
 
-function CarteUE({ ue }: { ue: UE }) {
+function CarteUE({ ue, suivi }: { ue: UE; suivi: Heures[] | null }) {
   return (
     <article className="m-carte p-ue" aria-labelledby={`p-ue${ue.id}`}>
       <header className="p-ue__tete">
@@ -261,14 +277,14 @@ function CarteUE({ ue }: { ue: UE }) {
       </header>
       <ul className="p-ecs">
         {ue.ecs.map((ec) => (
-          <LigneEC key={ec.id} ec={ec} />
+          <LigneEC key={ec.id} ec={ec} suivi={suivi?.filter((x) => x.ec_id === ec.id)} />
         ))}
       </ul>
     </article>
   );
 }
 
-function LigneEC({ ec }: { ec: EC }) {
+function LigneEC({ ec, suivi }: { ec: EC; suivi?: Heures[] }) {
   const heures: [string, number][] = [
     ["CM", ec.cm],
     ["TD", ec.td],
@@ -304,6 +320,30 @@ function LigneEC({ ec }: { ec: EC }) {
           <dd>{nombre(ec.credits)}</dd>
         </div>
       </dl>
+      {suivi && suivi.length > 0 && <Suivi lignes={suivi} />}
     </li>
+  );
+}
+
+/** Avancement par type : la barre pleine = heures faites, la barre claire = heures planifiées. */
+function Suivi({ lignes }: { lignes: Heures[] }) {
+  const part = (h: number, prevu: number) => `${Math.min(prevu ? (h / prevu) * 100 : 0, 100)}%`;
+  return (
+    <ul className="p-suivi" aria-label="Heures faites et planifiées">
+      {lignes.map((x) => (
+        <li key={x.type}>
+          <span className="p-suivi__type">{x.type}</span>
+          <span className="p-suivi__piste" aria-hidden="true">
+            <span className="p-suivi__plan" style={{ inlineSize: part(x.realise + x.planifie, x.prevu) }} />
+            <span className="p-suivi__fait" style={{ inlineSize: part(x.realise, x.prevu) }} />
+          </span>
+          <span className="p-suivi__texte">
+            <strong>{nombre(x.realise)}</strong> / {nombre(x.prevu)} h faites
+            {x.planifie > 0 && <span>, {nombre(x.planifie)} h planifiées</span>}
+            {x.realise + x.planifie > x.prevu && <span className="p-suivi__depasse"> (au-delà de la grille)</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

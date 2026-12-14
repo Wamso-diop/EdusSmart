@@ -58,3 +58,14 @@ class EnseignantChoix(BaseModel):
     id: int
     nom: str
     prenom: str
+
+
+class HeuresEC(BaseModel):
+    ec_id: int
+    code: str
+    intitule: str
+    semestre: int
+    type: str
+    prevu: float
+    realise: float
+    planifie: float

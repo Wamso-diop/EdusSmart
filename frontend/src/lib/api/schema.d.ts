@@ -479,6 +479,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seances/heures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Heures
+         * @description Heures réalisées et planifiées par EC et par type, comparées à la grille.
+         */
+        get: operations["heures_seances_heures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -660,6 +680,25 @@ export interface components {
         Health: {
             /** Status */
             status: string;
+        };
+        /** HeuresEC */
+        HeuresEC: {
+            /** Ec Id */
+            ec_id: number;
+            /** Code */
+            code: string;
+            /** Intitule */
+            intitule: string;
+            /** Semestre */
+            semestre: number;
+            /** Type */
+            type: string;
+            /** Prevu */
+            prevu: number;
+            /** Realise */
+            realise: number;
+            /** Planifie */
+            planifie: number;
         };
         /** Inscription */
         Inscription: {
@@ -2791,6 +2830,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+        };
+    };
+    heures_seances_heures_get: {
+        parameters: {
+            query: {
+                filiere_id: number;
+                niveau: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeuresEC"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -30,6 +30,7 @@ from app.schemas.seances import (
     Annulation,
     ClasseSeance,
     EnseignantChoix,
+    HeuresEC,
     Report,
     SeanceCreation,
     SeancePublique,
@@ -142,6 +143,25 @@ def enseignants(acteur: Planificateur, session: SessionDep) -> list[EnseignantCh
         .order_by(col(Utilisateur.nom), col(Utilisateur.prenom))
     ).all()
     return [EnseignantChoix(id=u.id, nom=u.nom, prenom=u.prenom) for u in comptes]
+
+
+Suivi = Annotated[
+    Utilisateur, Depends(exige_role("chef_departement", "resp_filiere", "scolarite", "admin"))
+]
+
+
+@router.get("/heures", response_model=list[HeuresEC], responses=_ERREURS)
+def heures(
+    acteur: Suivi,
+    session: SessionDep,
+    filiere_id: Annotated[int, Query()],
+    niveau: Annotated[int, Query(ge=1, le=5)],
+) -> list[HeuresEC]:
+    """Heures réalisées et planifiées par EC et par type, comparées à la grille."""
+    try:
+        return [HeuresEC(**x) for x in seances.bilan_heures(session, acteur, filiere_id, niveau)]
+    except ErreurSeance as e:
+        raise _http(e) from e
 
 
 @router.get("", response_model=list[SeancePublique], responses=_ERREURS)

@@ -2,7 +2,7 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core import db
-from app.models import Filiere, ResponsableFiliere
+from app.models import Filiere, ResponsableFiliere, Utilisateur
 from tests.test_seances import h, monde  # noqa: F401  (fixture)
 
 PERIODE = {"du": h(10, 0).isoformat(), "au": h(17, 0).isoformat()}
@@ -131,3 +131,54 @@ def test_liste_des_enseignants_pour_le_planificateur(client, monde, chef, compte
     )  # ni e-mail ni matricule
     compte(["enseignant"], matricule="ETU9")
     assert client.get("/seances/enseignants", headers=connecter("ETU9")).status_code == 403
+
+
+def test_heures_comparees_a_la_grille(client, monde, chef, monkeypatch):  # noqa: F811
+    from app.core import horloge
+
+    gl, niveau = monde["gl"]
+    client.post("/seances", headers=chef, json=corps(monde))  # CM 11/01 8 h-10 h
+    client.post("/seances", headers=chef, json=corps(
+        monde, debut=h(12, 8).isoformat(), fin=h(12, 11).isoformat()))  # fmt: skip
+    td = corps(monde, type="TD", debut=h(13, 8).isoformat(), fin=h(13, 10).isoformat())
+    td = client.post("/seances", headers=chef, json=td).json()
+    client.post(f"/seances/{td['id']}/annuler", headers=chef, json={"motif": "Grève"})
+    monkeypatch.setattr(horloge, "maintenant", lambda: h(11, 12))
+
+    r = client.get("/seances/heures", headers=chef, params={"filiere_id": gl, "niveau": niveau})
+    assert r.status_code == 200
+    algo = {x["type"]: x for x in r.json() if x["code"] == "EPD-GIT-3011"}
+    assert (algo["CM"]["prevu"], algo["CM"]["realise"], algo["CM"]["planifie"]) == (20, 2, 3)
+    assert (algo["TD"]["realise"], algo["TD"]["planifie"]) == (0, 0)  # séance annulée
+    assert algo["TP"]["prevu"] == 10
+
+    q = {"filiere_id": gl, "niveau": 9}
+    assert client.get("/seances/heures", headers=chef, params=q).status_code == 422
+    q = {"filiere_id": gl, "niveau": 1}
+    assert client.get("/seances/heures", headers=chef, params=q).json()["detail"]["code"] == (
+        "niveau_invalide"
+    )
+    assert (
+        client.get(
+            "/seances/heures", headers=chef, params={"filiere_id": 9999, "niveau": 3}
+        ).status_code
+        == 404
+    )
+
+
+def test_heures_selon_le_perimetre(client, monde, compte, connecter):  # noqa: F811
+    gl, niveau = monde["gl"]
+    q = {"filiere_id": gl, "niveau": niveau}
+    compte(["chef_departement"], matricule="CHEF2")  # sans département
+    compte(["resp_filiere"], matricule="RESP")
+    compte(["enseignant"], matricule="ENS9")
+    compte(["scolarite"], matricule="SCO")
+    assert client.get("/seances/heures", headers=connecter("CHEF2"), params=q).status_code == 403
+    assert client.get("/seances/heures", headers=connecter("RESP"), params=q).status_code == 403
+    assert client.get("/seances/heures", headers=connecter("ENS9"), params=q).status_code == 403
+    assert client.get("/seances/heures", headers=connecter("SCO"), params=q).status_code == 200
+    with Session(db.engine) as s:
+        resp = s.exec(select(Utilisateur).where(Utilisateur.matricule == "RESP")).one()
+        s.add(ResponsableFiliere(utilisateur_id=resp.id, filiere_id=gl))
+        s.commit()
+    assert client.get("/seances/heures", headers=connecter("RESP"), params=q).status_code == 200

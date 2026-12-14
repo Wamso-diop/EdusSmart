@@ -85,3 +85,19 @@
   .p-bloc h2 { font-size: 40px; }
   .p-ec { grid-template-columns: minmax(0, 1fr) 380px; align-items: center; padding-block: 12px; }
 }
+
+/* Gestion : avancement des heures de la classe par type, comparé à la grille. */
+.p-suivi { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 10px 12px; list-style: none; border-radius: 10px; background: var(--page); }
+.p-suivi li { display: grid; grid-template-columns: 30px minmax(60px, 1fr); align-items: center; column-gap: 10px; row-gap: 2px; }
+.p-suivi__type { font-weight: 700; font-size: 13px; }
+.p-suivi__piste { position: relative; block-size: 8px; border-radius: 4px; background: var(--trait); overflow: hidden; }
+.p-suivi__plan, .p-suivi__fait { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 4px; }
+.p-suivi__plan { background: var(--cyan-pale); box-shadow: inset 0 0 0 1px var(--cyan); }
+.p-suivi__fait { background: var(--cyan-profond); }
+.p-suivi__texte { grid-column: 2; color: var(--texte-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.p-suivi__texte strong { color: var(--texte); }
+.p-suivi__depasse { color: var(--danger); font-weight: 600; }
+@media (min-width: 720px) {
+  .p-suivi li { grid-template-columns: 30px minmax(120px, 1fr) minmax(0, 1.4fr); }
+  .p-suivi__texte { grid-column: 3; }
+}

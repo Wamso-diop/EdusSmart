@@ -2239,6 +2239,114 @@
           }
         }
       }
+    },
+    "/seances/heures": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Heures",
+        "description": "Heures réalisées et planifiées par EC et par type, comparées à la grille.",
+        "operationId": "heures_seances_heures_get",
+        "parameters": [
+          {
+            "name": "filiere_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filiere Id"
+            }
+          },
+          {
+            "name": "niveau",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Niveau"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeuresEC"
+                  },
+                  "title": "Response Heures Seances Heures Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2752,6 +2860,54 @@
           "status"
         ],
         "title": "Health"
+      },
+      "HeuresEC": {
+        "properties": {
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "intitule": {
+            "type": "string",
+            "title": "Intitule"
+          },
+          "semestre": {
+            "type": "integer",
+            "title": "Semestre"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "prevu": {
+            "type": "number",
+            "title": "Prevu"
+          },
+          "realise": {
+            "type": "number",
+            "title": "Realise"
+          },
+          "planifie": {
+            "type": "number",
+            "title": "Planifie"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ec_id",
+          "code",
+          "intitule",
+          "semestre",
+          "type",
+          "prevu",
+          "realise",
+          "planifie"
+        ],
+        "title": "HeuresEC"
       },
       "Inscription": {
         "properties": {
