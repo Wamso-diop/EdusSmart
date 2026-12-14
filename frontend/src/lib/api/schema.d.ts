@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/inscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inscription
+         * @description Inscription libre d'un étudiant : compte en attente de validation, session ouverte.
+         */
+        post: operations["inscription_auth_inscription_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/comptes/import": {
         parameters: {
             query?: never;
@@ -138,6 +158,9 @@ export interface paths {
         /**
          * Importer
          * @description Avec apercu=true : rapport ligne par ligne, rien n'est créé. Sinon : tout ou rien.
+         *
+         *     Route synchrone : FastAPI l'exécute dans un pool de threads, la lecture Excel et les hachages
+         *     argon2 ne bloquent pas les autres requêtes (audit de sécurité, H2).
          */
         post: operations["importer_comptes_import_post"];
         delete?: never;
@@ -160,6 +183,77 @@ export interface paths {
          * @description Mot de passe oublié : nouveau mot de passe provisoire, toutes les sessions fermées.
          */
         post: operations["reinitialiser_comptes_reinitialiser_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/referentiel/filieres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Filieres
+         * @description Public : la liste des départements et filières (aucune donnée personnelle).
+         */
+        get: operations["filieres_referentiel_filieres_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister */
+        get: operations["lister_inscriptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inscriptions/{utilisateur_id}/valider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valider */
+        post: operations["valider_inscriptions__utilisateur_id__valider_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inscriptions/{utilisateur_id}/refuser": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuser */
+        post: operations["refuser_inscriptions__utilisateur_id__refuser_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -192,10 +286,49 @@ export interface components {
             /** Mot De Passe */
             mot_de_passe: string;
         };
+        /** Demande */
+        Demande: {
+            /** Id */
+            id: number;
+            /** Matricule */
+            matricule: string | null;
+            /** Nom */
+            nom: string;
+            /** Prenom */
+            prenom: string;
+            /** Email */
+            email: string | null;
+            /** Filiere Id */
+            filiere_id: number | null;
+            /** Filiere */
+            filiere: string | null;
+            /** Niveau */
+            niveau: number | null;
+            /** Statut */
+            statut: string;
+            /**
+             * Cree Le
+             * Format: date-time
+             */
+            cree_le: string;
+            /** Motif Refus */
+            motif_refus: string | null;
+        };
         /** DemandeReinitialisation */
         DemandeReinitialisation: {
             /** Identifiant */
             identifiant: string;
+        };
+        /** DepartementPublic */
+        DepartementPublic: {
+            /** Id */
+            id: number;
+            /** Sigle */
+            sigle: string | null;
+            /** Nom */
+            nom: string;
+            /** Filieres */
+            filieres: components["schemas"]["FilierePublique"][];
         };
         /** Erreur */
         Erreur: {
@@ -208,6 +341,15 @@ export interface components {
         ErreurReponse: {
             detail: components["schemas"]["Erreur"];
         };
+        /** FilierePublique */
+        FilierePublique: {
+            /** Id */
+            id: number;
+            /** Sigle */
+            sigle: string | null;
+            /** Nom */
+            nom: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -217,6 +359,26 @@ export interface components {
         Health: {
             /** Status */
             status: string;
+        };
+        /** Inscription */
+        Inscription: {
+            /** Matricule */
+            matricule: string;
+            /** Nom */
+            nom: string;
+            /** Prenom */
+            prenom: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Filiere Id */
+            filiere_id: number;
+            /** Niveau */
+            niveau: number;
+            /** Mot De Passe */
+            mot_de_passe: string;
         };
         /** LigneRapport */
         LigneRapport: {
@@ -258,6 +420,11 @@ export interface components {
             ia_configuree: boolean;
             /** Avertissements */
             avertissements: string[];
+        };
+        /** Refus */
+        Refus: {
+            /** Motif */
+            motif: string;
         };
         /** Reinitialisation */
         Reinitialisation: {
@@ -305,6 +472,14 @@ export interface components {
             roles: string[];
             /** Doit Changer Mdp */
             doit_changer_mdp: boolean;
+            /** Inscription Statut */
+            inscription_statut?: string | null;
+            /** Motif Refus */
+            motif_refus?: string | null;
+            /** Filiere Id */
+            filiere_id?: number | null;
+            /** Niveau */
+            niveau?: number | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -419,15 +594,6 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErreurReponse"];
-                };
-            };
-            /** @description Locked */
-            423: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -649,6 +815,66 @@ export interface operations {
             };
         };
     };
+    inscription_auth_inscription_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inscription"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOuverte"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+        };
+    };
     importer_comptes_import_post: {
         parameters: {
             query?: {
@@ -771,6 +997,231 @@ export interface operations {
             };
             /** @description Request Entity Too Large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    filieres_referentiel_filieres_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartementPublic"][];
+                };
+            };
+        };
+    };
+    lister_inscriptions_get: {
+        parameters: {
+            query?: {
+                statut?: "en_attente" | "valide" | "refuse";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Demande"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    valider_inscriptions__utilisateur_id__valider_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                utilisateur_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Demande"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refuser_inscriptions__utilisateur_id__refuser_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                utilisateur_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Refus"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Demande"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -125,16 +125,6 @@
                 }
               }
             }
-          },
-          "423": {
-            "description": "Locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErreurReponse"
-                }
-              }
-            }
           }
         }
       }
@@ -392,13 +382,85 @@
         }
       }
     },
+    "/auth/inscription": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Inscription",
+        "description": "Inscription libre d'un étudiant : compte en attente de validation, session ouverte.",
+        "operationId": "inscription_auth_inscription_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inscription"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/comptes/import": {
       "post": {
         "tags": [
           "comptes"
         ],
         "summary": "Importer",
-        "description": "Avec apercu=true : rapport ligne par ligne, rien n'est créé. Sinon : tout ou rien.",
+        "description": "Avec apercu=true : rapport ligne par ligne, rien n'est créé. Sinon : tout ou rien.\n\nRoute synchrone : FastAPI l'exécute dans un pool de threads, la lecture Excel et les hachages\nargon2 ne bloquent pas les autres requêtes (audit de sécurité, H2).",
         "operationId": "importer_comptes_import_post",
         "parameters": [
           {
@@ -575,6 +637,298 @@
           }
         }
       }
+    },
+    "/referentiel/filieres": {
+      "get": {
+        "tags": [
+          "inscriptions"
+        ],
+        "summary": "Filieres",
+        "description": "Public : la liste des départements et filières (aucune donnée personnelle).",
+        "operationId": "filieres_referentiel_filieres_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartementPublic"
+                  },
+                  "type": "array",
+                  "title": "Response Filieres Referentiel Filieres Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inscriptions": {
+      "get": {
+        "tags": [
+          "inscriptions"
+        ],
+        "summary": "Lister",
+        "operationId": "lister_inscriptions_get",
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en_attente",
+                "valide",
+                "refuse"
+              ],
+              "type": "string",
+              "default": "en_attente",
+              "title": "Statut"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Demande"
+                  },
+                  "title": "Response Lister Inscriptions Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inscriptions/{utilisateur_id}/valider": {
+      "post": {
+        "tags": [
+          "inscriptions"
+        ],
+        "summary": "Valider",
+        "operationId": "valider_inscriptions__utilisateur_id__valider_post",
+        "parameters": [
+          {
+            "name": "utilisateur_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Utilisateur Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Demande"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inscriptions/{utilisateur_id}/refuser": {
+      "post": {
+        "tags": [
+          "inscriptions"
+        ],
+        "summary": "Refuser",
+        "operationId": "refuser_inscriptions__utilisateur_id__refuser_post",
+        "parameters": [
+          {
+            "name": "utilisateur_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Utilisateur Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refus"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Demande"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -638,6 +992,112 @@
         ],
         "title": "Connexion"
       },
+      "Demande": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
+          },
+          "filiere": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niveau"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "cree_le": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cree Le"
+          },
+          "motif_refus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif Refus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "matricule",
+          "nom",
+          "prenom",
+          "email",
+          "filiere_id",
+          "filiere",
+          "niveau",
+          "statut",
+          "cree_le",
+          "motif_refus"
+        ],
+        "title": "Demande"
+      },
       "DemandeReinitialisation": {
         "properties": {
           "identifiant": {
@@ -652,6 +1112,44 @@
           "identifiant"
         ],
         "title": "DemandeReinitialisation"
+      },
+      "DepartementPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "sigle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigle"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "filieres": {
+            "items": {
+              "$ref": "#/components/schemas/FilierePublique"
+            },
+            "type": "array",
+            "title": "Filieres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sigle",
+          "nom",
+          "filieres"
+        ],
+        "title": "DepartementPublic"
       },
       "Erreur": {
         "properties": {
@@ -683,6 +1181,36 @@
         ],
         "title": "ErreurReponse"
       },
+      "FilierePublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "sigle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigle"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sigle",
+          "nom"
+        ],
+        "title": "FilierePublique"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -708,6 +1236,60 @@
           "status"
         ],
         "title": "Health"
+      },
+      "Inscription": {
+        "properties": {
+          "matricule": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Prenom"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "filiere_id": {
+            "type": "integer",
+            "title": "Filiere Id"
+          },
+          "niveau": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Niveau"
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Mot De Passe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricule",
+          "nom",
+          "prenom",
+          "email",
+          "filiere_id",
+          "niveau",
+          "mot_de_passe"
+        ],
+        "title": "Inscription"
       },
       "LigneRapport": {
         "properties": {
@@ -845,6 +1427,21 @@
           "avertissements"
         ],
         "title": "Ready"
+      },
+      "Refus": {
+        "properties": {
+          "motif": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Motif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "motif"
+        ],
+        "title": "Refus"
       },
       "Reinitialisation": {
         "properties": {
@@ -984,6 +1581,50 @@
           "doit_changer_mdp": {
             "type": "boolean",
             "title": "Doit Changer Mdp"
+          },
+          "inscription_statut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inscription Statut"
+          },
+          "motif_refus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif Refus"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niveau"
           }
         },
         "type": "object",

@@ -54,6 +54,14 @@ def utilisateur_courant(
             "changement_mot_de_passe_requis",
             "Choisissez votre mot de passe avant de continuer.",
         )
+    if u.inscription_statut == "en_attente":
+        raise _refus(
+            403,
+            "inscription_en_attente",
+            "Votre inscription attend la validation du responsable de votre filière.",
+        )
+    if u.inscription_statut == "refuse":
+        raise _refus(403, "inscription_refusee", "Votre inscription a été refusée.")
     return u
 
 

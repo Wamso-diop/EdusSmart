@@ -15,7 +15,7 @@ from sqlmodel import Session, select  # noqa: E402
 from app.core import security  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.db import engine  # noqa: E402
-from app.models import Role, Utilisateur  # noqa: E402
+from app.models import Filiere, ResponsableFiliere, Role, Utilisateur  # noqa: E402
 from app.services.mots_de_passe import erreurs_mot_de_passe  # noqa: E402
 
 # (rôle, matricule, e-mail, prénom, nom) : identifiants « demo » faciles à reconnaître.
@@ -60,6 +60,16 @@ def main() -> None:
             )
             print(f"{code:17} {matricule or email}")
         session.commit()
+
+        # Le responsable de démonstration traite les inscriptions de Génie logiciel (GIT).
+        resp = session.exec(
+            select(Utilisateur).where(Utilisateur.email == "resp.filiere@demo.edusmart")
+        ).one()
+        gl = session.exec(select(Filiere).where(Filiere.sigle == "GL")).one()
+        if not session.get(ResponsableFiliere, (resp.id, gl.id)):
+            session.add(ResponsableFiliere(utilisateur_id=resp.id, filiere_id=gl.id))
+            session.commit()
+            print("resp_filiere      → filière Génie logiciel")
 
 
 if __name__ == "__main__":

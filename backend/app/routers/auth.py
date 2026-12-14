@@ -14,7 +14,8 @@ from app.schemas.auth import (
     SessionOuverte,
     UtilisateurPublic,
 )
-from app.services import auth
+from app.schemas.inscriptions import Inscription
+from app.services import auth, inscriptions
 from app.services.limiteur import LimiteurIP
 
 router = APIRouter(prefix="/auth", tags=["authentification"])
@@ -56,6 +57,7 @@ def _http(e: auth.ErreurAuth) -> HTTPException:
         auth.IdentifiantsInvalides: 401,
         auth.SessionInvalide: 401,
         auth.MotDePasseRefuse: 422,
+        inscriptions.InscriptionInvalide: 422,
     }.get(type(e), 400)
     return HTTPException(code, detail={"code": e.code, "message": e.message})
 
@@ -69,6 +71,10 @@ def public(u: Utilisateur) -> UtilisateurPublic:
         prenom=u.prenom,
         roles=u.codes_roles,
         doit_changer_mdp=u.doit_changer_mdp,
+        inscription_statut=u.inscription_statut,
+        motif_refus=u.motif_refus,
+        filiere_id=u.filiere_id,
+        niveau=u.niveau,
     )
 
 
@@ -163,3 +169,17 @@ def mot_de_passe(
 @router.get("/moi", response_model=UtilisateurPublic, responses=_ERREURS)
 def moi(u: Authentifie) -> UtilisateurPublic:
     return public(u)
+
+
+@router.post("/inscription", response_model=SessionOuverte, status_code=201, responses=_ERREURS)
+def inscription(
+    donnees: Inscription, request: Request, response: Response, session: SessionDep
+) -> SessionOuverte:
+    """Inscription libre d'un étudiant : compte en attente de validation, session ouverte."""
+    ip = _verifier_ip(request)
+    try:
+        u = inscriptions.inscrire(session, **donnees.model_dump())
+    except auth.ErreurAuth as e:
+        limiteur().echec(ip)  # seuls les échecs comptent : une promotion s'inscrit depuis le wifi
+        raise _http(e) from None
+    return _repondre(response, auth.ouvrir_session(session, u))

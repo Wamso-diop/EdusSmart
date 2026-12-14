@@ -18,6 +18,10 @@ class UtilisateurPublic(BaseModel):
     prenom: str
     roles: list[str]
     doit_changer_mdp: bool
+    inscription_statut: str | None = None  # en_attente | valide | refuse (inscription libre)
+    motif_refus: str | None = None
+    filiere_id: int | None = None
+    niveau: int | None = None
 
 
 class Connexion(BaseModel):
