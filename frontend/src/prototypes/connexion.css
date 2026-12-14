@@ -1,0 +1,101 @@
+/* Connexion : bandeau encre avec le nom de l'école en très grand, carte du formulaire juste en dessous.
+   Pas de drapeau sur cette page (demande de Boris). */
+.c-page { display: flex; flex-direction: column; min-block-size: 100dvh; --taille-ecole: clamp(40px, 11.6vw, 60px); }
+
+.c-bandeau {
+  display: grid; gap: 28px; padding: 22px 16px 76px; background: var(--bloc); color: var(--bloc-texte);
+  --logo-encre: var(--bloc-texte); --logo-fond: var(--bloc);
+}
+.c-ecole {
+  margin: 0; font-family: var(--titre); font-weight: 700; font-size: var(--taille-ecole);
+  line-height: 0.95; letter-spacing: -0.045em; text-wrap: balance;
+}
+
+/* La carte mord sur la marge basse du bandeau, jamais sur le nom. */
+.c-centre {
+  position: relative; flex: 1; display: grid; align-content: start; justify-items: center; gap: 18px;
+  padding: 0 16px 32px; margin-block-start: -52px;
+}
+.c-carte {
+  inline-size: 100%; max-inline-size: 440px; box-sizing: border-box; padding: 8px 8px 22px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-bloc);
+}
+
+/* Onglets : contrôle segmenté en haut de la carte. */
+.c-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--page); border-radius: 12px; }
+.c-onglets button {
+  min-block-size: 44px; border: 0; border-radius: var(--rayon-s); background: transparent;
+  color: var(--texte-2); font-weight: 600; font-size: 14.5px;
+}
+.c-onglets button:hover { color: var(--texte); }
+.c-onglets button[aria-selected="true"] { background: var(--surface); color: var(--texte); box-shadow: 0 0 0 1px var(--trait); }
+
+.c-panneau { padding: 22px 14px 0; }
+.c-champs { display: grid; gap: 18px; }
+.c-intro { margin: 0; color: var(--texte-2); }
+
+.c-champ { display: grid; gap: 6px; }
+.c-champ__tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.c-champ label { font-weight: 600; font-size: 14px; }
+.c-saisie { position: relative; }
+.c-saisie__ico {
+  position: absolute; inset-block: 0; inset-inline-start: 14px; margin-block: auto;
+  inline-size: 20px; block-size: 20px; color: var(--texte-2); pointer-events: none;
+}
+.c-saisie input {
+  inline-size: 100%; box-sizing: border-box; min-block-size: 50px; padding-inline: 44px 14px;
+  font: inherit; font-size: 16px; color: var(--texte); background: var(--surface);
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+}
+/* Le remplissage automatique de Chrome ne doit pas teinter les champs en bleu. */
+.c-saisie input:-webkit-autofill {
+  -webkit-text-fill-color: var(--texte);
+  box-shadow: 0 0 0 100px var(--surface) inset;
+  caret-color: var(--texte);
+}
+.c-saisie input:hover { border-color: var(--texte-2); }
+.c-saisie input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.c-saisie input[aria-invalid="true"] { border-color: var(--danger); }
+.c-saisie:has(.c-oeil) input { padding-inline-end: 52px; }
+.c-oeil {
+  position: absolute; inset-block: 3px; inset-inline-end: 3px; inline-size: 44px; display: grid; place-items: center;
+  border: 0; border-radius: var(--rayon-s); background: transparent; color: var(--texte-2);
+}
+.c-oeil:hover { color: var(--texte); background: var(--survol); }
+.c-oeil svg { inline-size: 22px; block-size: 22px; }
+.c-champs .m-btn { margin-block-start: 4px; min-block-size: 50px; }
+
+.c-lien {
+  padding: 0; border: 0; background: none; color: var(--cyan-profond); font-weight: 600; font-size: 14px;
+  text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center;
+}
+.c-lien:hover { text-decoration: underline; text-underline-offset: 3px; }
+.c-actions-sec { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Étapes de l'activation : une vraie suite de trois écrans. */
+.c-etapes { display: grid; gap: 8px; }
+.c-etapes p { margin: 0; font-size: 13px; font-weight: 600; color: var(--texte-2); }
+.c-etapes__barre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.c-etapes__barre span { block-size: 4px; border-radius: 2px; background: var(--trait); }
+.c-etapes__barre span[data-fait] { background: var(--cyan); }
+
+.c-alerte {
+  display: flex; gap: 10px; align-items: start; margin: 0; padding: 12px 14px; border-radius: var(--rayon);
+  border: 1px solid var(--danger); color: var(--texte); font-size: 14px;
+}
+.c-alerte svg { inline-size: 20px; block-size: 20px; color: var(--danger); flex: none; margin-block-start: 1px; }
+
+.c-aide { margin: 0; max-inline-size: 440px; text-align: center; color: var(--texte-2); font-size: 14px; }
+.c-pied { padding: 16px 20px 20px; text-align: center; color: var(--texte-2); font-size: 13px; }
+
+@media (min-width: 1024px) {
+  .c-page { --taille-ecole: clamp(64px, 5.6vw, 112px); }
+  .c-bandeau { gap: 6vh; padding: 36px clamp(40px, 4vw, 72px) 112px; }
+  .c-bandeau .logo__mark { block-size: 36px; }
+  .c-bandeau .logo__nom { font-size: 26px; }
+  .c-ecole { text-align: center; }
+  .c-ecole span { display: block; }
+  .c-centre { margin-block-start: -72px; }
+  .c-carte { padding: 10px 10px 30px; }
+  .c-panneau { padding: 26px 22px 0; }
+}

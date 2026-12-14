@@ -1,0 +1,52 @@
+/* Accueil enseignant : la prochaine séance en bloc fort, puis les décisions qui n'attendent que lui. */
+.e-trancher > .m-sec, .e-copies > .m-carte__tete + .m-sec { font-size: 14px; }
+
+.e-liste { margin: 8px 0 0; padding: 0; list-style: none; }
+.e-liste li { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 14px 0; }
+.e-liste li + li { border-block-start: 1px solid var(--trait); }
+.e-liste .m-avatar { background: var(--cyan-pale); color: var(--texte); }
+.e-liste__qui p { margin: 0; }
+.e-liste__qui > p:first-child { font-weight: 600; }
+.e-liste__qui .m-sec { font-size: 13.5px; }
+.e-liste__qui strong { color: var(--texte); font-weight: 650; }
+.e-decision { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.e-decision button {
+  min-block-size: 44px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface);
+  color: var(--texte); font-weight: 600; font-size: 14px;
+}
+.e-decision button:hover { border-color: var(--texte-2); }
+.e-decision button[aria-pressed="true"] { background: var(--texte); border-color: var(--texte); color: var(--surface); }
+
+.e-copie { margin-block-start: 14px; padding: 16px; border: 1px solid var(--trait); border-radius: 12px; display: grid; gap: 12px; }
+.e-copie p { margin: 0; }
+.e-copie__tete { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
+.e-copie__tete .m-sec { font-weight: 400; font-size: 13.5px; }
+.e-copie__reponse {
+  margin: 0; padding: 12px 14px; border-radius: var(--rayon); background: var(--page); white-space: pre-wrap;
+  font: 13.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.e-proposition { display: flex; gap: 12px; align-items: start; padding: 12px; border-radius: var(--rayon); background: var(--cyan-pale); }
+.e-proposition .m-pastille { inline-size: 36px; block-size: 36px; background: var(--surface); }
+.e-proposition .m-pastille svg { inline-size: 20px; block-size: 20px; }
+.e-proposition__note strong { font-family: var(--titre); font-size: 17px; }
+.e-proposition .m-sec { margin-block-start: 2px; font-size: 14px; }
+.e-copie__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.e-note { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.e-note input {
+  inline-size: 72px; min-block-size: 48px; box-sizing: border-box; padding-inline: 10px; text-align: center;
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon); background: var(--surface); color: var(--texte);
+  font-family: var(--titre); font-weight: 650; font-size: 18px;
+}
+.e-note input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.e-copie__actions .m-btn { flex: 1; inline-size: auto; }
+
+.e-cc .m-chiffre small { font-size: 0.34em; }
+.e-cc .m-jauge { display: block; }
+
+@media (max-width: 1023px) {
+  .e-trancher { order: 2; } .e-copies { order: 3; } .e-cc { order: 4; } .e-jour { order: 5; }
+}
+@media (min-width: 640px) {
+  .e-liste li { grid-template-columns: auto 1fr auto; }
+  .e-decision { grid-column: auto; inline-size: 200px; }
+}

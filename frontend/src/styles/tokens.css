@@ -1,1 +1,84 @@
-/* Tokens du design system : remplis à l'étape 1, après le choix de la direction (docs/DESIGN.md). */
+/* Tokens du design system EduSmart (docs/DESIGN.md, « Système retenu »). Aucune couleur en dur ailleurs. */
+@import "@fontsource-variable/mozilla-headline";
+@import "@fontsource-variable/mozilla-text";
+
+:root {
+  /* Drapeau du Cameroun, couleurs officielles */
+  --flag-vert: #007a5e;
+  --flag-rouge: #ce1126;
+  --flag-jaune: #fcd116;
+
+  /* Couleurs du logo et nuances dérivées */
+  --encre: #0d2f34;          /* logo */
+  --cyan: #35bbd0;           /* logo ; jamais en texte sur fond clair (2,3:1) */
+  --cyan-profond: #16707e;   /* nuance ajoutée : le cyan lisible en texte sur fond clair */
+  --cyan-pale: #e2f4f7;
+  --sur-encre: #ffffff;      /* texte posé sur l'encre ou le bloc fort */
+
+  /* Neutres froids */
+  --page: #f4f6f6;
+  --surface: #ffffff;
+  --texte: #0d2f34;
+  --texte-2: #52696d;
+  --trait: #dfe6e7;
+  --trait-champ: #7d9195; /* bord des champs et contrôles : 3,3:1 sur --surface (WCAG 1.4.11) */
+  --survol: #eef2f2;
+
+  /* Sens */
+  --succes: #0f7a55;
+  --danger: #b42318;
+
+  /* Bloc fort (une seule fois par écran) */
+  --bloc: #0d2f34;
+  --bloc-texte: #ffffff;
+  --bloc-texte-2: #a7d6de;
+  --bloc-contour: rgb(255 255 255 / 0.3);
+  --bloc-voile: rgb(255 255 255 / 0.06);
+  --bloc-trait: rgb(255 255 255 / 0.1);
+
+  /* Graphiques : barres de contexte (validées CVD contre la surface) et accent = cyan profond */
+  --graphe-neutre: #7d9195;
+  --voile: rgb(8 25 28 / 0.55);   /* fond derrière une boîte de dialogue */
+  --focus: #16707e;
+  --logo-encre: #0d2f34;
+  --logo-cyan: #35bbd0;
+  --logo-fond: var(--surface);
+
+  /* Typographie */
+  --titre: "Mozilla Headline Variable", system-ui, sans-serif;
+  --texte-f: "Mozilla Text Variable", system-ui, sans-serif;
+
+  /* Formes et mouvement */
+  --rayon-s: 8px;
+  --rayon: 10px;     /* boutons, champs */
+  --rayon-carte: 14px;
+  --rayon-bloc: 16px;
+  --duree-courte: 120ms;
+  --duree: 200ms;
+  --courbe: cubic-bezier(0.2, 0, 0, 1);
+
+  --flag-h: 32px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #08191c;
+    --surface: #0e252a;
+    --texte: #e9f1f2;
+    --texte-2: #9cb6bb;
+    --trait: #1d3a40;
+    --trait-champ: #557a81;
+    --survol: #143238;
+    --cyan-pale: #12393f;
+    --cyan-profond: #74d1df;
+    --succes: #5fd3a5;
+    --danger: #ff9e94;
+    --bloc: #113a41;
+    --focus: #74d1df;
+    --logo-encre: #e9f1f2;
+    --graphe-neutre: #5a7b81;
+  }
+}
+@media (min-width: 1024px) {
+  :root { --flag-h: 28px; }
+}
