@@ -33,3 +33,16 @@
 }
 .cv-dialogue-qr { inline-size: min(560px, calc(100% - 24px)); }
 .cv-dialogue-qr .s-scene { border-radius: 14px; aspect-ratio: auto; }
+
+/* Thermomètre de l'enseignant : barre des avis récents, chiffres en clair (pas la couleur seule). */
+.cv-thermo { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface); }
+.cv-thermo h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.cv-thermo .m-sec { margin: 0; font-size: 13.5px; }
+.cv-thermo__barre { display: flex; gap: 2px; block-size: 10px; border-radius: 5px; overflow: hidden; }
+.cv-thermo ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.cv-thermo li { display: inline-flex; align-items: center; gap: 6px; }
+.cv-thermo strong { font-variant-numeric: tabular-nums; }
+.cv-thermo__pastille { inline-size: 10px; block-size: 10px; border-radius: 3px; }
+.cv-thermo--clair { background: var(--succes); }
+.cv-thermo--moitie { background: var(--cyan); }
+.cv-thermo--perdu { background: var(--danger); }

@@ -7,6 +7,8 @@ Protocole (JSON) :
   {"type": "recu"} (la page sait ainsi que la liaison est vivante) ;
 - le serveur envoie {"type": "je_suis_la", "id": n, "delai": 60} 2 ou 3 fois par séance, à des
   instants tirés au hasard ; le client répond {"type": "present", "id": n} ;
+- {"type": "comprehension", "niveau": "clair"|"moitie"|"perdu"} quand l'étudiant dit s'il suit
+  (thermomètre) ; le serveur répond {"type": "recu"} ;
 - {"type": "fin"} quand l'enseignant termine la séance.
 L'heure de chaque signal est celle du serveur : celle du client n'est jamais crue.
 """
@@ -21,7 +23,7 @@ from sqlmodel import Session
 from app.core import db, horloge
 from app.core.deps import utilisateur_du_jeton
 from app.models import CheckIn, Heartbeat, Seance
-from app.services import deroulement
+from app.services import comprehension, deroulement
 
 router = APIRouter()
 
@@ -128,6 +130,11 @@ async def salle(ws: WebSocket, seance_id: int) -> None:
                         return
                     dernier = maintenant
                 await ws.send_json({"type": "recu"})
+            elif message.get("type") == "comprehension":
+                if comprehension.voter(
+                    seance_id, etudiant_id, message.get("niveau"), horloge.maintenant()
+                ):
+                    await ws.send_json({"type": "recu"})
             elif message.get("type") == "present" and isinstance(message.get("id"), int):
                 _repondre(message["id"], etudiant_id)
     except (WebSocketDisconnect, ValueError):

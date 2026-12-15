@@ -2519,6 +2519,99 @@
         }
       }
     },
+    "/seances/{seance_id}/comprehension": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Comprehension",
+        "description": "Thermomètre de sa séance : nombre d'avis récents (10 min) par niveau, sans les noms.",
+        "operationId": "comprehension_seances__seance_id__comprehension_get",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comprehension"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seances/{seance_id}/scan": {
       "post": {
         "tags": [
@@ -3584,6 +3677,29 @@
           "expire_dans"
         ],
         "title": "CodeQR"
+      },
+      "Comprehension": {
+        "properties": {
+          "clair": {
+            "type": "integer",
+            "title": "Clair"
+          },
+          "moitie": {
+            "type": "integer",
+            "title": "Moitie"
+          },
+          "perdu": {
+            "type": "integer",
+            "title": "Perdu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clair",
+          "moitie",
+          "perdu"
+        ],
+        "title": "Comprehension"
       },
       "Connexion": {
         "properties": {

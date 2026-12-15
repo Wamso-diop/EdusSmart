@@ -19,6 +19,7 @@ from app.models import (
     Utilisateur,
     UtilisateurRole,
 )
+from app.services import comprehension as thermometre
 from app.services import presence, qr
 from app.services.audit import journaliser
 from app.services.seances import ErreurSeance
@@ -110,6 +111,7 @@ def cloturer_oubliees(session: Session) -> int:
 
 def _clore(session: Session, seance: Seance, fin, acteur_id: int | None, action: str) -> None:
     seance.fin_reelle, seance.statut = fin, "terminee"
+    thermometre.oublier(seance.id)
     bilan = {}
     if seance.fin_reelle > seance.debut_reel:
         for etu in etudiants(session, seance.id):
@@ -172,6 +174,12 @@ def salle(session: Session, moi: Utilisateur, seance_id: int) -> tuple[Seance, s
 
 
 PRESENTIEL = ("salle", "hybride")
+
+
+def comprehension(session: Session, enseignant: Utilisateur, seance_id: int) -> dict[str, int]:
+    """Total anonyme des avis « Vous suivez ? » de sa séance."""
+    _sienne(session, enseignant, seance_id)
+    return thermometre.bilan(seance_id, horloge.maintenant())
 
 
 def code_qr(session: Session, enseignant: Utilisateur, seance_id: int) -> tuple[str, int]:

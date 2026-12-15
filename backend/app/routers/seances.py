@@ -8,7 +8,7 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, BaseModel
 from sqlmodel import Session, col, or_, select
 
 from app.core.config import get_settings
@@ -178,6 +178,21 @@ def code_qr(seance_id: int, moi: Enseignant, session: SessionDep) -> CodeQR:
     except ErreurSeance as e:
         raise _http(e) from e
     return CodeQR(jeton=jeton, expire_dans=reste)
+
+
+class Comprehension(BaseModel):
+    clair: int
+    moitie: int
+    perdu: int
+
+
+@router.get("/{seance_id}/comprehension", response_model=Comprehension, responses=_ERREURS)
+def comprehension(seance_id: int, moi: Enseignant, session: SessionDep) -> Comprehension:
+    """Thermomètre de sa séance : nombre d'avis récents (10 min) par niveau, sans les noms."""
+    try:
+        return Comprehension(**deroulement.comprehension(session, moi, seance_id))
+    except ErreurSeance as e:
+        raise _http(e) from e
 
 
 EtudiantSeul = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]

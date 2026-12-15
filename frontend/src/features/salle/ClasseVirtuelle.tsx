@@ -11,7 +11,7 @@ import "@/prototypes/salle.css";
 import "@/features/seances/emploi.css";
 import "./classe.css";
 import { CodeQR } from "./CodeQR";
-import { usePresence, type Liaison } from "./usePresence";
+import { usePresence, type Liaison, type Niveau } from "./usePresence";
 
 type Salle = components["schemas"]["Salle"];
 
@@ -114,6 +114,7 @@ export default function ClasseVirtuelle() {
         {salle && (
           <div className="cv-bas">
             {etudiant && ouverte && !fini && <EtatPresence liaison={presence.liaison} />}
+            {etudiant && ouverte && !fini && <Humeur onChoix={presence.dire} />}
             {!etudiant && !fini && <CommandesEnseignant salle={salle} onChange={charger} onFin={() => setTerminee(true)} />}
             <Link className="s-quitter cv-quitter" to="/">
               <PhoneDisconnect weight="fill" aria-hidden="true" />
@@ -242,6 +243,7 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
           </dialog>
         </>
       )}
+      {enCours && <Thermometre seanceId={salle.seance.id} />}
       {erreur && (
         <p className="k-message k-message--erreur" role="alert">
           <WarningCircle weight="fill" aria-hidden="true" />
@@ -274,6 +276,74 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
         </div>
       </dialog>
     </div>
+  );
+}
+
+const NIVEAUX: [Niveau, string][] = [["clair", "Clair"], ["moitie", "À moitié"], ["perdu", "Pas du tout"]];
+
+/** « Vous suivez ? » : l'étudiant donne son avis quand il veut ; l'enseignant ne voit que le total. */
+function Humeur({ onChoix }: { onChoix: (n: Niveau) => void }) {
+  const [choix, setChoix] = useState<Niveau | null>(null);
+  return (
+    <div className="s-humeur" role="group" aria-labelledby="humeur-titre">
+      <span id="humeur-titre">Vous suivez ?</span>
+      <div className="s-humeur__choix">
+        {NIVEAUX.map(([n, texte]) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={choix === n}
+            onClick={() => {
+              setChoix(n);
+              onChoix(n);
+            }}
+          >
+            {texte}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const RELEVE = 15_000;
+
+/** Thermomètre de l'enseignant : avis des 10 dernières minutes, relevés toutes les 15 s. */
+function Thermometre({ seanceId }: { seanceId: number }) {
+  const [avis, setAvis] = useState<components["schemas"]["Comprehension"] | null>(null);
+  useEffect(() => {
+    const relever = () =>
+      api
+        .GET("/seances/{seance_id}/comprehension", { params: { path: { seance_id: seanceId } } })
+        .then(({ data }) => data && setAvis(data))
+        .catch(() => undefined); // hors connexion : on garde le dernier relevé
+    void relever();
+    const minuterie = setInterval(relever, RELEVE);
+    return () => clearInterval(minuterie);
+  }, [seanceId]);
+  if (!avis) return null;
+  const total = avis.clair + avis.moitie + avis.perdu;
+  return (
+    <section className="cv-thermo" aria-labelledby="thermo-titre">
+      <h2 id="thermo-titre">Les étudiants suivent-ils ?</h2>
+      {total === 0 ? (
+        <p className="m-sec">Pas encore d'avis des étudiants.</p>
+      ) : (
+        <>
+          <div className="cv-thermo__barre" aria-hidden="true">
+            {NIVEAUX.map(([n]) => avis[n] > 0 && <span key={n} className={`cv-thermo--${n}`} style={{ flexGrow: avis[n] }} />)}
+          </div>
+          <ul>
+            {NIVEAUX.map(([n, texte]) => (
+              <li key={n}>
+                <span className={`cv-thermo__pastille cv-thermo--${n}`} aria-hidden="true" />
+                {texte} <strong>{avis[n]}</strong>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

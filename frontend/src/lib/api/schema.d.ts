@@ -539,6 +539,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seances/{seance_id}/comprehension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comprehension
+         * @description Thermomètre de sa séance : nombre d'avis récents (10 min) par niveau, sans les noms.
+         */
+        get: operations["comprehension_seances__seance_id__comprehension_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seances/{seance_id}/scan": {
         parameters: {
             query?: never;
@@ -822,6 +842,15 @@ export interface components {
             jeton: string;
             /** Expire Dans */
             expire_dans: number;
+        };
+        /** Comprehension */
+        Comprehension: {
+            /** Clair */
+            clair: number;
+            /** Moitie */
+            moitie: number;
+            /** Perdu */
+            perdu: number;
         };
         /** Connexion */
         Connexion: {
@@ -3374,6 +3403,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeQR"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    comprehension_seances__seance_id__comprehension_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seance_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comprehension"];
                 };
             };
             /** @description Bad Request */

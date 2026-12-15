@@ -4,6 +4,7 @@ import { rafraichir, useSession } from "@/features/auth/session";
 /** État de la liaison de présence, montré à l'étudiant pour qu'il sache si son temps compte. */
 export type Liaison = "connexion" | "active" | "coupee" | "fin" | "refus";
 export type Verification = { id: number; expire: number };
+export type Niveau = "clair" | "moitie" | "perdu";
 
 const INTERVALLE = 30_000;
 const RECONNEXION = 5_000;
@@ -84,5 +85,7 @@ export function usePresence(seanceId: number, actif: boolean) {
     }
     setVerification(null);
   };
-  return { liaison, verification, confirmer };
+  // thermomètre : si la liaison est coupée, l'avis est perdu (il ne vaut que pour l'instant présent)
+  const dire = (niveau: Niveau) => socket.current?.readyState === WebSocket.OPEN && socket.current.send(JSON.stringify({ type: "comprehension", niveau }));
+  return { liaison, verification, confirmer, dire };
 }

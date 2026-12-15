@@ -132,3 +132,32 @@ def test_instants_tires_au_hasard_dans_la_seance(classe, monkeypatch):  # noqa: 
     assert len(instants) in (2, 3) and instants == sorted(instants)
     assert all(h(11, 8, 12) <= t <= h(11, 9, 48) for t in instants)
     assert Utilisateur  # import utilisé par les fixtures
+
+
+def test_thermometre_anonyme(client, salle):
+    from app.services import comprehension
+    from app.services.seances import ErreurSeance
+
+    sid = salle["seance"]
+    agir(deroulement.demarrer, salle["ens"], sid)
+    url = f"/seances/{sid}/comprehension"
+    entete = {qui: {"Authorization": f"Bearer {j}"} for qui, j in salle["jetons"].items()}
+    for qui, niveaux in (("assidu", ["perdu", "clair"]), ("retard", ["moitie", "nimporte"])):
+        c, s = ouvrir(client, salle, qui)
+        s.receive_json()
+        for n in niveaux:
+            s.send_json({"type": "comprehension", "niveau": n})
+        s.send_json({"type": "signal"})
+        acks = [s.receive_json() for _ in range(len(niveaux))]  # « nimporte » : pas d'accusé
+        assert acks == [{"type": "recu"}] * len(niveaux)
+        c.__exit__(None, None, None)
+
+    assert client.get(url, headers=entete["ens"]).json() == {"clair": 1, "moitie": 1, "perdu": 0}
+    assert client.get(url, headers=entete["assidu"]).status_code == 403
+    with pytest.raises(ErreurSeance):  # la séance d'un autre enseignant
+        agir(deroulement.comprehension, salle["autre"], sid)
+    salle["montre"].t += timedelta(minutes=11)  # avis périmés
+    assert client.get(url, headers=entete["ens"]).json() == {"clair": 0, "moitie": 0, "perdu": 0}
+    salle["montre"].t -= timedelta(minutes=11)
+    agir(deroulement.terminer, salle["ens"], sid)
+    assert sid not in comprehension._AVIS
