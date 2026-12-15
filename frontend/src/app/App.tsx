@@ -34,6 +34,8 @@ const maquettes = {
   resultat: lazy(() => import("@/prototypes/Resultat")),
   salle: lazy(() => import("@/prototypes/Salle")),
   enseignant: lazy(() => import("@/prototypes/Enseignant")),
+  "c-accueil": lazy(() => import("@/prototypes/directions/c/Accueil")),
+  "c-resultat": lazy(() => import("@/prototypes/directions/c/Resultat")),
 };
 
 export default function App() {
