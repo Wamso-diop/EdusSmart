@@ -19,6 +19,8 @@ const Justificatifs = lazy(() => import("@/features/justificatifs/Justificatifs"
 const Scan = lazy(() => import("@/features/salle/Scan"));
 const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
+const Evaluations = lazy(() => import("@/features/cc/Evaluations"));
+const MesCC = lazy(() => import("@/features/cc/MesCC"));
 const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
 
 // shortcut: maquettes de l'étape 1 (?maquette=…) ; chacune disparaît quand son écran réel existe.
@@ -61,6 +63,8 @@ export default function App() {
           <Route path="/emploi-du-temps/planifier" element={<Protege roles={["chef_departement", "admin"]}><Planifier /></Protege>} />
           <Route path="/cours/:id" element={<Protege><ClasseVirtuelle /></Protege>} />
           <Route path="/presences" element={<Protege roles={["etudiant", "delegue"]}><MesPresences /></Protege>} />
+          <Route path="/cc" element={<Protege roles={["etudiant", "delegue"]}><MesCC /></Protege>} />
+          <Route path="/evaluations" element={<Protege roles={["enseignant"]}><Evaluations /></Protege>} />
           <Route path="/scan/:id" element={<Protege roles={["etudiant", "delegue"]}><Scan /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="/justificatifs" element={<Protege roles={["scolarite", "admin"]}><Justificatifs /></Protege>} />

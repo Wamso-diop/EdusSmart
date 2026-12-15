@@ -74,6 +74,10 @@
 }
 .pl-segments button:hover { background: var(--survol); }
 .pl-segments button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--sur-encre); }
+@media (prefers-color-scheme: dark) {
+  /* L'encre se confond avec le fond sombre : le choix actif passe en cyan. */
+  .pl-segments button[aria-pressed="true"] { background: var(--cyan-profond); border-color: var(--cyan-profond); color: var(--page); }
+}
 .pl-segments button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 @media (min-width: 720px) {

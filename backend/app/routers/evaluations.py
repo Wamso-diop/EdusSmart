@@ -96,6 +96,19 @@ def supprimer_question(question_id: int, moi: Enseignant, session: SessionDep) -
         raise _http(e) from None
 
 
+class MonEC(BaseModel):
+    id: int
+    code: str
+    intitule: str
+
+
+@router.get("/ecs/miens", response_model=list[MonEC])
+def mes_ecs(moi: Enseignant, session: SessionDep):
+    return [
+        MonEC(id=e.id, code=e.code, intitule=e.intitule) for e in evaluations.mes_ecs(session, moi)
+    ]
+
+
 class ClasseEnseignee(BaseModel):
     id: int
     libelle: str

@@ -1,0 +1,32 @@
+/* Écrans CC (enseignant et étudiant) : listes, cases à cocher, propositions. Tokens uniquement. */
+.cc-ec { max-inline-size: 480px; margin-block-end: 20px; }
+
+.cc-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.cc-liste > li { display: flex; align-items: flex-start; gap: 14px; padding-block: 14px; }
+.cc-liste > li + li { border-block-start: 1px solid var(--trait); }
+.cc-liste > li > div { flex: 1; min-inline-size: 0; display: grid; gap: 4px; }
+.cc-liste p { margin: 0; }
+
+.cc-enonce { display: block; font-weight: 600; color: var(--texte); overflow-wrap: anywhere; white-space: pre-line; }
+.cc-etat { display: inline-flex; align-items: center; gap: 6px; color: var(--succes); font-weight: 600; white-space: nowrap; min-block-size: 44px; }
+.cc-succes { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--succes); font-weight: 600; }
+
+.cc-choix { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--texte-2); }
+.cc-choix li { display: flex; align-items: center; gap: 6px; }
+.cc-choix--juste { color: var(--texte); font-weight: 600; }
+.cc-choix--juste svg { color: var(--succes); flex: none; }
+
+.cc-case { display: flex; align-items: flex-start; gap: 12px; min-block-size: 44px; padding-block: 10px; cursor: pointer; }
+.cc-case > span { display: grid; gap: 2px; min-inline-size: 0; }
+.cc-case input, .cc-proposition input[type="radio"], .cc-proposition input[type="checkbox"] {
+  flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; accent-color: var(--cyan-profond);
+}
+
+.cc-nouvelle { padding: 16px; margin-block-end: 16px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); background: var(--page); }
+.cc-texte { resize: vertical; min-block-size: 88px; font: inherit; }
+.cc-proposition { display: flex; align-items: center; gap: 10px; }
+.cc-proposition .c-liste { flex: 1; min-inline-size: 0; }
+.cc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.cc-liste > li > .m-btn { flex: none; inline-size: auto; }
+/* Téléphone : la grille met le bloc fort en premier (order: 1) ; ces cartes viennent après. */
+.cc-carte { order: 2; }

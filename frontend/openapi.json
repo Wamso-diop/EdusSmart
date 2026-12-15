@@ -5275,6 +5275,481 @@
           }
         }
       }
+    },
+    "/ecs/miens": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Mes Ecs",
+        "operationId": "mes_ecs_ecs_miens_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonEC"
+                  },
+                  "type": "array",
+                  "title": "Response Mes Ecs Ecs Miens Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ecs/{ec_id}/classes": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Classes",
+        "description": "Classes de mes séances dans l'EC : celles pour lesquelles je peux créer un CC.",
+        "operationId": "classes_ecs__ec_id__classes_get",
+        "parameters": [
+          {
+            "name": "ec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClasseEnseignee"
+                  },
+                  "title": "Response Classes Ecs  Ec Id  Classes Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ecs/{ec_id}/evaluations": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Les Evaluations",
+        "operationId": "les_evaluations_ecs__ec_id__evaluations_get",
+        "parameters": [
+          {
+            "name": "ec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EvaluationPublique"
+                  },
+                  "title": "Response Les Evaluations Ecs  Ec Id  Evaluations Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Creer Evaluation",
+        "operationId": "creer_evaluation_ecs__ec_id__evaluations_post",
+        "parameters": [
+          {
+            "name": "ec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationCreation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationPublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/evaluations/{evaluation_id}/publier": {
+      "post": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Publier",
+        "operationId": "publier_evaluations__evaluation_id__publier_post",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationPublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/evaluations/moi": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Mes Cc",
+        "operationId": "mes_cc_evaluations_moi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonCC"
+                  },
+                  "type": "array",
+                  "title": "Response Mes Cc Evaluations Moi Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5538,6 +6013,24 @@
           "niveau"
         ],
         "title": "ClasseChoisie"
+      },
+      "ClasseEnseignee": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "libelle"
+        ],
+        "title": "ClasseEnseignee"
       },
       "ClasseSeance": {
         "properties": {
@@ -5920,6 +6413,160 @@
           "detail"
         ],
         "title": "ErreurReponse"
+      },
+      "EvaluationCreation": {
+        "properties": {
+          "titre": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Titre"
+          },
+          "ouverture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ouverture"
+          },
+          "duree_min": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Duree Min"
+          },
+          "classes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Classes"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionChoisie"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Questions"
+          },
+          "tentatives": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Tentatives",
+            "default": 1
+          },
+          "melange": {
+            "type": "boolean",
+            "title": "Melange",
+            "default": true
+          },
+          "tirage_n": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tirage N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titre",
+          "ouverture",
+          "duree_min",
+          "classes",
+          "questions"
+        ],
+        "title": "EvaluationCreation"
+      },
+      "EvaluationPublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "ouverture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ouverture"
+          },
+          "fermeture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fermeture"
+          },
+          "duree_min": {
+            "type": "integer",
+            "title": "Duree Min"
+          },
+          "tentatives": {
+            "type": "integer",
+            "title": "Tentatives"
+          },
+          "melange": {
+            "type": "boolean",
+            "title": "Melange"
+          },
+          "tirage_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tirage N"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "nb_questions": {
+            "type": "integer",
+            "title": "Nb Questions"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Classes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ec_id",
+          "titre",
+          "ouverture",
+          "fermeture",
+          "duree_min",
+          "tentatives",
+          "melange",
+          "tirage_n",
+          "statut",
+          "nb_questions",
+          "total",
+          "classes"
+        ],
+        "title": "EvaluationPublique"
       },
       "FilierePublique": {
         "properties": {
@@ -6543,6 +7190,69 @@
         ],
         "title": "Message"
       },
+      "MonCC": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "ouverture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ouverture"
+          },
+          "fermeture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fermeture"
+          },
+          "duree_min": {
+            "type": "integer",
+            "title": "Duree Min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titre",
+          "ec_intitule",
+          "ouverture",
+          "fermeture",
+          "duree_min"
+        ],
+        "title": "MonCC"
+      },
+      "MonEC": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "intitule": {
+            "type": "string",
+            "title": "Intitule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "intitule"
+        ],
+        "title": "MonEC"
+      },
       "NouveauMessage": {
         "properties": {
           "texte": {
@@ -6686,6 +7396,32 @@
           "cree_le"
         ],
         "title": "Question"
+      },
+      "QuestionChoisie": {
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "title": "Question Id"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id"
+        ],
+        "title": "QuestionChoisie"
       },
       "QuestionCreation": {
         "properties": {

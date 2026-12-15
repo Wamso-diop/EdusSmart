@@ -56,7 +56,7 @@ const navEtudiant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
   { label: "Mes cours", court: "Cours", icone: BookOpenText, vers: "/programme" },
   { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
-  { label: "Contrôles continus", court: "CC", icone: Exam },
+  { label: "Contrôles continus", court: "CC", icone: Exam, vers: "/cc" },
   { label: "Résultats", court: "Notes", icone: ChartBar },
   { label: "Présences", court: "Présences", icone: UserCheck, vers: "/presences" },
 ];
@@ -75,7 +75,7 @@ const navEnseignant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
   { label: "Mes EC", court: "EC", icone: BookOpenText },
   { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
-  { label: "Évaluations", court: "Évals", icone: Exam },
+  { label: "Évaluations", court: "Évals", icone: Exam, vers: "/evaluations" },
   { label: "Présences", court: "Présences", icone: UserCheck },
   { label: "Résultats", court: "Notes", icone: ChartBar },
 ];

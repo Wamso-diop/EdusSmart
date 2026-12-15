@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, WarningCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
@@ -7,6 +7,7 @@ import { Coquille } from "@/prototypes/Coquille";
 import "@/features/comptes/comptes.css";
 import { ajouter, jourDe } from "./semaine";
 import "./emploi.css";
+import { Bloc, Liste, Saisie, Segments } from "./formulaire";
 
 type Departement = components["schemas"]["DepartementPublic"];
 type UE = components["schemas"]["UEPublique"];
@@ -178,52 +179,5 @@ export default function Planifier() {
         </button>
       </form>
     </Coquille>
-  );
-}
-
-function Bloc({ titre, children }: { titre: string; children: ReactNode }) {
-  return (
-    <fieldset className="pl-bloc">
-      <legend>{titre}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function Liste({ label, value, onChange, children }: { label: string; value: string | number; onChange: (v: string) => void; children: ReactNode }) {
-  const id = useId();
-  return (
-    <div className="pl-champ">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} className="c-liste" value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
-    </div>
-  );
-}
-
-function Saisie({ label, onChange, ...input }: { label: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange">) {
-  const id = useId();
-  return (
-    <div className="pl-champ">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} className="c-liste" {...input} onChange={(e) => onChange(e.target.value)} />
-    </div>
-  );
-}
-
-function Segments<T extends string | number>({ label, valeurs, choix, onChoix }: {
-  label: string;
-  valeurs: [T, string][];
-  choix: T | null;
-  onChoix: (v: T) => void;
-}) {
-  return (
-    <div className="pl-champ">
-      <span className="pl-label">{label}</span>
-      <div className="pl-segments" role="group" aria-label={label}>
-        {valeurs.map(([v, texte]) => (
-          <button key={v} type="button" aria-pressed={v === choix} onClick={() => onChoix(v)}>{texte}</button>
-        ))}
-      </div>
-    </div>
   );
 }

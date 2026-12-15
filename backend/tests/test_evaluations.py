@@ -21,6 +21,10 @@ def test_creer_et_publier(client, classe, monde, connecter):  # noqa: F811
         f"/ecs/{ec}/questions", headers=ens, json={"type": "redigee", "enonce": "Expliquez."}
     ).json()["id"]
 
+    assert [e["id"] for e in client.get("/ecs/miens", headers=ens).json()] == [ec]
+    assert client.get("/ecs/miens", headers=autre).json() == []
+    assert client.get("/ecs/miens", headers=etu).status_code == 403
+
     classes = client.get(f"/ecs/{ec}/classes", headers=ens).json()
     assert [c["libelle"] for c in classes] == ["GL 3"]  # RT 3 n'a pas de séance avec ENS1
     assert client.get(f"/ecs/{ec}/classes", headers=autre).status_code == 404

@@ -933,6 +933,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ecs/miens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes Ecs */
+        get: operations["mes_ecs_ecs_miens_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ecs/{ec_id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Classes
+         * @description Classes de mes séances dans l'EC : celles pour lesquelles je peux créer un CC.
+         */
+        get: operations["classes_ecs__ec_id__classes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ecs/{ec_id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les Evaluations */
+        get: operations["les_evaluations_ecs__ec_id__evaluations_get"];
+        put?: never;
+        /** Creer Evaluation */
+        post: operations["creer_evaluation_ecs__ec_id__evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evaluations/{evaluation_id}/publier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publier */
+        post: operations["publier_evaluations__evaluation_id__publier_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evaluations/moi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes Cc */
+        get: operations["mes_cc_evaluations_moi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1040,6 +1129,13 @@ export interface components {
             filiere_id: number;
             /** Niveau */
             niveau: number;
+        };
+        /** ClasseEnseignee */
+        ClasseEnseignee: {
+            /** Id */
+            id: number;
+            /** Libelle */
+            libelle: string;
         };
         /** ClasseSeance */
         ClasseSeance: {
@@ -1169,6 +1265,69 @@ export interface components {
         /** ErreurReponse */
         ErreurReponse: {
             detail: components["schemas"]["Erreur"];
+        };
+        /** EvaluationCreation */
+        EvaluationCreation: {
+            /** Titre */
+            titre: string;
+            /**
+             * Ouverture
+             * Format: date-time
+             */
+            ouverture: string;
+            /** Duree Min */
+            duree_min: number;
+            /** Classes */
+            classes: number[];
+            /** Questions */
+            questions: components["schemas"]["QuestionChoisie"][];
+            /**
+             * Tentatives
+             * @default 1
+             */
+            tentatives: number;
+            /**
+             * Melange
+             * @default true
+             */
+            melange: boolean;
+            /** Tirage N */
+            tirage_n?: number | null;
+        };
+        /** EvaluationPublique */
+        EvaluationPublique: {
+            /** Id */
+            id: number;
+            /** Ec Id */
+            ec_id: number;
+            /** Titre */
+            titre: string;
+            /**
+             * Ouverture
+             * Format: date-time
+             */
+            ouverture: string;
+            /**
+             * Fermeture
+             * Format: date-time
+             */
+            fermeture: string;
+            /** Duree Min */
+            duree_min: number;
+            /** Tentatives */
+            tentatives: number;
+            /** Melange */
+            melange: boolean;
+            /** Tirage N */
+            tirage_n: number | null;
+            /** Statut */
+            statut: string;
+            /** Nb Questions */
+            nb_questions: number;
+            /** Total */
+            total: number;
+            /** Classes */
+            classes: string[];
         };
         /** FilierePublique */
         FilierePublique: {
@@ -1398,6 +1557,36 @@ export interface components {
              */
             cree_le: string;
         };
+        /** MonCC */
+        MonCC: {
+            /** Id */
+            id: number;
+            /** Titre */
+            titre: string;
+            /** Ec Intitule */
+            ec_intitule: string;
+            /**
+             * Ouverture
+             * Format: date-time
+             */
+            ouverture: string;
+            /**
+             * Fermeture
+             * Format: date-time
+             */
+            fermeture: string;
+            /** Duree Min */
+            duree_min: number;
+        };
+        /** MonEC */
+        MonEC: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Intitule */
+            intitule: string;
+        };
         /** NouveauMessage */
         NouveauMessage: {
             /** Texte */
@@ -1452,6 +1641,13 @@ export interface components {
              * Format: date-time
              */
             cree_le: string;
+        };
+        /** QuestionChoisie */
+        QuestionChoisie: {
+            /** Question Id */
+            question_id: number;
+            /** Points */
+            points?: number | null;
         };
         /** QuestionCreation */
         QuestionCreation: {
@@ -6040,6 +6236,390 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_ecs_ecs_miens_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonEC"][];
+                };
+            };
+        };
+    };
+    classes_ecs__ec_id__classes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ec_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClasseEnseignee"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    les_evaluations_ecs__ec_id__evaluations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ec_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationPublique"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    creer_evaluation_ecs__ec_id__evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ec_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationCreation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationPublique"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publier_evaluations__evaluation_id__publier_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationPublique"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_cc_evaluations_moi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonCC"][];
                 };
             };
         };

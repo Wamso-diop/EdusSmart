@@ -29,6 +29,19 @@ def fermeture(e: Evaluation) -> datetime:
     return e.ouverture + timedelta(minutes=e.duree_min)
 
 
+def mes_ecs(session: Session, moi: Utilisateur) -> list[EC]:
+    """EC où l'enseignant a au moins une séance non annulée : ceux dont il gère les CC."""
+    return list(
+        session.exec(
+            select(EC)
+            .join(Seance, col(Seance.ec_id) == EC.id)
+            .where(Seance.enseignant_id == moi.id, Seance.statut != "annulee")
+            .distinct()
+            .order_by(col(EC.intitule))
+        ).all()
+    )
+
+
 def classes_enseignees(session: Session, moi: Utilisateur, ec_id: int) -> list[Classe]:
     """Classes des séances (non annulées) de l'enseignant dans l'EC, année en cours."""
     enseigne(session, moi, ec_id)
