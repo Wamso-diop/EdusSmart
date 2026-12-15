@@ -21,6 +21,8 @@ const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 const Evaluations = lazy(() => import("@/features/cc/Evaluations"));
 const MesCC = lazy(() => import("@/features/cc/MesCC"));
+const MesResultats = lazy(() => import("@/features/cc/Resultats").then((m) => ({ default: m.MesResultats })));
+const ResultatCC = lazy(() => import("@/features/cc/Resultats").then((m) => ({ default: m.ResultatCC })));
 const Correction = lazy(() => import("@/features/cc/Correction"));
 const Passage = lazy(() => import("@/features/cc/Passage"));
 const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
@@ -67,6 +69,8 @@ export default function App() {
           <Route path="/presences" element={<Protege roles={["etudiant", "delegue"]}><MesPresences /></Protege>} />
           <Route path="/cc" element={<Protege roles={["etudiant", "delegue"]}><MesCC /></Protege>} />
           <Route path="/cc/:id" element={<Protege roles={["etudiant", "delegue"]}><Passage /></Protege>} />
+          <Route path="/resultats" element={<Protege roles={["etudiant", "delegue"]}><MesResultats /></Protege>} />
+          <Route path="/resultats/:id" element={<Protege roles={["etudiant", "delegue"]}><ResultatCC /></Protege>} />
           <Route path="/evaluations/:id" element={<Protege roles={["enseignant"]}><Correction /></Protege>} />
           <Route path="/evaluations" element={<Protege roles={["enseignant"]}><Evaluations /></Protege>} />
           <Route path="/scan/:id" element={<Protege roles={["etudiant", "delegue"]}><Scan /></Protege>} />

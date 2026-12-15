@@ -45,6 +45,13 @@ COPIES = {
     "DEMO-ETU3": ["1 (linéaire)", ["Newton", "Simpson"], "tangente", "Elle diverge parfois."],
     "DEMO-ETU4": ["2 (quadratique)", ["Newton", "Dichotomie"], "newton", ""],
 }
+# CC0 Rappels (dichotomie vrai/faux, nombre d'itérations, nom de la méthode) : résultats publiés.
+COPIES_CC0 = {
+    "DEMO-ETU": ["Vrai", "10", "Newton"],
+    "DEMO-ETU2": ["Vrai", "9", "Newton"],
+    "DEMO-ETU3": ["Faux", "10", "tangente"],
+    "DEMO-ETU4": ["Vrai", "10", ""],
+}
 
 # (type, énoncé, barème, chapitre, choix [(texte, juste)], attendus, tolérance, négatifs)
 QUESTIONS = [
@@ -130,15 +137,17 @@ def main() -> None:
                 )
             s.commit()
             print(f"CC créé    {titre} ({ec.intitule})")
-        copies_demo(s, ec.id)
+        copies_demo(s, ec.id, INTERRO, COPIES)
+        copies_demo(s, ec.id, "CC0 Rappels", COPIES_CC0, publier=True)
 
 
-def copies_demo(s: Session, ec_id: int) -> None:
-    e = s.exec(
-        select(Evaluation).where(Evaluation.ec_id == ec_id, Evaluation.titre == INTERRO)
-    ).one()
+def copies_demo(
+    s: Session, ec_id: int, titre: str, copies: dict[str, list], publier: bool = False
+) -> None:
+    """Copies remises (CC fermé) ; publier=True publie aussi les résultats (tout est auto-corrigé)."""
+    e = s.exec(select(Evaluation).where(Evaluation.ec_id == ec_id, Evaluation.titre == titre)).one()
     if s.exec(select(Tentative).where(Tentative.evaluation_id == e.id)).first():
-        print(f"déjà là    copies de « {INTERRO} »")
+        print(f"déjà là    copies de « {titre} »")
         return
     qids = [
         x.question_id
@@ -152,7 +161,7 @@ def copies_demo(s: Session, ec_id: int) -> None:
         q: list(s.exec(select(Choix).where(Choix.question_id == q).order_by(Choix.id)))
         for q in qids
     }
-    for matricule, valeurs in COPIES.items():
+    for matricule, valeurs in copies.items():
         etu = s.exec(select(Utilisateur).where(Utilisateur.matricule == matricule)).first()
         if etu is None:
             continue
@@ -179,7 +188,12 @@ def copies_demo(s: Session, ec_id: int) -> None:
                 )
         s.commit()
         passage.cloturer_si_expiree(s, t, e)  # remise et correction automatique
-        print(f"copie      {matricule} → {INTERRO} (note auto {t.note})")
+        print(f"copie      {matricule} → {titre} (note auto {t.note})")
+    if publier:
+        e.publie_resultats = True
+        s.add(e)
+        s.commit()
+        print(f"publié     résultats de « {titre} »")
 
 
 if __name__ == "__main__":

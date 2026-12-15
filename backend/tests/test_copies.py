@@ -85,12 +85,12 @@ def test_correction_et_publication(client, classe, monde, connecter, monkeypatch
         journal = s.exec(select(AuditLog).where(AuditLog.action == "noter")).all()
         assert len(journal) == 2
 
-    assert client.get("/evaluations/moi", headers=h_etu).json()[0]["notes"] == []
+    assert client.get("/evaluations/moi", headers=h_etu).json()[0]["note"] is None
     r = client.post(f"{base}/publier-resultats", headers=ens)
     assert r.status_code == 200, r.text
     assert client.post(f"{base}/publier-resultats", headers=ens).status_code == 409
     r = client.put(note, headers=ens, json={"points": 1})
     assert r.json()["detail"]["code"] == "conflit_resultats_publies"
     mes = client.get("/evaluations/moi", headers=h_etu).json()[0]
-    assert (mes["notes"], mes["total"]) == ([7.0], 9)
-    assert client.get("/evaluations/moi", headers=h_etu2).json()[0]["notes"] == [1.0]
+    assert (mes["note"], mes["total"]) == (7.0, 9)
+    assert client.get("/evaluations/moi", headers=h_etu2).json()[0]["note"] == 1.0

@@ -6701,6 +6701,236 @@
           }
         }
       }
+    },
+    "/evaluations/{evaluation_id}/statistiques": {
+      "get": {
+        "tags": [
+          "résultats"
+        ],
+        "summary": "Statistiques",
+        "description": "Statistiques provisoires tant que les résultats ne sont pas publiés.",
+        "operationId": "statistiques_evaluations__evaluation_id__statistiques_get",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statistiques"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resultats/moi": {
+      "get": {
+        "tags": [
+          "résultats"
+        ],
+        "summary": "Mes Resultats",
+        "operationId": "mes_resultats_resultats_moi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonResultat"
+                  },
+                  "type": "array",
+                  "title": "Response Mes Resultats Resultats Moi Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resultats/{evaluation_id}": {
+      "get": {
+        "tags": [
+          "résultats"
+        ],
+        "summary": "Resultat",
+        "operationId": "resultat_resultats__evaluation_id__get",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resultat"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8426,12 +8656,16 @@
             "type": "number",
             "title": "Total"
           },
-          "notes": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Notes"
+          "note": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
         "type": "object",
@@ -8447,7 +8681,7 @@
           "remises",
           "tentative_en_cours",
           "total",
-          "notes"
+          "note"
         ],
         "title": "MonCC"
       },
@@ -8473,6 +8707,69 @@
           "intitule"
         ],
         "title": "MonEC"
+      },
+      "MonResultat": {
+        "properties": {
+          "evaluation_id": {
+            "type": "integer",
+            "title": "Evaluation Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "ouverture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ouverture"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "moyenne": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moyenne"
+          },
+          "effectif": {
+            "type": "integer",
+            "title": "Effectif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evaluation_id",
+          "titre",
+          "ec_intitule",
+          "ouverture",
+          "note",
+          "total",
+          "moyenne",
+          "effectif"
+        ],
+        "title": "MonResultat"
       },
       "NoteSaisie": {
         "properties": {
@@ -9003,6 +9300,173 @@
         ],
         "title": "QuestionPublique"
       },
+      "QuestionResultat": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "qcm_unique",
+              "vrai_faux",
+              "qcm_multiple",
+              "courte_texte",
+              "courte_nombre",
+              "redigee"
+            ],
+            "title": "Type"
+          },
+          "enonce": {
+            "type": "string",
+            "title": "Enonce"
+          },
+          "chapitre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapitre"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          },
+          "reponse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reponse"
+          },
+          "choix": {
+            "items": {
+              "$ref": "#/components/schemas/ChoixCorrige"
+            },
+            "type": "array",
+            "title": "Choix"
+          },
+          "attendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Attendus"
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "enonce",
+          "chapitre",
+          "max",
+          "points",
+          "reponse",
+          "choix",
+          "attendus",
+          "tolerance"
+        ],
+        "title": "QuestionResultat"
+      },
+      "QuestionStat": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "enonce": {
+            "type": "string",
+            "title": "Enonce"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "qcm_unique",
+              "vrai_faux",
+              "qcm_multiple",
+              "courte_texte",
+              "courte_nombre",
+              "redigee"
+            ],
+            "title": "Type"
+          },
+          "chapitre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapitre"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "copies": {
+            "type": "integer",
+            "title": "Copies"
+          },
+          "reussite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reussite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "enonce",
+          "type",
+          "chapitre",
+          "max",
+          "copies",
+          "reussite"
+        ],
+        "title": "QuestionStat"
+      },
       "RapportGrille": {
         "properties": {
           "valide": {
@@ -9323,6 +9787,90 @@
           "perimetre"
         ],
         "title": "Responsable"
+      },
+      "Resultat": {
+        "properties": {
+          "evaluation_id": {
+            "type": "integer",
+            "title": "Evaluation Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "ec_code": {
+            "type": "string",
+            "title": "Ec Code"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "ouverture": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ouverture"
+          },
+          "valide_par": {
+            "type": "string",
+            "title": "Valide Par"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rang": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rang"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "notee",
+              "sans_copie"
+            ],
+            "title": "Statut"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/Statistiques"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionResultat"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evaluation_id",
+          "titre",
+          "ec_code",
+          "ec_intitule",
+          "ouverture",
+          "valide_par",
+          "note",
+          "rang",
+          "statut",
+          "stats",
+          "questions"
+        ],
+        "title": "Resultat"
       },
       "ResultatImport": {
         "properties": {
@@ -9645,6 +10193,88 @@
           "utilisateur"
         ],
         "title": "SessionOuverte"
+      },
+      "Statistiques": {
+        "properties": {
+          "effectif": {
+            "type": "integer",
+            "title": "Effectif"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "moyenne": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moyenne"
+          },
+          "mediane": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediane"
+          },
+          "meilleure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meilleure"
+          },
+          "plus_basse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Basse"
+          },
+          "repartition": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Repartition"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionStat"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "effectif",
+          "total",
+          "moyenne",
+          "mediane",
+          "meilleure",
+          "plus_basse",
+          "repartition",
+          "questions"
+        ],
+        "title": "Statistiques"
       },
       "SupportPublic": {
         "properties": {

@@ -74,3 +74,14 @@
 .cc-noter label > span:first-child { grid-column: 1 / -1; }
 .cc-noter .m-btn { inline-size: auto; flex: none; min-block-size: 44px; }
 .cc-detail { order: 3; }
+
+/* Résultats */
+.cc-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 0 8px; }
+.cc-stats div { padding: 10px 12px; border-radius: var(--rayon); background: var(--page); }
+.cc-stats dt { color: var(--texte-2); font-size: 13px; }
+.cc-stats dd { margin: 2px 0 0; font-family: var(--titre); font-weight: 650; font-size: 22px; font-variant-numeric: tabular-nums; }
+.cc-sous-titre { margin: 22px 0 0; font-size: 16px; font-weight: 700; }
+.cc-resume { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-inline-size: 0; }
+.r-liste .cc-note { margin-inline-start: auto; }
+@media (min-width: 1024px) { .cc-stats { grid-template-columns: repeat(4, 1fr); } }
+.r-chap__pts { white-space: nowrap; }

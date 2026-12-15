@@ -57,7 +57,7 @@ const navEtudiant: Entree[] = [
   { label: "Mes cours", court: "Cours", icone: BookOpenText, vers: "/programme" },
   { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
   { label: "Contrôles continus", court: "CC", icone: Exam, vers: "/cc" },
-  { label: "Résultats", court: "Notes", icone: ChartBar },
+  { label: "Résultats", court: "Notes", icone: ChartBar, vers: "/resultats" },
   { label: "Présences", court: "Présences", icone: UserCheck, vers: "/presences" },
 ];
 const navGestion: Entree[] = [

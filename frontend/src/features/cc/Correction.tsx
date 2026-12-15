@@ -7,9 +7,11 @@ import { Coquille } from "@/prototypes/Coquille";
 import { heure, jourDe } from "@/features/seances/semaine";
 import "@/features/seances/emploi.css";
 import { HORS_LIGNE, quand, TYPES_QUESTION } from "./commun";
+import { Histogramme } from "./Histogramme";
 import "./cc.css";
 
 type Tableau = components["schemas"]["Tableau"];
+type Stats = components["schemas"]["Statistiques"];
 type CopieResume = components["schemas"]["CopieResume"];
 type Copie = components["schemas"]["CopieCorrigee"];
 type QuestionC = components["schemas"]["QuestionCorrigee"];
@@ -24,6 +26,7 @@ const pts = (n: number) => `${fr(n)} pt${n > 1 ? "s" : ""}`;
 export default function Correction() {
   const id = Number(useParams().id);
   const [tab, setTab] = useState<Tableau | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [copie, setCopie] = useState<Copie | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -32,14 +35,15 @@ export default function Correction() {
 
   const charger = useCallback(
     () =>
-      api
-        .GET("/evaluations/{evaluation_id}/copies", { params: { path: { evaluation_id: id } } })
+      Promise.all([
+        api.GET("/evaluations/{evaluation_id}/statistiques", { params: { path: { evaluation_id: id } } }).then(({ data }) => data && setStats(data)),
+        api.GET("/evaluations/{evaluation_id}/copies", { params: { path: { evaluation_id: id } } })
         .then(({ data, error }) => {
           setVu(Date.now());
           if (data) setTab(data);
           else setErreur(messageErreur(error));
-        })
-        .catch(() => setErreur(HORS_LIGNE)),
+        }),
+      ]).catch(() => setErreur(HORS_LIGNE)),
     [id],
   );
   useEffect(() => {
@@ -123,7 +127,7 @@ export default function Correction() {
                   {remises.length} copie{remises.length > 1 ? "s" : ""} remise{remises.length > 1 ? "s" : ""} sur {tab.inscrits} étudiant{tab.inscrits > 1 ? "s" : ""}
                 </h2>
                 <p className="m-seance__meta">
-                  {moyenne === null ? "Pas encore de note." : `Moyenne provisoire : ${fr(Math.round(moyenne * 100) / 100)} sur ${fr(e.total)}.`}
+                  {moyenne === null ? "Pas encore de note." : `Moyenne${tab.publie_resultats ? "" : " provisoire"} : ${fr(Math.round(moyenne * 100) / 100)} sur ${fr(e.total)}.`}
                 </p>
                 <div className="m-seance__actions">
                   {!tab.publie_resultats && prochaine && (
@@ -140,6 +144,7 @@ export default function Correction() {
               </div>
             </section>
 
+            {stats && stats.effectif > 0 && <StatsCC s={stats} publie={tab.publie_resultats} />}
             {copie && <DetailCopie ref={detail} copie={copie} figee={tab.publie_resultats} onNote={(c) => { setCopie(c); void charger(); }} />}
           </div>
 
@@ -180,6 +185,41 @@ export default function Correction() {
         </div>
       )}
     </Coquille>
+  );
+}
+
+/** Statistiques sur les notes retenues (meilleure copie de chaque étudiant). */
+function StatsCC({ s, publie }: { s: Stats; publie: boolean }) {
+  return (
+    <section className="m-carte cc-detail r-repartition" aria-labelledby="stats-titre">
+      <div className="m-carte__tete">
+        <h2 id="stats-titre">Statistiques{publie ? "" : " provisoires"}</h2>
+      </div>
+      <dl className="cc-stats">
+        {([["Moyenne", s.moyenne], ["Médiane", s.mediane], ["Meilleure", s.meilleure], ["Plus basse", s.plus_basse]] as const).map(([t, v]) => (
+          <div key={t}>
+            <dt>{t}</dt>
+            <dd>{v === null ? "—" : fr(v)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="m-sec">{s.effectif} note{s.effectif > 1 ? "s" : ""} sur {fr(s.total)}, une par étudiant (sa meilleure copie).</p>
+      <Histogramme repartition={s.repartition} total={s.total} moyenne={s.moyenne} />
+      <h3 className="cc-sous-titre">Réussite par question</h3>
+      <ul className="r-chap">
+        {s.questions.map((q, i) => (
+          <li key={q.id}>
+            <div className="r-chap__ligne">
+              <span className="cc-resume">{i + 1}. {q.enonce}</span>
+              <span className="r-chap__pts">{q.reussite === null ? "—" : `${Math.round(q.reussite * 100)} %`}</span>
+            </div>
+            <span className="m-jauge" aria-hidden="true">
+              <span className="m-jauge__plein" style={{ inlineSize: `${(q.reussite ?? 0) * 100}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -18,6 +18,7 @@ from app.routers import (
     justificatifs,
     presences,
     responsables,
+    resultats,
     seances,
 )
 from app.services.backup import acquire_db_lock
@@ -83,6 +84,7 @@ def create_app() -> FastAPI:
     app.include_router(presences.router)
     app.include_router(justificatifs.router)
     app.include_router(evaluations.router)
+    app.include_router(resultats.router)
     app.include_router(ws_seance.router)
     return app
 

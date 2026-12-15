@@ -146,13 +146,14 @@ function Action({ cc, maintenant }: { cc: CC; maintenant: number }) {
         </Link>
       </div>
     );
-  if (cc.notes.length)
+  if (cc.note !== null)
     return (
       <p className="cc-succes">
         <CheckCircle weight="fill" aria-hidden="true" />
-        {cc.notes.length === 1
-          ? `Note : ${fr(cc.notes[0])} sur ${fr(cc.total)}`
-          : `Notes : ${cc.notes.map((n, i) => `tentative ${i + 1}, ${fr(n)}`).join(" ; ")} (sur ${fr(cc.total)})`}
+        <Link to={`/resultats/${cc.id}`}>
+          Note : {fr(cc.note)} sur {fr(cc.total)}
+          {cc.remises > 1 ? " (meilleure tentative)" : ""}
+        </Link>
       </p>
     );
   if (cc.remises)

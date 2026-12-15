@@ -71,6 +71,7 @@ Un utilisateur peut avoir plusieurs rôles (table de liaison).
 ### F8 — Résultats
 - Publication contrôlée par l'enseignant (option : validation du responsable de filière).
 - Étudiant : note, correction, position vs moyenne, chapitres à revoir.
+- Plusieurs tentatives : **la meilleure note compte** (décision de Boris, 15/12/2026). Position, moyenne et histogramme se calculent sur la note retenue de chaque étudiant.
 - Enseignant : moyenne, médiane, histogramme, taux de réussite par question.
 - Réclamation en ligne par question. Export PV Excel au format scolarité.
 - Moyennes : note d'EC, moyenne d'UE pondérée par les crédits des EC, UE validée si ≥ 10.

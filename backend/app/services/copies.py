@@ -210,21 +210,3 @@ def publier_resultats(session: Session, moi: Utilisateur, evaluation_id: int) ->
     session.commit()
     session.refresh(e)
     return e
-
-
-def notes_publiees(session: Session, etu: Utilisateur, e: Evaluation) -> list[float]:
-    """Notes des copies remises de l'étudiant, une fois les résultats publiés."""
-    if not e.publie_resultats:
-        return []
-    return [
-        t.note or 0.0
-        for t in session.exec(
-            select(Tentative)
-            .where(
-                Tentative.evaluation_id == e.id,
-                Tentative.etudiant_id == etu.id,
-                Tentative.statut == "rendue",
-            )
-            .order_by(col(Tentative.id))
-        )
-    ]

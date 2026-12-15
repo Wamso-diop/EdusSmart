@@ -12,7 +12,7 @@ from app.core import horloge
 from app.core.deps import Courant, SessionDep, exige_role
 from app.models import EvaluationQuestion, Filiere, Utilisateur
 from app.routers.seances import _ERREURS, _http
-from app.services import banque, copies, evaluations, passage
+from app.services import banque, copies, evaluations, passage, resultats
 from app.services.seances import ErreurSeance
 
 router = APIRouter(tags=["controle continu"])
@@ -224,7 +224,7 @@ class MonCC(BaseModel):
     remises: int
     tentative_en_cours: int | None
     total: float
-    notes: list[float]  # une par copie remise, seulement quand les résultats sont publiés
+    note: float | None  # note retenue (meilleure copie), seulement une fois les résultats publiés
 
 
 @router.get("/evaluations/moi", response_model=list[MonCC])
@@ -249,10 +249,15 @@ def mes_cc(moi: Courant, session: SessionDep):
                 nb_questions=min(nb, e.tirage_n or nb),
                 **passage.etat(session, moi, e),
                 total=copies.total_points(session, e),
-                notes=copies.notes_publiees(session, moi, e),
+                note=_retenue(session, moi, e),
             )
         )
     return sortie
+
+
+def _retenue(session, moi: Utilisateur, e) -> float | None:
+    t = resultats.meilleures(session, e).get(moi.id) if e.publie_resultats else None
+    return t.note if t else None
 
 
 # --- Passage du CC par l'étudiant ---

@@ -1181,6 +1181,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/evaluations/{evaluation_id}/statistiques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Statistiques
+         * @description Statistiques provisoires tant que les résultats ne sont pas publiés.
+         */
+        get: operations["statistiques_evaluations__evaluation_id__statistiques_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resultats/moi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes Resultats */
+        get: operations["mes_resultats_resultats_moi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resultats/{evaluation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resultat */
+        get: operations["resultat_resultats__evaluation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1835,8 +1889,8 @@ export interface components {
             tentative_en_cours: number | null;
             /** Total */
             total: number;
-            /** Notes */
-            notes: number[];
+            /** Note */
+            note: number | null;
         };
         /** MonEC */
         MonEC: {
@@ -1846,6 +1900,28 @@ export interface components {
             code: string;
             /** Intitule */
             intitule: string;
+        };
+        /** MonResultat */
+        MonResultat: {
+            /** Evaluation Id */
+            evaluation_id: number;
+            /** Titre */
+            titre: string;
+            /** Ec Intitule */
+            ec_intitule: string;
+            /**
+             * Ouverture
+             * Format: date-time
+             */
+            ouverture: string;
+            /** Note */
+            note: number | null;
+            /** Total */
+            total: number;
+            /** Moyenne */
+            moyenne: number | null;
+            /** Effectif */
+            effectif: number;
         };
         /** NoteSaisie */
         NoteSaisie: {
@@ -2019,6 +2095,52 @@ export interface components {
             /** Attendus */
             attendus: string[];
         };
+        /** QuestionResultat */
+        QuestionResultat: {
+            /** Id */
+            id: number;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "qcm_unique" | "vrai_faux" | "qcm_multiple" | "courte_texte" | "courte_nombre" | "redigee";
+            /** Enonce */
+            enonce: string;
+            /** Chapitre */
+            chapitre: string | null;
+            /** Max */
+            max: number;
+            /** Points */
+            points: number;
+            /** Reponse */
+            reponse: number | number[] | string | null;
+            /** Choix */
+            choix: components["schemas"]["ChoixCorrige"][];
+            /** Attendus */
+            attendus: string[];
+            /** Tolerance */
+            tolerance: number | null;
+        };
+        /** QuestionStat */
+        QuestionStat: {
+            /** Id */
+            id: number;
+            /** Enonce */
+            enonce: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "qcm_unique" | "vrai_faux" | "qcm_multiple" | "courte_texte" | "courte_nombre" | "redigee";
+            /** Chapitre */
+            chapitre: string | null;
+            /** Max */
+            max: number;
+            /** Copies */
+            copies: number;
+            /** Reussite */
+            reussite: number | null;
+        };
         /** RapportGrille */
         RapportGrille: {
             /** Valide */
@@ -2119,6 +2241,36 @@ export interface components {
             email: string | null;
             /** Perimetre */
             perimetre: number[];
+        };
+        /** Resultat */
+        Resultat: {
+            /** Evaluation Id */
+            evaluation_id: number;
+            /** Titre */
+            titre: string;
+            /** Ec Code */
+            ec_code: string;
+            /** Ec Intitule */
+            ec_intitule: string;
+            /**
+             * Ouverture
+             * Format: date-time
+             */
+            ouverture: string;
+            /** Valide Par */
+            valide_par: string;
+            /** Note */
+            note: number | null;
+            /** Rang */
+            rang: number | null;
+            /**
+             * Statut
+             * @enum {string}
+             */
+            statut: "notee" | "sans_copie";
+            stats: components["schemas"]["Statistiques"];
+            /** Questions */
+            questions: components["schemas"]["QuestionResultat"][];
         };
         /** ResultatImport */
         ResultatImport: {
@@ -2246,6 +2398,25 @@ export interface components {
             /** Expire Dans */
             expire_dans: number;
             utilisateur: components["schemas"]["UtilisateurPublic"];
+        };
+        /** Statistiques */
+        Statistiques: {
+            /** Effectif */
+            effectif: number;
+            /** Total */
+            total: number;
+            /** Moyenne */
+            moyenne: number | null;
+            /** Mediane */
+            mediane: number | null;
+            /** Meilleure */
+            meilleure: number | null;
+            /** Plus Basse */
+            plus_basse: number | null;
+            /** Repartition */
+            repartition: number[];
+            /** Questions */
+            questions: components["schemas"]["QuestionStat"][];
         };
         /** SupportPublic */
         SupportPublic: {
@@ -7668,6 +7839,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluationPublique"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    statistiques_evaluations__evaluation_id__statistiques_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statistiques"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_resultats_resultats_moi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonResultat"][];
+                };
+            };
+        };
+    };
+    resultat_resultats__evaluation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Resultat"];
                 };
             };
             /** @description Bad Request */
