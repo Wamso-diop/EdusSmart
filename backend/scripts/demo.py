@@ -53,26 +53,38 @@ def main() -> None:
 
     def jeton(identifiant: str) -> dict:
         corps = {"identifiant": identifiant, "mot_de_passe": MDP}
-        return {"Authorization": "Bearer " + appel(api.post("/auth/connexion", json=corps))["jeton_acces"]}
+        return {
+            "Authorization": "Bearer "
+            + appel(api.post("/auth/connexion", json=corps))["jeton_acces"]
+        }
 
     scolarite, admin = jeton("scolarite@demo.edusmart"), jeton("admin@demo.edusmart")
 
     print("— Grilles des enseignements")
     for fichier in ("grille-demo-git.xlsx", "grille-demo-tc.xlsx"):
         with open(REFERENTIEL / fichier, "rb") as f:
-            rapport = appel(api.post("/grille/lire", headers=scolarite, files={"fichier": (fichier, f, XLSX)}))
+            rapport = appel(
+                api.post("/grille/lire", headers=scolarite, files={"fichier": (fichier, f, XLSX)})
+            )
         if rapport["valide"]:
-            bilan = appel(api.post("/grille/publier", headers=scolarite, json={"lignes": rapport["lignes"]}))
+            bilan = appel(
+                api.post("/grille/publier", headers=scolarite, json={"lignes": rapport["lignes"]})
+            )
             print(f"{fichier} : {bilan['ue']} UE, {bilan['ec']} EC publiés")
         else:
             print(f"{fichier} : déjà publiée")
 
     with Session(engine) as s:
         ec = {e.code: e.id for e in s.exec(select(EC)).all()}
-        prof = {u.email: u.id for u in s.exec(select(Utilisateur).where(Utilisateur.email.like("enseignant%"))).all()}  # type: ignore[attr-defined]
+        prof = {
+            u.email: u.id
+            for u in s.exec(select(Utilisateur).where(Utilisateur.email.like("enseignant%"))).all()
+        }  # type: ignore[attr-defined]
         gl = s.exec(select(Filiere).where(Filiere.sigle == "GL")).one().id
         tc = s.exec(select(Filiere).where(Filiere.nom == "Tronc commun")).one().id
-        deja = s.exec(select(Seance).where(Seance.debut_prevu >= datetime.now(DOUALA) - timedelta(hours=12))).first()
+        deja = s.exec(
+            select(Seance).where(Seance.debut_prevu >= datetime.now(DOUALA) - timedelta(hours=12))
+        ).first()
 
     print("— Séances")
     if deja:
@@ -114,7 +126,10 @@ def main() -> None:
         print("déjà là")
     else:
         ec_ar = ec["EPD-TCO-1011"]
-        ids = [appel(api.post(f"/ecs/{ec_ar}/questions", headers=herve_h, json=q))["id"] for q in QUESTIONS_TC]
+        ids = [
+            appel(api.post(f"/ecs/{ec_ar}/questions", headers=herve_h, json=q))["id"]
+            for q in QUESTIONS_TC
+        ]
         classes = [c["id"] for c in appel(api.get(f"/ecs/{ec_ar}/classes", headers=herve_h))]
         ouverture = datetime.now(DOUALA).replace(second=0, microsecond=0) + timedelta(minutes=2)
         corps = {

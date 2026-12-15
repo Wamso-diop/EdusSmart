@@ -81,6 +81,7 @@ class Tentative(SQLModel, table=True):
             "etudiant_id",
             unique=True,
             sqlite_where=text("statut = 'en_cours'"),
+            postgresql_where=text("statut = 'en_cours'"),
         ),
     )
 

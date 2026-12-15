@@ -1,0 +1,32 @@
+# Backend de démonstration sur Render (offre gratuite), base Postgres sur Supabase.
+# Le service s'endort après 15 min sans visite : le premier appel le réveille (~1 min).
+# À chaque démarrage : migrations, puis données de démonstration (déjà présentes : gardées ;
+# séances replanifiées s'il n'y en a eu aucune depuis 12 h).
+services:
+  - type: web
+    name: edusmart-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: >-
+      uv run --no-sync alembic upgrade head &&
+      uv run --no-sync python scripts/demo.py &&
+      uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # « dev » : démo autorisée (comptes de démonstration, /docs). Jamais pour de vraies données.
+      - key: ENV
+        value: dev
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL       # Supabase > Connect > Session pooler (port 5432)
+        sync: false
+      - key: FRONTEND_ORIGIN    # l'adresse Vercel, ex. https://edusmart-enspd.vercel.app
+        sync: false
+      - key: GEMINI_API_KEY     # facultatif : sans clé, les fonctions IA sont désactivées
+        sync: false

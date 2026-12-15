@@ -61,9 +61,18 @@ class Settings(BaseSettings):
         if not self.jwt_secret:
             # Hors prod : secret aléatoire par démarrage, jamais une clé vide.
             self.jwt_secret = secrets.token_urlsafe(48)
+        # Supabase et Render donnent « postgres(ql)://… » : SQLAlchemy veut le pilote explicite.
+        for prefixe in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(prefixe):
+                reste = self.database_url.removeprefix(prefixe)
+                self.database_url = "postgresql+psycopg://" + reste
         if "*" in self.frontend_origin:
             raise ValueError("FRONTEND_ORIGIN ne peut pas être '*' (CORS avec cookies)")
         return self
+
+    @property
+    def est_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
 
     @property
     def sqlite_path(self) -> Path:

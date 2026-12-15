@@ -31,10 +31,10 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     # Verrou tenu tant que le backend tourne : empêche une restauration à chaud
     # et un second process (le planificateur ne doit tourner qu'une fois).
-    lock = acquire_db_lock(settings.sqlite_path)
+    lock = acquire_db_lock(settings.sqlite_path) if settings.est_sqlite else -1
     if lock is None:
         raise RuntimeError("un autre backend utilise déjà cette base")
-    if settings.sqlite_path.exists():
+    if settings.est_sqlite and settings.sqlite_path.exists():
         # Notes, matricules, hachés : lisibles par le seul compte du service, quel que soit
         # l'umask (SQLite donne ensuite ce mode aux fichiers -wal et -shm).
         os.chmod(settings.sqlite_path, 0o600)
@@ -45,7 +45,8 @@ async def lifespan(app: FastAPI):
     finally:
         if scheduler:
             scheduler.shutdown(wait=False)
-        os.close(lock)
+        if lock >= 0:
+            os.close(lock)
 
 
 def create_app() -> FastAPI:

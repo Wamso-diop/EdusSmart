@@ -35,9 +35,10 @@ def start_scheduler(settings: Settings) -> BackgroundScheduler:
     # shortcut: planificateur dans le process web, valable avec un seul worker uvicorn ;
     # passer à un conteneur dédié si on lance plusieurs workers.
     scheduler = BackgroundScheduler(timezone="Africa/Douala")
-    scheduler.add_job(
-        daily_backup, "cron", hour=settings.backup_hour, args=[settings], id="daily_backup"
-    )
+    if settings.est_sqlite:  # Postgres (Supabase) a ses propres sauvegardes
+        scheduler.add_job(
+            daily_backup, "cron", hour=settings.backup_hour, args=[settings], id="daily_backup"
+        )
     scheduler.add_job(cloture_seances, "interval", minutes=5, id="cloture_seances")
     scheduler.start()
     return scheduler

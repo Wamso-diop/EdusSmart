@@ -65,6 +65,28 @@ Utiliser deux navigateurs, ou une fenêtre privée, pour être connecté avec de
 Sans clés d'IA, les résumés de cours et la correction assistée sont désactivés ; l'application
 le signale et reste utilisable.
 
+## Démo en ligne (Vercel, Render, Supabase)
+
+Pour une démonstration publique seulement, avec les données de démonstration et jamais de vraies
+données d'étudiants. L'interface est sur Vercel, l'API FastAPI sur Render (gratuit) et la base
+Postgres sur Supabase (gratuit). Vercel ne relaie pas les WebSockets : le signal de présence de la
+salle de cours va directement à Render.
+
+1. **Supabase** : créer un projet (région Europe), puis *Connect* > *Session pooler* et copier
+   l'adresse `postgresql://…:5432/postgres` en y mettant le mot de passe de la base.
+2. **Render** : *New* > *Blueprint*, choisir ce dépôt (le fichier `render.yaml` décrit le service).
+   Renseigner `DATABASE_URL` (l'adresse Supabase) et `FRONTEND_ORIGIN` (l'adresse Vercel, à
+   compléter après l'étape 3). Le premier démarrage crée les tables et les données de démonstration.
+   Noter l'adresse du service, par exemple `https://edusmart-api.onrender.com`.
+3. **Vercel** : *Add New* > *Project*, choisir ce dépôt, *Root Directory* : `frontend`. Ajouter la
+   variable `VITE_WS_URL` = `wss://edusmart-api.onrender.com` (l'adresse Render, en `wss://`).
+   Si l'adresse Render n'est pas `edusmart-api.onrender.com`, la corriger aussi dans
+   `frontend/vercel.json`.
+
+Limites de l'offre gratuite : l'API s'endort après 15 minutes sans visite (le premier chargement
+prend alors environ une minute) et les fichiers déposés (justificatifs, supports) sont perdus à
+chaque redémarrage de Render.
+
 ## Documentation
 
 - [Spécification fonctionnelle](docs/SPEC.md)

@@ -23,6 +23,7 @@ def upgrade() -> None:
         ["evaluation_id", "etudiant_id"],
         unique=True,
         sqlite_where=sa.text("statut = 'en_cours'"),
+        postgresql_where=sa.text("statut = 'en_cours'"),
     )
 
 

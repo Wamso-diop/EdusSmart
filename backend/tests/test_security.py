@@ -165,3 +165,11 @@ def test_uvicorn_logs_go_through_json_root():
     lg = logging.getLogger("uvicorn.error")
     assert lg.handlers == [] and lg.propagate
     assert isinstance(logging.getLogger().handlers[0].formatter, JsonFormatter)
+
+
+def test_adresse_postgres_normalisee():
+    # Supabase et Render donnent « postgres(ql)://… » : le pilote psycopg est ajouté.
+    for brute in ("postgres://u:p@h:5432/db", "postgresql://u:p@h:5432/db"):
+        s = Settings(env="dev", database_url=brute, _env_file=None)
+        assert s.database_url == "postgresql+psycopg://u:p@h:5432/db" and not s.est_sqlite
+    assert Settings(env="dev", _env_file=None).est_sqlite

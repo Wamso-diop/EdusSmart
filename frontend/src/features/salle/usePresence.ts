@@ -9,6 +9,11 @@ export type Niveau = "clair" | "moitie" | "perdu";
 const INTERVALLE = 30_000;
 const RECONNEXION = 5_000;
 
+// Même origine par défaut (/api relayé par nginx ou Vite). Sur Vercel, qui ne relaie pas les
+// WebSockets, VITE_WS_URL donne l'adresse directe du backend (ex. wss://edusmart-api.onrender.com).
+const adresseWs = () =>
+  import.meta.env.VITE_WS_URL || `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api`;
+
 /** Ouvre le WebSocket de la séance : authentification, signal toutes les 30 s (avec la visibilité
  * de l'onglet, Page Visibility API), « Je suis là » à confirmer. Se reconnecte après une coupure. */
 export function usePresence(seanceId: number, actif: boolean) {
@@ -27,7 +32,7 @@ export function usePresence(seanceId: number, actif: boolean) {
       socket.current.send(JSON.stringify({ type: "signal", visible: document.visibilityState === "visible" }));
 
     const ouvrir = (dejaRafraichi = false) => {
-      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws/seances/${seanceId}`);
+      const ws = new WebSocket(`${adresseWs()}/ws/seances/${seanceId}`);
       socket.current = ws;
       ws.onopen = () => ws.send(JSON.stringify({ type: "auth", jeton: useSession.getState().jeton }));
       ws.onmessage = (e) => {
