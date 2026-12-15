@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { ChatCircleText, Question as IconeQuestion } from "@phosphor-icons/react";
+import { ChatCircleText, Question as IconeQuestion, Users } from "@phosphor-icons/react";
 import { Discussion } from "./Discussion";
+import { Participants } from "./Participants";
 import { Questions } from "./Questions";
 
 const SECTIONS = [
   { id: "questions", label: "Questions", icone: IconeQuestion },
   { id: "discussion", label: "Discussion", icone: ChatCircleText },
+  { id: "participants", label: "Participants", icone: Users },
 ] as const;
 
 /** Panneau du cours (DESIGN : 380 px à droite, sous les commandes au téléphone). */
@@ -21,11 +23,9 @@ export function PanneauCours({ seanceId, ouverte, active, enseignant }: { seance
           </button>
         ))}
       </nav>
-      {section === "questions" ? (
-        <Questions seanceId={seanceId} ouverte={ouverte} active={active} enseignant={enseignant} />
-      ) : (
-        <Discussion seanceId={seanceId} ouverte={ouverte} active={active} />
-      )}
+      {section === "questions" && <Questions seanceId={seanceId} ouverte={ouverte} active={active} enseignant={enseignant} />}
+      {section === "discussion" && <Discussion seanceId={seanceId} ouverte={ouverte} active={active} />}
+      {section === "participants" && <Participants seanceId={seanceId} active={active} enseignant={enseignant} />}
     </aside>
   );
 }

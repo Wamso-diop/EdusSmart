@@ -59,7 +59,8 @@
 @media (min-width: 1024px) {
   .cv-panneau { overflow: hidden; }
 }
-.cv-sections { grid-template-columns: repeat(2, 1fr); }
+.cv-sections { grid-template-columns: repeat(3, 1fr); }
+.s-participants li[data-absent] { color: var(--texte-2); }
 .cv-vote--fixe { color: var(--texte-2); }
 .cv-repondue { inline-size: auto; min-block-size: 44px; margin-block-start: 8px; padding-inline: 14px; }
 .cv-panneau .c-erreur-champ { margin: 8px 0; }
