@@ -59,8 +59,20 @@
 @media (min-width: 1024px) {
   .cv-panneau { overflow: hidden; }
 }
-.cv-sections { grid-template-columns: repeat(3, 1fr); }
 .s-participants li[data-absent] { color: var(--texte-2); }
 .cv-vote--fixe { color: var(--texte-2); }
 .cv-repondue { inline-size: auto; min-block-size: 44px; margin-block-start: 8px; padding-inline: 14px; }
 .cv-panneau .c-erreur-champ { margin: 8px 0; }
+
+/* Supports : bouton (téléchargement authentifié) habillé comme les liens .s-supports a du prototype. */
+.cv-support {
+  display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 12px 0;
+  border: 0; background: none; color: var(--texte); font: inherit; font-weight: 600; text-align: start;
+}
+.cv-support > span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.cv-support .m-sec { font-weight: 400; font-size: 13px; }
+.cv-support > svg { inline-size: 20px; block-size: 20px; flex: none; color: var(--cyan-profond); }
+.cv-support > svg:last-child { margin-inline-start: auto; }
+.cv-support:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cv-depot { display: grid; gap: 12px; padding-block: 12px 16px; border-block-end: 1px solid var(--trait); }
+.cv-fichier { padding-block: 10px; }
