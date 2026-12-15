@@ -1,4 +1,5 @@
-"""Panneau de la salle de cours (SPEC F4) : discussion, questions votées, supports. Dates en UTC."""
+"""Panneau de la salle de cours (SPEC F4) : discussion, questions votées, supports,
+transcription. Dates en UTC."""
 
 from datetime import datetime
 
@@ -52,3 +53,15 @@ class Support(SQLModel, table=True):
     version: int = 1
     depose_par: int = Field(foreign_key="utilisateur.id")
     depose_le: datetime = Field(default_factory=_maintenant)
+
+
+class TranscriptSegment(SQLModel, table=True):
+    """Morceau de transcription (Web Speech API de l'enseignant). Secondes depuis le début réel."""
+
+    __tablename__ = "transcript_segment"
+
+    id: int | None = Field(default=None, primary_key=True)
+    seance_id: int = Field(foreign_key="seance.id", index=True, ondelete="CASCADE")
+    debut_s: float
+    fin_s: float
+    texte: str = Field(max_length=2000)

@@ -25,7 +25,7 @@ def test_migrations_up_down_up(settings):
     command.downgrade(cfg, "base")
     command.upgrade(cfg, "head")
     with db.engine.connect() as con:
-        assert con.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0013"
+        assert con.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0014"
 
 
 def test_migration_matches_models(settings):

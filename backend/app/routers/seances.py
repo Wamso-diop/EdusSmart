@@ -40,7 +40,7 @@ from app.schemas.seances import (
     SeanceCreation,
     SeancePublique,
 )
-from app.services import deroulement, discussion, seances, supports
+from app.services import deroulement, discussion, seances, supports, transcription
 from app.services.seances import ErreurSeance
 
 router = APIRouter(prefix="/seances", tags=["seances"])
@@ -472,3 +472,33 @@ def fichier_support(seance_id: int, support_id: int, moi: Courant, session: Sess
         filename=f"support-{s.id}-v{s.version}.pdf",
         headers={"Cache-Control": "private, no-store"},
     )
+
+
+class NouveauSegment(BaseModel):
+    texte: str = Field(max_length=2000)
+    duree_s: float = Field(ge=0, le=300)  # durée de la phrase dictée, mesurée par le navigateur
+
+
+class Segment(BaseModel):
+    id: int
+    debut_s: float
+    fin_s: float
+    texte: str
+
+
+@router.post(
+    "/{seance_id}/transcription", response_model=Segment, status_code=201, responses=_ERREURS
+)
+def transcrire(seance_id: int, corps: NouveauSegment, moi: Courant, session: SessionDep):
+    try:
+        return transcription.ajouter(session, moi, seance_id, corps.texte, corps.duree_s)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.get("/{seance_id}/transcription", response_model=list[Segment], responses=_ERREURS)
+def la_transcription(seance_id: int, moi: Courant, session: SessionDep):
+    try:
+        return transcription.lire(session, moi, seance_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
