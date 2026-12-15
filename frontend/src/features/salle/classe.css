@@ -50,7 +50,6 @@
 /* Panneau du cours : sous les commandes au téléphone, à droite (380 px) sur ordinateur. */
 .cv-cadre { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .cv-cadre { grid-template-columns: minmax(0, 1fr) 380px; } }
-.cv-panneau__titre { margin: 0; padding: 14px 16px 4px; font-size: 16px; font-weight: 700; }
 .cv-panneau .s-contenu { padding-block-end: 12px; }
 .cv-panneau .s-contenu > .m-sec, .cv-panneau__ferme { margin: 8px 0; font-size: 14px; }
 .cv-panneau__ferme { padding-inline: 16px; }
@@ -60,3 +59,7 @@
 @media (min-width: 1024px) {
   .cv-panneau { overflow: hidden; }
 }
+.cv-sections { grid-template-columns: repeat(2, 1fr); }
+.cv-vote--fixe { color: var(--texte-2); }
+.cv-repondue { inline-size: auto; min-block-size: 44px; margin-block-start: 8px; padding-inline: 14px; }
+.cv-panneau .c-erreur-champ { margin: 8px 0; }

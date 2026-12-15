@@ -11,7 +11,7 @@ import "@/prototypes/salle.css";
 import "@/features/seances/emploi.css";
 import "./classe.css";
 import { CodeQR } from "./CodeQR";
-import { Discussion } from "./Discussion";
+import { PanneauCours } from "./PanneauCours";
 import { usePresence, type Liaison, type Niveau } from "./usePresence";
 
 type Salle = components["schemas"]["Salle"];
@@ -125,7 +125,7 @@ export default function ClasseVirtuelle() {
           </div>
         )}
       </main>
-      {salle && <Discussion seanceId={id} ouverte={!!enCours && !fini} active={!fini} />}
+      {salle && <PanneauCours seanceId={id} ouverte={!!enCours && !fini} active={!fini} enseignant={!etudiant} />}
       </div>
 
       {presence.verification && !fini && <JeSuisLa expire={presence.verification.expire} onConfirmer={presence.confirmer} />}
