@@ -519,6 +519,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seances/{seance_id}/salle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Salle
+         * @description Classe virtuelle : réservée à l'enseignant de la séance et aux étudiants de ses classes.
+         */
+        get: operations["salle_seances__seance_id__salle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seances/heures": {
         parameters: {
             query?: never;
@@ -930,6 +950,24 @@ export interface components {
             nom_fichier: string;
             /** Fiche Xlsx Base64 */
             fiche_xlsx_base64: string;
+        };
+        /**
+         * Salle
+         * @description Ce qu'il faut à la page de cours ; la salle Jitsi n'est donnée qu'une fois ouverte.
+         */
+        Salle: {
+            seance: components["schemas"]["SeancePublique"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "enseignant" | "etudiant";
+            /** Domaine */
+            domaine: string;
+            /** Salle */
+            salle: string | null;
+            /** Nom Affiche */
+            nom_affiche: string;
         };
         /** SeanceCreation */
         SeanceCreation: {
@@ -2968,6 +3006,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeancePublique"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    salle_seances__seance_id__salle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seance_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Salle"];
                 };
             };
             /** @description Bad Request */

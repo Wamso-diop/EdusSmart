@@ -32,6 +32,7 @@ from app.schemas.seances import (
     EnseignantChoix,
     HeuresEC,
     Report,
+    Salle,
     SeanceCreation,
     SeancePublique,
 )
@@ -164,6 +165,22 @@ def terminer(seance_id: int, moi: Enseignant, session: SessionDep) -> SeancePubl
         return _une(session, deroulement.terminer(session, moi, seance_id))
     except ErreurSeance as e:
         raise _http(e) from e
+
+
+@router.get("/{seance_id}/salle", response_model=Salle, responses=_ERREURS)
+def salle(seance_id: int, moi: Courant, session: SessionDep) -> Salle:
+    """Classe virtuelle : réservée à l'enseignant de la séance et aux étudiants de ses classes."""
+    try:
+        seance, role, nom_salle = deroulement.salle(session, moi, seance_id)
+    except ErreurSeance as e:
+        raise _http(e) from e
+    return Salle(
+        seance=_une(session, seance),
+        role=role,
+        domaine=get_settings().jitsi_domain,
+        salle=nom_salle,
+        nom_affiche=f"{moi.prenom} {moi.nom}".strip(),
+    )
 
 
 Suivi = Annotated[

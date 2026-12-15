@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/edusmart.db"
     frontend_origin: str = "http://localhost:5173"
     jwt_secret: str = ""
-    jitsi_domain: str = "8x8.vc"
+    jitsi_domain: str = "meet.jit.si"
     # Année académique en cours (décision de Boris, 14/12/2026) : à changer à chaque rentrée.
     annee_academique: str = Field("2026-2027", pattern=r"^\d{4}-\d{4}$")
 

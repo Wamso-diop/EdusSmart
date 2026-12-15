@@ -140,6 +140,9 @@ function ProchainCours({ s, maintenant }: { s: Seance | undefined; maintenant: n
       </section>
     );
   const enCours = Date.parse(s.debut) <= maintenant;
+  // « Rejoindre » actif 10 min avant le début (SPEC F4) ; rien à rejoindre pour un cours en salle.
+  const enLigne = s.mode !== "salle";
+  const ouvre = Date.parse(s.debut) - 10 * 60_000;
   return (
     <section className="m-seance" aria-labelledby="seance-titre">
       <div className="m-seance__principal">
@@ -152,6 +155,21 @@ function ProchainCours({ s, maintenant }: { s: Seance | undefined; maintenant: n
           {TYPES[s.type] ?? s.type} avec {s.enseignant}, {lieu(s)}
         </p>
         {s.motif && <p className="m-seance__meta">Reportée : {s.motif}</p>}
+        {enLigne && (
+          <div className="m-seance__actions">
+            {maintenant >= ouvre ? (
+              <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
+                <VideoCamera weight="fill" aria-hidden="true" />
+                Rejoindre le cours
+              </Link>
+            ) : (
+              <button className="m-btn m-btn--cyan" disabled>
+                <VideoCamera weight="fill" aria-hidden="true" />
+                Rejoindre dès {heure(new Date(ouvre).toISOString())}
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <ul className="m-fiche" aria-label="Détails de la séance">
         <li>

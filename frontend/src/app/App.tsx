@@ -14,6 +14,7 @@ const Programme = lazy(() => import("@/features/grille/Programme"));
 const Grille = lazy(() => import("@/features/grille/Grille"));
 const EmploiDuTemps = lazy(() => import("@/features/seances/EmploiDuTemps"));
 const Planifier = lazy(() => import("@/features/seances/Planifier"));
+const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
 // shortcut: accueil enseignant = maquette validée à l'étape 1 (données de démonstration)
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/programme" element={<Protege><Programme /></Protege>} />
           <Route path="/emploi-du-temps" element={<Protege><EmploiDuTemps /></Protege>} />
           <Route path="/emploi-du-temps/planifier" element={<Protege roles={["chef_departement", "admin"]}><Planifier /></Protege>} />
+          <Route path="/cours/:id" element={<Protege><ClasseVirtuelle /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -69,3 +69,13 @@ class HeuresEC(BaseModel):
     prevu: float
     realise: float
     planifie: float
+
+
+class Salle(BaseModel):
+    """Ce qu'il faut à la page de cours ; la salle Jitsi n'est donnée qu'une fois ouverte."""
+
+    seance: SeancePublique
+    role: Literal["enseignant", "etudiant"]
+    domaine: str
+    salle: str | None
+    nom_affiche: str

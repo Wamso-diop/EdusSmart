@@ -211,6 +211,10 @@ function CarteSeance({ s, gestion, enseignant, onAction }: {
   const [ouverture] = useState(() => Date.now());
   // Le serveur refuse de toute façon une séance commencée ou déjà annulée.
   const modifiable = onAction && s.statut === "planifiee" && Date.parse(s.debut) > ouverture;
+  // Enseignant et étudiants : lien vers la classe virtuelle, de 10 min avant le début jusqu'à la fin.
+  const rejoindre =
+    !gestion && s.mode !== "salle" && ["planifiee", "en_cours"].includes(s.statut) &&
+    ouverture >= Date.parse(s.debut) - 10 * 60_000 && ouverture < Date.parse(s.fin);
   const annulee = s.statut === "annulee";
   const Icone = s.mode === "salle" ? MapPin : VideoCamera;
   return (
@@ -238,6 +242,14 @@ function CarteSeance({ s, gestion, enseignant, onAction }: {
           <p className={annulee ? "e-motif e-motif--annulee" : "e-motif"}>
             {annulee ? "Annulée" : "Reportée"} : {s.motif}
           </p>
+        )}
+        {rejoindre && (
+          <div className="e-actions">
+            <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
+              <VideoCamera weight="fill" aria-hidden="true" />
+              {enseignant ? "Ouvrir la salle" : "Rejoindre"}
+            </Link>
+          </div>
         )}
         {modifiable && (
           <div className="e-actions">

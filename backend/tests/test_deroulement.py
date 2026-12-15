@@ -136,3 +136,23 @@ def test_api_demarrer_terminer(client, classe, connecter, monkeypatch):
     horloge_a(monkeypatch, h(11, 10))
     r = client.post(f"{url}/terminer", headers=ens)
     assert r.status_code == 200 and r.json()["statut"] == "terminee"
+
+
+def test_salle_selon_le_role_et_le_moment(client, classe, connecter, monkeypatch):
+    url = f"/seances/{classe['seance']}/salle"
+    ens, etu, rt = (
+        connecter("ENS1"),
+        connecter(classe["etus"]["assidu"].matricule),
+        connecter(classe["etus"]["rt"].matricule),
+    )
+    horloge_a(monkeypatch, h(11, 7, 45))
+    r = client.get(url, headers=ens).json()
+    assert (r["role"], r["salle"], r["domaine"]) == ("enseignant", None, "meet.jit.si")
+    horloge_a(monkeypatch, h(11, 7, 50))
+    assert client.get(url, headers=ens).json()["salle"].startswith("edusmart-")
+    r = client.get(url, headers=etu).json()
+    assert (r["role"], r["salle"]) == ("etudiant", None)  # pas encore démarrée
+    assert client.get(url, headers=rt).status_code == 404
+    client.post(f"/seances/{classe['seance']}/demarrer", headers=ens)
+    assert client.get(url, headers=etu).json()["salle"].startswith("edusmart-")
+    assert client.get("/seances/9999/salle", headers=etu).status_code == 404

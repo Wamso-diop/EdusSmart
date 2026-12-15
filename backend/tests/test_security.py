@@ -7,7 +7,7 @@ def test_security_headers_on_api(client):
     h = client.get("/health").headers
     csp = h["content-security-policy"]
     assert "default-src 'self'" in csp
-    assert "frame-src https://8x8.vc" in csp
+    assert "frame-src https://meet.jit.si" in csp
     assert "frame-ancestors 'none'" in csp
     assert "unsafe-inline" not in csp and "unsafe-eval" not in csp
     assert h["strict-transport-security"].startswith("max-age=31536000")

@@ -12,7 +12,7 @@ if (headerLines.length !== (headersConf.match(/^\s*add_header/gm) ?? []).length)
   throw new Error("security-headers.conf : une ligne add_header n'a pas le format attendu");
 }
 const securityHeaders = Object.fromEntries(headerLines.map((m) => [m[1], m[2].replace(/\\"/g, '"')]));
-const apiProxy = { "/api": { target: "http://127.0.0.1:8000", rewrite: (p: string) => p.replace(/^\/api/, "") } };
+const apiProxy = { "/api": { target: "http://127.0.0.1:8000", ws: true, rewrite: (p: string) => p.replace(/^\/api/, "") } };
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

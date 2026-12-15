@@ -121,3 +121,20 @@ def _enregistrer(session: Session, seance: Seance, etudiant_id: int) -> str:
     ligne.calcule_le = horloge.maintenant()
     session.add(ligne)
     return r.statut
+
+
+def salle(session: Session, moi: Utilisateur, seance_id: int) -> tuple[Seance, str, str | None]:
+    """Séance, rôle de l'utilisateur dans la salle, et nom de la salle Jitsi s'il peut y entrer :
+    l'enseignant dès 10 min avant le début, l'étudiant une fois la séance démarrée."""
+    seance = session.get(Seance, seance_id)
+    if seance is None or seance.statut == "annulee" or seance.mode == "salle":
+        raise ErreurSeance("seance_introuvable", "Séance introuvable.")
+    if seance.enseignant_id == moi.id:
+        ouverte = seance.statut == "en_cours" or (
+            seance.statut == "planifiee"
+            and horloge.maintenant() >= seance.debut_prevu - OUVERTURE_AVANT
+        )
+        return seance, "enseignant", seance.jitsi_room if ouverte else None
+    if moi.id in {e.id for e in etudiants(session, seance_id)}:
+        return seance, "etudiant", seance.jitsi_room if seance.statut == "en_cours" else None
+    raise ErreurSeance("seance_introuvable", "Séance introuvable.")

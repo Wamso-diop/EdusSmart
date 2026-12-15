@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import { JitsiMeeting } from "@jitsi/react-sdk";
+import { Broadcast, CheckCircle, Clock, PhoneDisconnect, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
+import { CameroonFlag } from "@/components/CameroonFlag";
+import { heure } from "@/features/seances/semaine";
+import { api, messageErreur } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import "@/styles/composants.css";
+import "@/prototypes/salle.css";
+import "@/features/seances/emploi.css";
+import "./classe.css";
+import { usePresence, type Liaison } from "./usePresence";
+
+type Salle = components["schemas"]["Salle"];
+
+const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revient.";
+const TYPES: Record<string, string> = { CM: "Cours magistral", TD: "Travaux dirigés", TP: "Travaux pratiques" };
+const ATTENTE = 15_000; // la page regarde toutes les 15 s si la salle s'est ouverte
+const VIDEO_MAX = 20_000; // au-delà, la vidéo est déclarée en panne : le reste du cours continue
+
+/** Classe virtuelle (SPEC F4, F5) : salle Jitsi intégrée ; l'enseignant démarre et termine,
+ * la présence de l'étudiant est mesurée tant que la page est ouverte. */
+export default function ClasseVirtuelle() {
+  const id = Number(useParams().id);
+  const [salle, setSalle] = useState<Salle | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [terminee, setTerminee] = useState(false);
+
+  const charger = useCallback(
+    () =>
+      api
+        .GET("/seances/{seance_id}/salle", { params: { path: { seance_id: id } } })
+        .then(({ data, error }) => (data ? (setSalle(data), setErreur(null)) : setErreur(messageErreur(error))))
+        .catch(() => setErreur(HORS_LIGNE)),
+    [id],
+  );
+  useEffect(() => {
+    void charger();
+  }, [charger]);
+  // Salle pas encore ouverte : on regarde régulièrement (l'enseignant peut démarrer à tout moment).
+  useEffect(() => {
+    if (!salle || salle.salle || terminee) return;
+    const t = setInterval(() => void charger(), ATTENTE);
+    return () => clearInterval(t);
+  }, [salle, terminee, charger]);
+
+  const etudiant = salle?.role === "etudiant";
+  const ouverte = Boolean(salle?.salle) && !terminee;
+  const presence = usePresence(id, etudiant && ouverte);
+  const fini = terminee || presence.liaison === "fin" || salle?.seance.statut === "terminee";
+  const s = salle?.seance;
+
+  return (
+    <div className="proto s-page" data-maquette>
+      <CameroonFlag />
+      <header className="s-barre">
+        <div className="s-barre__titre">
+          <h1>{s?.ec_intitule ?? "Classe virtuelle"}</h1>
+          {s && <p className="m-sec">{TYPES[s.type] ?? s.type} avec {s.enseignant}</p>}
+        </div>
+        {s && (
+          <p className="s-direct">
+            {s.statut === "en_cours" && !fini ? <Broadcast weight="bold" aria-hidden="true" /> : <Clock aria-hidden="true" />}
+            <span>
+              {fini ? "Terminée" : s.statut === "en_cours" ? "En direct" : `Prévue à ${heure(s.debut)}`}
+            </span>
+          </p>
+        )}
+      </header>
+
+      <main className="cv-corps">
+        {erreur && (
+          <p className="k-message k-message--erreur" role="alert">
+            <WarningCircle weight="fill" aria-hidden="true" />
+            {erreur}
+          </p>
+        )}
+        {salle && (
+          <div className="s-scene cv-scene">
+            {fini ? (
+              <Panneau icone={CheckCircle} titre="La séance est terminée">
+                {etudiant
+                  ? "Votre présence est calculée à partir du temps passé sur cette page. Vous la retrouverez dans vos présences."
+                  : "Les présences des étudiants sont calculées et enregistrées."}
+              </Panneau>
+            ) : ouverte ? (
+              <Video domaine={salle.domaine} salle={salle.salle!} nom={salle.nom_affiche} sujet={s!.ec_intitule} />
+            ) : etudiant ? (
+              <Panneau icone={Clock} titre="Le cours n'a pas encore commencé">
+                La salle s'ouvre dès que {s!.enseignant} démarre la séance. Cette page se met à jour toute seule.
+              </Panneau>
+            ) : (
+              <Panneau icone={Clock} titre="La salle n'est pas encore ouverte">
+                Vous pourrez démarrer la séance 10 minutes avant {heure(s!.debut)}.
+              </Panneau>
+            )}
+          </div>
+        )}
+
+        {salle && (
+          <div className="cv-bas">
+            {etudiant && ouverte && !fini && <EtatPresence liaison={presence.liaison} />}
+            {!etudiant && !fini && <CommandesEnseignant salle={salle} onChange={charger} onFin={() => setTerminee(true)} />}
+            <Link className="s-quitter cv-quitter" to="/">
+              <PhoneDisconnect weight="fill" aria-hidden="true" />
+              <span>Quitter</span>
+            </Link>
+          </div>
+        )}
+      </main>
+
+      {presence.verification && !fini && <JeSuisLa expire={presence.verification.expire} onConfirmer={presence.confirmer} />}
+    </div>
+  );
+}
+
+function Panneau({ icone: Icone, titre, children }: { icone: typeof Clock; titre: string; children: React.ReactNode }) {
+  return (
+    <div className="s-scene__panne" role="status">
+      <Icone aria-hidden="true" />
+      <p className="s-scene__titre">{titre}</p>
+      <p>{children}</p>
+    </div>
+  );
+}
+
+/** L'iframe Jitsi ; si elle ne se charge pas, le cours continue sans vidéo (présence comprise). */
+function Video({ domaine, salle, nom, sujet }: { domaine: string; salle: string; nom: string; sujet: string }) {
+  const [prete, setPrete] = useState(false);
+  const [panne, setPanne] = useState(false);
+  const [essai, setEssai] = useState(0);
+  useEffect(() => {
+    if (prete) return;
+    const t = setTimeout(() => setPanne(true), VIDEO_MAX);
+    return () => clearTimeout(t);
+  }, [prete, essai]);
+
+  if (panne)
+    return (
+      <div className="s-scene__panne" role="status">
+        <VideoCameraSlash aria-hidden="true" />
+        <p className="s-scene__titre">La vidéo ne se charge pas</p>
+        <p>Le cours continue : votre présence est comptée tant que cette page reste affichée et que vous répondez aux vérifications « Je suis là ».</p>
+        <button className="m-btn m-btn--cyan" onClick={() => { setPanne(false); setPrete(false); setEssai((n) => n + 1); }}>
+          Recharger la vidéo
+        </button>
+      </div>
+    );
+  return (
+    <JitsiMeeting
+      key={essai}
+      domain={domaine}
+      roomName={salle}
+      lang="fr"
+      userInfo={{ displayName: nom, email: "" }}
+      configOverwrite={{
+        prejoinConfig: { enabled: false }, // on entre directement : l'identité vient d'EduSmart
+        disableDeepLinking: true,
+        startWithVideoMuted: true, // économise la bande passante (réseau lent)
+        subject: sujet,
+        chromeExtensionBanner: null,
+      }}
+      onApiReady={() => setPrete(true)}
+      getIFrameRef={(cadre) => {
+        cadre.style.height = "100%";
+        cadre.style.width = "100%";
+        cadre.querySelector("iframe")?.setAttribute("title", "Vidéo du cours");
+      }}
+    />
+  );
+}
+
+const ETATS: Record<Liaison, { texte: string; ok: boolean }> = {
+  connexion: { texte: "Connexion à la salle…", ok: false },
+  active: { texte: "Votre présence est comptée tant que cette page reste affichée.", ok: true },
+  coupee: { texte: "Connexion perdue : nouvelle tentative dans quelques secondes. Ce temps n'est pas compté.", ok: false },
+  fin: { texte: "La séance est terminée.", ok: true },
+  refus: { texte: "Cette salle ne vous est pas ouverte. Revenez à l'accueil.", ok: false },
+};
+
+function EtatPresence({ liaison }: { liaison: Liaison }) {
+  const e = ETATS[liaison];
+  return (
+    <p className={e.ok ? "cv-presence cv-presence--ok" : "cv-presence"} role="status">
+      {e.ok ? <CheckCircle weight="fill" aria-hidden="true" /> : <WifiSlash aria-hidden="true" />}
+      {e.texte}
+    </p>
+  );
+}
+
+function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChange: () => Promise<unknown>; onFin: () => void }) {
+  const confirmation = useRef<HTMLDialogElement>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const chemin = { params: { path: { seance_id: salle.seance.id } } };
+  const agir = async (action: "demarrer" | "terminer") => {
+    setEnvoi(true);
+    setErreur(null);
+    try {
+      const { error, response } =
+        action === "demarrer"
+          ? await api.POST("/seances/{seance_id}/demarrer", chemin)
+          : await api.POST("/seances/{seance_id}/terminer", chemin);
+      if (!response.ok) return setErreur(messageErreur(error));
+      if (action === "terminer") onFin();
+      else await onChange();
+    } catch {
+      setErreur(HORS_LIGNE);
+    } finally {
+      setEnvoi(false);
+      confirmation.current?.close();
+    }
+  };
+  const enCours = salle.seance.statut === "en_cours";
+  return (
+    <div className="cv-commandes">
+      {erreur && (
+        <p className="k-message k-message--erreur" role="alert">
+          <WarningCircle weight="fill" aria-hidden="true" />
+          {erreur}
+        </p>
+      )}
+      {enCours ? (
+        <button className="m-btn m-btn--encre" onClick={() => confirmation.current?.showModal()}>
+          <Stop weight="fill" aria-hidden="true" /> Terminer la séance
+        </button>
+      ) : (
+        <button className="m-btn m-btn--cyan" disabled={!salle.salle || envoi} onClick={() => void agir("demarrer")}>
+          <Broadcast weight="bold" aria-hidden="true" /> {envoi ? "Démarrage…" : "Démarrer la séance"}
+        </button>
+      )}
+      <dialog ref={confirmation} className="e-dialogue" aria-labelledby="fin-titre">
+        <h2 id="fin-titre">Terminer la séance ?</h2>
+        <p className="m-sec">
+          L'heure de fin est enregistrée et la présence de chaque étudiant est calculée maintenant. Une séance terminée ne se rouvre pas.
+        </p>
+        <div className="e-dialogue__actions">
+          <button className="m-btn m-btn--trait" onClick={() => confirmation.current?.close()}>Continuer le cours</button>
+          <button className="m-btn m-btn--encre" disabled={envoi} onClick={() => void agir("terminer")}>
+            {envoi ? "Envoi…" : "Terminer"}
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+/** « Je suis là » : 60 secondes pour confirmer, sinon ce temps n'est pas compté. */
+function JeSuisLa({ expire, onConfirmer }: { expire: number; onConfirmer: () => void }) {
+  const bouton = useRef<HTMLButtonElement>(null);
+  const [reste, setReste] = useState(() => Math.max(0, Math.ceil((expire - Date.now()) / 1000)));
+  useEffect(() => {
+    bouton.current?.focus();
+    const t = setInterval(() => setReste(Math.max(0, Math.ceil((expire - Date.now()) / 1000))), 1000);
+    return () => clearInterval(t);
+  }, [expire]);
+  return (
+    <div className="s-verif" role="alertdialog" aria-labelledby="verif-titre" aria-describedby="verif-texte">
+      <div>
+        <p id="verif-titre" className="s-verif__titre">{reste > 0 ? "Toujours là ?" : "Délai dépassé"}</p>
+        <p id="verif-texte">
+          {reste > 0
+            ? "Confirmez dans les 60 secondes pour que ce temps compte dans votre présence."
+            : "Le temps depuis la vérification précédente ne sera pas compté."}
+        </p>
+      </div>
+      <p className="s-verif__temps">
+        {reste} s<span className="sr-only"> restantes</span>
+      </p>
+      <button ref={bouton} className="m-btn m-btn--cyan" onClick={onConfirmer}>
+        {reste > 0 ? "Je suis là" : "Fermer"}
+      </button>
+    </div>
+  );
+}

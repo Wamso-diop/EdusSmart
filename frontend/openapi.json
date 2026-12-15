@@ -2426,6 +2426,99 @@
         }
       }
     },
+    "/seances/{seance_id}/salle": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Salle",
+        "description": "Classe virtuelle : réservée à l'enseignant de la séance et aux étudiants de ses classes.",
+        "operationId": "salle_seances__seance_id__salle_get",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Salle"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seances/heures": {
       "get": {
         "tags": [
@@ -3655,6 +3748,50 @@
           "fiche_xlsx_base64"
         ],
         "title": "ResultatImport"
+      },
+      "Salle": {
+        "properties": {
+          "seance": {
+            "$ref": "#/components/schemas/SeancePublique"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "enseignant",
+              "etudiant"
+            ],
+            "title": "Role"
+          },
+          "domaine": {
+            "type": "string",
+            "title": "Domaine"
+          },
+          "salle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salle"
+          },
+          "nom_affiche": {
+            "type": "string",
+            "title": "Nom Affiche"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seance",
+          "role",
+          "domaine",
+          "salle",
+          "nom_affiche"
+        ],
+        "title": "Salle",
+        "description": "Ce qu'il faut à la page de cours ; la salle Jitsi n'est donnée qu'une fois ouverte."
       },
       "SeanceCreation": {
         "properties": {
