@@ -10,16 +10,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import AwareDatetime, BaseModel, Field
-from sqlmodel import Session, col, or_, select
+from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
 from app.core.deps import Courant, SessionDep, exige_role
 from app.models import (
     EC,
-    ChefDepartement,
     Classe,
     Filiere,
-    ResponsableFiliere,
     Role,
     Seance,
     SeanceClasse,
@@ -380,48 +378,7 @@ def lister(
         raise HTTPException(
             400, detail={"code": "periode_invalide", "message": "Période de 6 semaines au plus."}
         )
-    requete = (
-        select(Seance)
-        .where(Seance.debut_prevu >= du, Seance.debut_prevu < au)
-        .order_by(col(Seance.debut_prevu))
-    )
-    roles = set(moi.codes_roles)
-    if not roles & {"admin", "scolarite"}:
-        classes = select(SeanceClasse.seance_id).join(
-            Classe, col(Classe.id) == SeanceClasse.classe_id
-        )
-        conditions = []
-        if roles & {"etudiant", "delegue"} and moi.filiere_id and moi.niveau:
-            conditions.append(
-                col(Seance.id).in_(
-                    classes.where(
-                        Classe.filiere_id == moi.filiere_id,
-                        Classe.niveau == moi.niveau,
-                        Classe.annee_academique == get_settings().annee_academique,
-                    )
-                )
-            )
-        if "enseignant" in roles:
-            conditions.append(Seance.enseignant_id == moi.id)
-        if "resp_filiere" in roles:
-            filieres = select(ResponsableFiliere.filiere_id).where(
-                ResponsableFiliere.utilisateur_id == moi.id
-            )
-            conditions.append(
-                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
-            )
-        if "chef_departement" in roles:
-            deps = select(ChefDepartement.departement_id).where(
-                ChefDepartement.utilisateur_id == moi.id
-            )
-            filieres = select(Filiere.id).where(col(Filiere.departement_id).in_(deps))
-            conditions.append(
-                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
-            )
-        if not conditions:
-            return []
-        requete = requete.where(or_(*conditions))
-    return _publiques(session, list(session.exec(requete).all()))
+    return _publiques(session, seances.visibles(session, moi, du, au))
 
 
 class SupportPublic(BaseModel):

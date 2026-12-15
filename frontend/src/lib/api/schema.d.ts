@@ -1235,6 +1235,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes Notifications */
+        get: operations["mes_notifications_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1927,6 +1944,22 @@ export interface components {
         NoteSaisie: {
             /** Points */
             points: number;
+        };
+        /** Notification */
+        Notification: {
+            /** Id */
+            id: string;
+            /** Titre */
+            titre: string;
+            /** Texte */
+            texte: string;
+            /** Lien */
+            lien: string;
+            /**
+             * Quand
+             * Format: date-time
+             */
+            quand: string;
         };
         /** NouveauMessage */
         NouveauMessage: {
@@ -8092,6 +8125,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_notifications_notifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"][];
                 };
             };
         };

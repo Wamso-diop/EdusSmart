@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Link, useInRouterContext } from "react-router";
 import {
   Bell,
@@ -15,6 +15,9 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { LogoEduSmart } from "@/components/LogoEduSmart";
+import { Notifications } from "@/components/Notifications";
+import { useNotifications } from "@/lib/notifications";
+import { Recherche } from "@/components/Recherche";
 import {
   deconnecter,
   useSession,
@@ -112,8 +115,28 @@ export function Coquille({
     : role === "enseignant"
       ? enseignant
       : { ...profil, initiales: etudiant.initiales };
-  // Recherche et notifications arrivent plus tard : visibles seulement dans les maquettes.
-  const gestion = role === "gestion" || Boolean(utilisateur);
+  const gestion = role === "gestion" && !utilisateur; // maquette de gestion : ni recherche ni cloche
+  const notifs = useNotifications(utilisateur?.id ?? 0, Boolean(utilisateur));
+  const [cherche, setCherche] = useState(false);
+  useEffect(() => {
+    if (!utilisateur) return;
+    const raccourci = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCherche((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", raccourci);
+    return () => window.removeEventListener("keydown", raccourci);
+  }, [utilisateur]);
+  const ouvrir = () => setCherche(true);
+  const cloche = utilisateur ? (
+    <Notifications {...notifs} />
+  ) : (
+    <button className="m-icone-btn m-cloche" aria-label="Notifications, 2 non lues">
+      <Bell aria-hidden="true" />
+    </button>
+  );
   const deconnexion = utilisateur && (
     <button
       className="m-icone-btn"
@@ -160,15 +183,10 @@ export function Coquille({
           <div className="m-barre__droite">
             {!gestion && (
               <>
-                <button className="m-icone-btn" aria-label="Rechercher">
+                <button className="m-icone-btn" aria-label="Rechercher" onClick={ouvrir}>
                   <MagnifyingGlass aria-hidden="true" />
                 </button>
-                <button
-                  className="m-icone-btn m-cloche"
-                  aria-label="Notifications, 2 non lues"
-                >
-                  <Bell aria-hidden="true" />
-                </button>
+                {cloche}
               </>
             )}
             {deconnexion}
@@ -179,25 +197,30 @@ export function Coquille({
           <div className="m-outils">
             {!gestion && (
               <>
-                <button className="m-recherche">
+                <button className="m-recherche" onClick={ouvrir}>
                   <MagnifyingGlass aria-hidden="true" />
                   {role === "enseignant"
-                    ? "Rechercher un étudiant, un EC, une évaluation"
-                    : "Rechercher un cours, un CC, un enseignant"}
+                    ? "Rechercher une séance, un EC, une page"
+                    : role === "gestion"
+                      ? "Rechercher une séance, une page"
+                      : "Rechercher un cours, un CC, une page"}
                   <kbd>Ctrl K</kbd>
                 </button>
-                <button
-                  className="m-icone-btn m-cloche"
-                  aria-label="Notifications, 2 non lues"
-                >
-                  <Bell aria-hidden="true" />
-                </button>
+                {cloche}
               </>
             )}
             {deconnexion}
           </div>
           {children}
         </main>
+        {utilisateur && (
+          <Recherche
+            ouvert={cherche}
+            changer={setCherche}
+            roles={utilisateur.roles}
+            pages={navigation.flatMap((e) => (e.vers ? [{ label: e.label, vers: e.vers }] : []))}
+          />
+        )}
 
         {navigation.length > 1 && (
           <nav className="m-onglets" aria-label="Navigation">

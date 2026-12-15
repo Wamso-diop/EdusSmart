@@ -6931,6 +6931,31 @@
           }
         }
       }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mes Notifications",
+        "operationId": "mes_notifications_notifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  },
+                  "type": "array",
+                  "title": "Response Mes Notifications Notifications Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8785,6 +8810,40 @@
           "points"
         ],
         "title": "NoteSaisie"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "texte": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "lien": {
+            "type": "string",
+            "title": "Lien"
+          },
+          "quand": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Quand"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titre",
+          "texte",
+          "lien",
+          "quand"
+        ],
+        "title": "Notification"
       },
       "NouveauMessage": {
         "properties": {

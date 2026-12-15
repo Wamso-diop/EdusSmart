@@ -9,7 +9,7 @@ import secrets
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
-from sqlmodel import Session, col, func, select
+from sqlmodel import Session, col, func, or_, select
 
 from app.core import horloge
 from app.core.config import get_settings
@@ -408,3 +408,51 @@ def alertes_absences(
             .order_by(n.desc(), col(Utilisateur.nom), col(EC.code))
         ).all()
     ]
+
+
+def visibles(session: Session, moi: Utilisateur, du: datetime, au: datetime) -> list[Seance]:
+    """Séances qui commencent dans [du, au[ et que chacun peut voir : l'étudiant sa classe,
+    l'enseignant ses séances, le responsable ses filières, le chef son département, la
+    scolarité et l'administrateur toute l'école."""
+    requete = (
+        select(Seance)
+        .where(Seance.debut_prevu >= du, Seance.debut_prevu < au)
+        .order_by(col(Seance.debut_prevu))
+    )
+    roles = set(moi.codes_roles)
+    if not roles & {"admin", "scolarite"}:
+        classes = select(SeanceClasse.seance_id).join(
+            Classe, col(Classe.id) == SeanceClasse.classe_id
+        )
+        conditions = []
+        if roles & {"etudiant", "delegue"} and moi.filiere_id and moi.niveau:
+            conditions.append(
+                col(Seance.id).in_(
+                    classes.where(
+                        Classe.filiere_id == moi.filiere_id,
+                        Classe.niveau == moi.niveau,
+                        Classe.annee_academique == get_settings().annee_academique,
+                    )
+                )
+            )
+        if "enseignant" in roles:
+            conditions.append(Seance.enseignant_id == moi.id)
+        if "resp_filiere" in roles:
+            filieres = select(ResponsableFiliere.filiere_id).where(
+                ResponsableFiliere.utilisateur_id == moi.id
+            )
+            conditions.append(
+                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
+            )
+        if "chef_departement" in roles:
+            deps = select(ChefDepartement.departement_id).where(
+                ChefDepartement.utilisateur_id == moi.id
+            )
+            filieres = select(Filiere.id).where(col(Filiere.departement_id).in_(deps))
+            conditions.append(
+                col(Seance.id).in_(classes.where(col(Classe.filiere_id).in_(filieres)))
+            )
+        if not conditions:
+            return []
+        requete = requete.where(or_(*conditions))
+    return list(session.exec(requete).all())
