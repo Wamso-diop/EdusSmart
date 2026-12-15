@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <!-- Marque EduSmart (Logo.png) sur un carré blanc : lisible sur les onglets clairs et sombres. -->
+  <rect width="480" height="480" rx="72" fill="#fff"/>
+  <g transform="translate(96 40)">
+    <rect x="27" y="0" width="173" height="400" fill="#0d2f34"/>
+    <path d="M200 0 A200 200 0 0 0 200 400 Z" fill="#35bbd0"/>
+    <path d="M200 100 A100 100 0 0 0 200 300 Z" fill="#fff"/>
+    <circle cx="201" cy="200" r="58" fill="#0d2f34"/>
+  </g>
+</svg>

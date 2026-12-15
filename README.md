@@ -3,6 +3,55 @@
 Plateforme de cours en ligne de l'École Nationale Supérieure Polytechnique de Douala.
 Documentation : [CLAUDE.md](CLAUDE.md), [docs/SPEC.md](docs/SPEC.md), [docs/PLAN.md](docs/PLAN.md), [docs/DESIGN.md](docs/DESIGN.md).
 
+## Examinateur : lancer en une commande
+
+Il faut **Python 3.12**, **[uv](https://docs.astral.sh/uv/getting-started/installation/)** et
+**Node 22** (avec npm). Docker et les clés secrètes ne sont pas nécessaires.
+
+```bash
+./demarrer.sh
+```
+
+Au premier lancement, la commande installe les dépendances (quelques minutes), crée la base et
+charge les données de démonstration. Il suffit ensuite d'ouvrir **http://127.0.0.1:5173**.
+Les ports 8000 et 5173 doivent être libres. `Ctrl+C` arrête tout. On peut relancer : ce qui existe
+déjà est gardé. Les séances de démonstration ne sont planifiées que s'il n'y en a aucune depuis
+les 12 dernières heures. Pour retrouver des cours qui commencent dans 2 minutes, repartir de zéro (voir plus bas).
+
+**Mot de passe de tous les comptes : `pluie-de-mangues-a-bonamoussadi`**
+
+| Rôle | Identifiant | Ce qu'on y voit |
+|---|---|---|
+| Étudiante, GIT génie logiciel 3 | `DEMO-ETU` | cours, CC, résultats, présences |
+| Délégué, GL 3 | `DEMO-DEL` | idem, avec les droits du délégué |
+| Étudiante, tronc commun 1 | `DEMO-TC1` | cours et CC du tronc commun |
+| Étudiant, tronc commun 2 | `DEMO-TC2` | cours du niveau 2 |
+| Enseignante, GL 3 | `enseignant@demo.edusmart` | salle de cours, CC, correction |
+| Enseignant, tronc commun | `enseignant2@demo.edusmart` | salle de cours, CC du tronc commun |
+| Responsable de filière | `resp.filiere@demo.edusmart` | inscriptions à valider |
+| Chef de département | `chef.departement@demo.edusmart` | vue du département |
+| Scolarité | `scolarite@demo.edusmart` | grille, justificatifs, comptes |
+| Administrateur | `admin@demo.edusmart` | tout, dont la planification |
+
+Les autres étudiants de GL 3 sont `DEMO-ETU2`, `DEMO-ETU3` et `DEMO-ETU4`.
+
+**Parcours conseillé** (deux navigateurs, ou une fenêtre privée pour le second compte) :
+
+1. **Cours en ligne.** Deux cours commencent **2 minutes après le lancement** : « Réseaux LAN »
+   (GL 3) et « Analyse réelle 1 » (tronc commun). L'enseignant ouvre la salle depuis son accueil.
+   L'étudiant la rejoint : vidéo Jitsi, questions, discussion et présence automatique. La vidéo a
+   besoin d'Internet.
+2. **Contrôle continu.** `DEMO-TC1` passe le « CC1 Analyse réelle 1 », ouvert 90 minutes.
+   `enseignant2@demo.edusmart` le corrige puis publie les résultats. Côté GL 3, le « CC0 Rappels »
+   est déjà corrigé et publié : voir les résultats avec `DEMO-ETU`.
+3. **Recherche et notifications.** `Ctrl K` (ou la loupe sur mobile) cherche un cours, un CC ou une
+   page. La cloche montre les notifications du compte connecté.
+4. **Mobile.** L'interface est conçue pour 360 px : outils du navigateur, mode appareil.
+
+Les résumés et la correction assistée par IA sont désactivés sans clés. L'application l'indique et
+reste utilisable. Les données de démonstration sont dans `backend/data/edusmart.db` : supprimer ce
+fichier puis relancer repart de zéro.
+
 ## Prérequis
 
 Python 3.12 et [uv](https://docs.astral.sh/uv/), Node 22, [dotenvx](https://dotenvx.com) pour les
