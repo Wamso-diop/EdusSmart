@@ -87,7 +87,7 @@
 
 /* Dans l'aplat cyan, les rôles s'inversent : ce qui était cyan devient encre, ce qui était encre devient blanc.
    Le bouton « cyan » du bloc fort devient ainsi un bouton encre plein. */
-.m-seance, .pr-bloc, .r-note, .q-temps, .q-minuteur, .e-bloc, .s-sondage, .s-verif, .p-bloc, .bloc-fort {
+.m-seance, .pr-bloc, .r-note, .q-temps, .q-minuteur, .e-bloc, .s-sondage, .s-verif, .p-bloc, .bloc-fort, .c-bandeau {
   --cyan: #0d2f34;
   --cyan-profond: #0d2f34;
   --encre: #ffffff;
