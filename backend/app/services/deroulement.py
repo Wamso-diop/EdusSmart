@@ -2,7 +2,7 @@
 enregistrées) ; à la fin, la présence de chaque étudiant des classes est calculée et enregistrée,
 sans validation de l'enseignant (Boris, 14/12/2026)."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlmodel import Session, col, select
 
@@ -13,12 +13,13 @@ from app.models import (
     Heartbeat,
     Presence,
     Role,
+    ScanQR,
     Seance,
     SeanceClasse,
     Utilisateur,
     UtilisateurRole,
 )
-from app.services import presence
+from app.services import presence, qr
 from app.services.audit import journaliser
 from app.services.seances import ErreurSeance
 
@@ -133,7 +134,14 @@ def _enregistrer(session: Session, seance: Seance, etudiant_id: int) -> str:
             )
         )
     ]
-    r = presence.calculer(seance.debut_reel, seance.fin_reelle, signaux, checks)
+    scan = session.exec(
+        select(ScanQR.horodatage).where(
+            ScanQR.seance_id == seance.id, ScanQR.etudiant_id == etudiant_id
+        )
+    ).first()
+    r = presence.calculer(
+        seance.debut_reel, seance.fin_reelle, signaux, checks, en_salle_depuis=scan
+    )
     ligne = session.exec(
         select(Presence).where(Presence.seance_id == seance.id, Presence.etudiant_id == etudiant_id)
     ).first() or Presence(seance_id=seance.id, etudiant_id=etudiant_id, statut=r.statut)
@@ -149,7 +157,7 @@ def salle(session: Session, moi: Utilisateur, seance_id: int) -> tuple[Seance, s
     """Séance, rôle de l'utilisateur dans la salle, et nom de la salle Jitsi s'il peut y entrer :
     l'enseignant dès 10 min avant le début, l'étudiant une fois la séance démarrée."""
     seance = session.get(Seance, seance_id)
-    if seance is None or seance.statut == "annulee" or seance.mode == "salle":
+    if seance is None or seance.statut == "annulee":
         raise ErreurSeance("seance_introuvable", "Séance introuvable.")
     if seance.enseignant_id == moi.id:
         ouverte = seance.statut == "en_cours" or (
@@ -158,5 +166,37 @@ def salle(session: Session, moi: Utilisateur, seance_id: int) -> tuple[Seance, s
         )
         return seance, "enseignant", seance.jitsi_room if ouverte else None
     if moi.id in {e.id for e in etudiants(session, seance_id)}:
+        # Séance en salle : pas de salle Jitsi (jitsi_room vide), l'étudiant scanne le QR code.
         return seance, "etudiant", seance.jitsi_room if seance.statut == "en_cours" else None
     raise ErreurSeance("seance_introuvable", "Séance introuvable.")
+
+
+PRESENTIEL = ("salle", "hybride")
+
+
+def code_qr(session: Session, enseignant: Utilisateur, seance_id: int) -> tuple[str, int]:
+    """Jeton du QR code à afficher en salle, et secondes avant le suivant."""
+    seance = _sienne(session, enseignant, seance_id)
+    if seance.mode not in PRESENTIEL or seance.statut != "en_cours":
+        raise ErreurSeance("qr_indisponible", "Le QR code s'affiche pendant une séance en salle.")
+    return qr.jeton(seance_id, horloge.maintenant())
+
+
+def scanner(session: Session, etudiant: Utilisateur, seance_id: int, jeton: str) -> datetime:
+    """Enregistre l'arrivée en salle ; un nouveau scan ne change pas l'heure du premier."""
+    seance = session.get(Seance, seance_id)
+    if seance is None or etudiant.id not in {e.id for e in etudiants(session, seance_id)}:
+        raise ErreurSeance("seance_introuvable", "Séance introuvable.")
+    if seance.mode not in PRESENTIEL or seance.statut != "en_cours":
+        raise ErreurSeance("qr_indisponible", "Cette séance n'accepte pas de scan maintenant.")
+    maintenant = horloge.maintenant()
+    if not qr.valide(seance_id, jeton, maintenant):
+        raise ErreurSeance("qr_expire", "Ce QR code a expiré : scannez celui affiché maintenant.")
+    deja = session.exec(
+        select(ScanQR).where(ScanQR.seance_id == seance_id, ScanQR.etudiant_id == etudiant.id)
+    ).first()
+    if deja:
+        return deja.horodatage
+    session.add(ScanQR(seance_id=seance_id, etudiant_id=etudiant.id, horodatage=maintenant))
+    session.commit()
+    return maintenant

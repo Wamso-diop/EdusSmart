@@ -79,3 +79,16 @@ class Salle(BaseModel):
     domaine: str
     salle: str | None
     nom_affiche: str
+
+
+class CodeQR(BaseModel):
+    jeton: str
+    expire_dans: int
+
+
+class Scan(BaseModel):
+    jeton: str = Field(min_length=1, max_length=64)
+
+
+class ScanEnregistre(BaseModel):
+    arrive_a: AwareDatetime

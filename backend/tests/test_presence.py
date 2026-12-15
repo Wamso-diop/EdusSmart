@@ -88,3 +88,12 @@ def test_seuil_parametrable_et_seance_vide():
     assert calculer(DEBUT, FIN, signaux(0, 100), [], seuil=80).statut == "present"
     with pytest.raises(ValueError):
         calculer(FIN, DEBUT, [], [])
+
+
+def test_scan_du_qr_code_compte_jusqu_a_la_fin():
+    assert calculer(DEBUT, FIN, [], [], en_salle_depuis=m(5)).statut == "present"
+    r = calculer(DEBUT, FIN, [], [], en_salle_depuis=m(15))
+    assert (r.taux, r.statut, r.arrive_a) == (87.5, "en_retard", m(15))
+    assert calculer(DEBUT, FIN, [], [], en_salle_depuis=m(20)).statut == "absent"
+    # hybride : en ligne au début, puis arrivé en salle
+    assert calculer(DEBUT, FIN, signaux(0, 10), [], en_salle_depuis=m(10)).taux == 100

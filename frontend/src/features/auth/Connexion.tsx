@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import { api, messageErreur } from "@/lib/api/client";
 import { CadreAcces } from "./CadreAcces";
@@ -18,6 +18,9 @@ const HORS_LIGNE = "Pas de connexion internet. Vérifiez votre réseau, puis ré
 
 export default function Connexion() {
   const navigate = useNavigate();
+  // Retour à la page demandée avant la connexion (un QR code scanné, par exemple) ; chemins internes seulement.
+  const demande = (useLocation().state as { retour?: string } | null)?.retour;
+  const retour = demande && demande.startsWith("/") && !demande.startsWith("//") ? demande : "/";
   const utilisateur = useSession((s) => s.utilisateur);
   const [erreur, setErreur] = useState<string | null>(null);
   const [oubli, setOubli] = useState(false);
@@ -27,7 +30,7 @@ export default function Connexion() {
     formState: { errors, isSubmitting },
   } = useForm<Saisie>({ resolver: zodResolver(schema) });
 
-  if (utilisateur) return <Navigate to="/" replace />;
+  if (utilisateur) return <Navigate to={retour} replace />;
 
   const envoyer = async (saisie: Saisie) => {
     setErreur(null);
@@ -35,7 +38,7 @@ export default function Connexion() {
       const { data, error } = await api.POST("/auth/connexion", { body: saisie });
       if (!data) return setErreur(messageErreur(error));
       ouvrir(data);
-      navigate(data.utilisateur.doit_changer_mdp ? "/premier-mot-de-passe" : "/", { replace: true });
+      navigate(data.utilisateur.doit_changer_mdp ? "/premier-mot-de-passe" : retour, { replace: true });
     } catch {
       setErreur(HORS_LIGNE);
     }

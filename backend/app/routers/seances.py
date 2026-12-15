@@ -29,10 +29,13 @@ from app.schemas.auth import ErreurReponse
 from app.schemas.seances import (
     Annulation,
     ClasseSeance,
+    CodeQR,
     EnseignantChoix,
     HeuresEC,
     Report,
     Salle,
+    Scan,
+    ScanEnregistre,
     SeanceCreation,
     SeancePublique,
 )
@@ -163,6 +166,28 @@ def terminer(seance_id: int, moi: Enseignant, session: SessionDep) -> SeancePubl
     """L'enseignant termine la séance ; la présence de chaque étudiant est calculée."""
     try:
         return _une(session, deroulement.terminer(session, moi, seance_id))
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.get("/{seance_id}/qr", response_model=CodeQR, responses=_ERREURS)
+def code_qr(seance_id: int, moi: Enseignant, session: SessionDep) -> CodeQR:
+    """Jeton du QR code tournant (30 s), affiché par l'enseignant pendant une séance en salle."""
+    try:
+        jeton, reste = deroulement.code_qr(session, moi, seance_id)
+    except ErreurSeance as e:
+        raise _http(e) from e
+    return CodeQR(jeton=jeton, expire_dans=reste)
+
+
+EtudiantSeul = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]
+
+
+@router.post("/{seance_id}/scan", response_model=ScanEnregistre, responses=_ERREURS)
+def scan(seance_id: int, corps: Scan, moi: EtudiantSeul, session: SessionDep) -> ScanEnregistre:
+    """L'étudiant a scanné le QR code de la salle : son arrivée est enregistrée."""
+    try:
+        return ScanEnregistre(arrive_a=deroulement.scanner(session, moi, seance_id, corps.jeton))
     except ErreurSeance as e:
         raise _http(e) from e
 

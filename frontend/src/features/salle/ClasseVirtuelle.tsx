@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { JitsiMeeting } from "@jitsi/react-sdk";
-import { Broadcast, CheckCircle, Clock, PhoneDisconnect, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
+import { Broadcast, CheckCircle, Clock, PhoneDisconnect, QrCode, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
 import { CameroonFlag } from "@/components/CameroonFlag";
 import { heure } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
@@ -10,6 +10,7 @@ import "@/styles/composants.css";
 import "@/prototypes/salle.css";
 import "@/features/seances/emploi.css";
 import "./classe.css";
+import { CodeQR } from "./CodeQR";
 import { usePresence, type Liaison } from "./usePresence";
 
 type Salle = components["schemas"]["Salle"];
@@ -40,7 +41,7 @@ export default function ClasseVirtuelle() {
   }, [charger]);
   // Salle pas encore ouverte : on regarde régulièrement (l'enseignant peut démarrer à tout moment).
   useEffect(() => {
-    if (!salle || salle.salle || terminee) return;
+    if (!salle || salle.salle || terminee || (salle.role === "etudiant" && salle.seance.mode === "salle")) return;
     const t = setInterval(() => void charger(), ATTENTE);
     return () => clearInterval(t);
   }, [salle, terminee, charger]);
@@ -50,6 +51,8 @@ export default function ClasseVirtuelle() {
   const presence = usePresence(id, etudiant && ouverte);
   const fini = terminee || presence.liaison === "fin" || salle?.seance.statut === "terminee";
   const s = salle?.seance;
+  const enSalle = s?.mode === "salle";
+  const enCours = s?.statut === "en_cours";
 
   return (
     <div className="proto s-page" data-maquette>
@@ -83,6 +86,16 @@ export default function ClasseVirtuelle() {
                 {etudiant
                   ? "Votre présence est calculée à partir du temps passé sur cette page. Vous la retrouverez dans vos présences."
                   : "Les présences des étudiants sont calculées et enregistrées."}
+              </Panneau>
+            ) : enSalle && !etudiant && enCours ? (
+              <CodeQR seanceId={id} />
+            ) : enSalle && etudiant ? (
+              <Panneau icone={QrCode} titre="Séance en salle">
+                Votre présence se signale en scannant, avec l'appareil photo de votre téléphone, le QR code que {s!.enseignant} affiche en salle{s!.salle ? ` (${s!.salle})` : ""}.
+              </Panneau>
+            ) : enSalle ? (
+              <Panneau icone={QrCode} titre="Séance en salle">
+                Démarrez la séance pour afficher le QR code de présence.
               </Panneau>
             ) : ouverte ? (
               <Video domaine={salle.domaine} salle={salle.salle!} nom={salle.nom_affiche} sujet={s!.ec_intitule} />
@@ -213,8 +226,22 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
     }
   };
   const enCours = salle.seance.statut === "en_cours";
+  const qr = useRef<HTMLDialogElement>(null);
   return (
     <div className="cv-commandes">
+      {enCours && salle.seance.mode === "hybride" && (
+        <>
+          <button className="m-btn m-btn--trait" onClick={() => qr.current?.showModal()}>
+            <QrCode aria-hidden="true" /> Afficher le QR code de présence
+          </button>
+          <dialog ref={qr} className="e-dialogue cv-dialogue-qr" aria-label="QR code de présence">
+            <div className="s-scene">
+              <CodeQR seanceId={salle.seance.id} />
+            </div>
+            <button className="m-btn m-btn--trait" onClick={() => qr.current?.close()}>Fermer</button>
+          </dialog>
+        </>
+      )}
       {erreur && (
         <p className="k-message k-message--erreur" role="alert">
           <WarningCircle weight="fill" aria-hidden="true" />
@@ -226,7 +253,11 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
           <Stop weight="fill" aria-hidden="true" /> Terminer la séance
         </button>
       ) : (
-        <button className="m-btn m-btn--cyan" disabled={!salle.salle || envoi} onClick={() => void agir("demarrer")}>
+        <button
+          className="m-btn m-btn--cyan"
+          disabled={(!salle.salle && salle.seance.mode !== "salle") || envoi}
+          onClick={() => void agir("demarrer")}
+        >
           <Broadcast weight="bold" aria-hidden="true" /> {envoi ? "Démarrage…" : "Démarrer la séance"}
         </button>
       )}

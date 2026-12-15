@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { rafraichir, rolePrincipal, useSession } from "@/features/auth/session";
 import { api } from "@/lib/api/client";
 import { type ApiStatus, statusLabel } from "@/lib/api/status";
@@ -15,6 +15,7 @@ const Grille = lazy(() => import("@/features/grille/Grille"));
 const EmploiDuTemps = lazy(() => import("@/features/seances/EmploiDuTemps"));
 const Planifier = lazy(() => import("@/features/seances/Planifier"));
 const MesPresences = lazy(() => import("@/features/presences/MesPresences"));
+const Scan = lazy(() => import("@/features/salle/Scan"));
 const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/emploi-du-temps/planifier" element={<Protege roles={["chef_departement", "admin"]}><Planifier /></Protege>} />
           <Route path="/cours/:id" element={<Protege><ClasseVirtuelle /></Protege>} />
           <Route path="/presences" element={<Protege roles={["etudiant", "delegue"]}><MesPresences /></Protege>} />
+          <Route path="/scan/:id" element={<Protege roles={["etudiant", "delegue"]}><Scan /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -81,12 +83,13 @@ function AvecSession({ children }: { children: ReactNode }) {
 
 function Protege({ children, roles }: { children: ReactNode; roles?: string[] }) {
   const utilisateur = useSession((s) => s.utilisateur);
+  const ici = useLocation();
   // Confort d'affichage seulement : le serveur vérifie les droits sur chaque route.
   const refuse = roles && utilisateur && !utilisateur.roles.some((r) => roles.includes(r));
   return (
     <AvecSession>
       {!utilisateur ? (
-        <Navigate to="/connexion" replace />
+        <Navigate to="/connexion" replace state={{ retour: ici.pathname + ici.search }} />
       ) : refuse ? (
         <Navigate to="/" replace />
       ) : utilisateur.doit_changer_mdp ? (

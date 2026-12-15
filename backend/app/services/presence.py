@@ -100,10 +100,15 @@ def calculer(
     signaux: list[Signal],
     checkins: list[CheckIn],
     seuil: float = SEUIL,
+    en_salle_depuis: datetime | None = None,
 ) -> Resultat:
+    """`en_salle_depuis` : heure du scan du QR code ; compté présent de là à la fin."""
     if fin <= debut:
         raise ValueError("La fin de la séance doit suivre son début.")
-    plages = _union([(max(a, debut), min(b, fin)) for a, b in _plages_comptees(signaux)])
+    plages = _plages_comptees(signaux)
+    if en_salle_depuis is not None:
+        plages.append((en_salle_depuis, fin))
+    plages = _union([(max(a, debut), min(b, fin)) for a, b in plages])
 
     precedente = debut
     for c in sorted(checkins, key=lambda c: c.envoye_a):

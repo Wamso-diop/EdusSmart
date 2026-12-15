@@ -51,3 +51,15 @@ class Presence(SQLModel, table=True):
     valide_par: int | None = Field(default=None, foreign_key="utilisateur.id")  # justificatif
     source: str = Field(default="auto", max_length=12)  # auto | qr | justificatif
     calcule_le: datetime = Field(default_factory=_maintenant)
+
+
+class ScanQR(SQLModel, table=True):
+    """Premier scan du QR code de la salle par un étudiant : son heure d'arrivée en présentiel."""
+
+    __tablename__ = "scan_qr"
+    __table_args__ = (UniqueConstraint("seance_id", "etudiant_id"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    seance_id: int = Field(foreign_key="seance.id", index=True, ondelete="CASCADE")
+    etudiant_id: int = Field(foreign_key="utilisateur.id", ondelete="CASCADE")
+    horodatage: datetime = Field(default_factory=_maintenant)

@@ -2426,6 +2426,202 @@
         }
       }
     },
+    "/seances/{seance_id}/qr": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Code Qr",
+        "description": "Jeton du QR code tournant (30 s), affiché par l'enseignant pendant une séance en salle.",
+        "operationId": "code_qr_seances__seance_id__qr_get",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeQR"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/seances/{seance_id}/scan": {
+      "post": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Scan",
+        "description": "L'étudiant a scanné le QR code de la salle : son arrivée est enregistrée.",
+        "operationId": "scan_seances__seance_id__scan_post",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanEnregistre"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seances/{seance_id}/salle": {
       "get": {
         "tags": [
@@ -2788,6 +2984,24 @@
           "niveau"
         ],
         "title": "ClasseSeance"
+      },
+      "CodeQR": {
+        "properties": {
+          "jeton": {
+            "type": "string",
+            "title": "Jeton"
+          },
+          "expire_dans": {
+            "type": "integer",
+            "title": "Expire Dans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeton",
+          "expire_dans"
+        ],
+        "title": "CodeQR"
       },
       "Connexion": {
         "properties": {
@@ -3878,6 +4092,35 @@
         ],
         "title": "Salle",
         "description": "Ce qu'il faut à la page de cours ; la salle Jitsi n'est donnée qu'une fois ouverte."
+      },
+      "Scan": {
+        "properties": {
+          "jeton": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Jeton"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeton"
+        ],
+        "title": "Scan"
+      },
+      "ScanEnregistre": {
+        "properties": {
+          "arrive_a": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrive A"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrive_a"
+        ],
+        "title": "ScanEnregistre"
       },
       "SeanceCreation": {
         "properties": {
