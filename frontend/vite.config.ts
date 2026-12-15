@@ -18,7 +18,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   // /api est relayé vers FastAPI, comme nginx le fait en production.
-  server: { proxy: apiProxy },
+  // allowedHosts : partage du serveur de dev par les tunnels VS Code (port transféré).
+  server: { proxy: apiProxy, allowedHosts: [".devtunnels.ms"] },
   preview: { port: 4173, strictPort: true, proxy: apiProxy, headers: securityHeaders },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

@@ -21,6 +21,9 @@ from app.services.mots_de_passe import erreurs_mot_de_passe  # noqa: E402
 # (rôle, matricule, e-mail, prénom, nom) : identifiants « demo » faciles à reconnaître.
 COMPTES = [
     ("etudiant", "DEMO-ETU", "etudiant@demo.edusmart", "Aïcha", "Ndjock"),
+    ("etudiant", "DEMO-ETU2", "etudiant2@demo.edusmart", "Kevin", "Fotso"),
+    ("etudiant", "DEMO-ETU3", "etudiant3@demo.edusmart", "Grâce", "Mvondo"),
+    ("etudiant", "DEMO-ETU4", "etudiant4@demo.edusmart", "Yannick", "Essomba"),
     ("delegue", "DEMO-DEL", "delegue@demo.edusmart", "Brice", "Mbarga"),
     ("enseignant", None, "enseignant@demo.edusmart", "Clarisse", "Ngo Nlend"),
     ("resp_filiere", None, "resp.filiere@demo.edusmart", "Paul", "Ekane"),
@@ -75,9 +78,13 @@ def main() -> None:
             session.commit()
             print("resp_filiere      → filière Génie logiciel")
 
-        # Étudiant et délégué de démonstration : Génie logiciel, niveau 3 (programme publié).
+        # Étudiants et délégué de démonstration : Génie logiciel, niveau 3 (programme publié).
         for u in session.exec(
-            select(Utilisateur).where(col(Utilisateur.matricule).in_(["DEMO-ETU", "DEMO-DEL"]))
+            select(Utilisateur).where(
+                col(Utilisateur.matricule).in_(
+                    ["DEMO-ETU", "DEMO-ETU2", "DEMO-ETU3", "DEMO-ETU4", "DEMO-DEL"]
+                )
+            )
         ).all():
             if u.filiere_id is None:
                 u.filiere_id, u.niveau = gl.id, 3
