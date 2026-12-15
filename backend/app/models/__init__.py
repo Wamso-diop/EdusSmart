@@ -7,6 +7,15 @@ from app.models.compte import (  # noqa: F401
     Utilisateur,
     UtilisateurRole,
 )
+from app.models.evaluation import (  # noqa: F401
+    Choix,
+    Evaluation,
+    EvaluationClasse,
+    EvaluationQuestion,
+    Question,
+    Reponse,
+    Tentative,
+)
 from app.models.planning import (  # noqa: F401
     ChefDepartement,
     Classe,
