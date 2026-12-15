@@ -259,6 +259,8 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
           <Stop weight="fill" aria-hidden="true" /> Terminer la séance
         </button>
       ) : (
+        <>
+        <p className="m-sec" role="status">Les étudiants n'entrent qu'après votre clic sur « Démarrer la séance ».</p>
         <button
           className="m-btn m-btn--cyan"
           disabled={(!salle.salle && salle.seance.mode !== "salle") || envoi}
@@ -266,6 +268,7 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
         >
           <Broadcast weight="bold" aria-hidden="true" /> {envoi ? "Démarrage…" : "Démarrer la séance"}
         </button>
+        </>
       )}
       <dialog ref={confirmation} className="e-dialogue" aria-labelledby="fin-titre">
         <h2 id="fin-titre">Terminer la séance ?</h2>
