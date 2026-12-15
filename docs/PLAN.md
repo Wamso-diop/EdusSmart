@@ -14,9 +14,9 @@ Mode d'emploi : ouvre le dossier du projet dans Claude Code, copie le prompt d'u
 ## Étape 1 — Design system et coquille de l'application
 
 **Prompt :**
-> Utilise ton skill de design (frontend-design). Lis entièrement docs/DESIGN.md et suis sa section 5 « Méthode de travail imposée ». Commence uniquement par l'étape 1 : propose-moi trois directions vraiment différentes pour l'accueil étudiant mobile, avec le drapeau du Cameroun complet (bandes verticales et étoile) sur toute la largeur en haut. Respecte toutes les exigences de la section 2. Construis les trois versions, fais les captures Playwright à 360 px en clair et en sombre, montre-les-moi et attends mon choix avant d'aller plus loin.
+> Utilise ton skill de design (frontend-design). Lis entièrement docs/DESIGN.md et suis sa section 5 « Méthode de travail imposée ». Commence uniquement par l'étape 1 : propose-moi trois directions vraiment différentes pour l'accueil étudiant mobile. Respecte toutes les exigences de la section 2. Construis les trois versions, fais les captures Playwright à 360 px en clair et en sombre, montre-les-moi et attends mon choix avant d'aller plus loin.
 
-**Critères :** trois directions distinctes ; drapeau exact et pleine largeur ; aucun élément rejeté de la section 2 ; après mon choix, la section « Système retenu » de DESIGN.md est remplie.
+**Critères :** trois directions distinctes ; aucun élément rejeté de la section 2 ; après mon choix, la section « Système retenu » de DESIGN.md est remplie.
 
 ## Étape 2 — Authentification et rôles
 

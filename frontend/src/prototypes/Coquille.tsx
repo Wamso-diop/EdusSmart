@@ -14,7 +14,6 @@ import {
   UserCheck,
   type Icon,
 } from "@phosphor-icons/react";
-import { CameroonFlag } from "@/components/CameroonFlag";
 import { LogoEduSmart } from "@/components/LogoEduSmart";
 import {
   deconnecter,
@@ -124,7 +123,6 @@ export function Coquille({
   );
   return (
     <div className="proto" data-maquette>
-      <CameroonFlag />
       <div className="m-cadre">
         <aside className="m-menu" aria-label="Menu principal">
           <LogoEduSmart />

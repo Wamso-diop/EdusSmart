@@ -1,14 +1,4 @@
-/* Base de l'application : drapeau, logo, focus, texte masqué, mouvement réduit. */
-.flag {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: var(--flag-h, 44px);
-  inline-size: 100%;
-}
-.flag__band--vert { background: var(--flag-vert); }
-.flag__band--rouge { background: var(--flag-rouge); display: grid; place-items: center; }
-.flag__band--jaune { background: var(--flag-jaune); }
-.flag__star { block-size: calc(var(--flag-h, 44px) * 0.74); inline-size: auto; aspect-ratio: 1; fill: var(--flag-jaune); }
+/* Base de l'application : logo, focus, texte masqué, mouvement réduit. */
 
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo__mark { block-size: 28px; inline-size: auto; }

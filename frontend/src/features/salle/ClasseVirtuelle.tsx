@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { JitsiMeeting } from "@jitsi/react-sdk";
 import { Broadcast, CheckCircle, Microphone, MicrophoneSlash, Clock, PhoneDisconnect, QrCode, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
-import { CameroonFlag } from "@/components/CameroonFlag";
 import { heure } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -58,7 +57,6 @@ export default function ClasseVirtuelle() {
 
   return (
     <div className="proto s-page" data-maquette>
-      <CameroonFlag />
       <header className="s-barre">
         <div className="s-barre__titre">
           <h1>{s?.ec_intitule ?? "Classe virtuelle"}</h1>

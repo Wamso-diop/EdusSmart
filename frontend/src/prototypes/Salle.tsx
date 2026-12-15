@@ -20,7 +20,6 @@ import {
   VideoCameraSlash,
   type Icon,
 } from "@phosphor-icons/react";
-import { CameroonFlag } from "@/components/CameroonFlag";
 import "@/styles/composants.css";
 import "./salle.css";
 import { etudiant, profil, salle as s } from "./data";
@@ -74,7 +73,6 @@ export default function Salle() {
 
   return (
     <div className="proto s-page" data-maquette>
-      <CameroonFlag />
       <header className="s-barre">
         <div className="s-barre__titre">
           <h1>{s.intitule}</h1>

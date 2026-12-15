@@ -3,10 +3,6 @@
 @import "@fontsource-variable/mozilla-text";
 
 :root {
-  /* Drapeau du Cameroun, couleurs officielles */
-  --flag-vert: #007a5e;
-  --flag-rouge: #ce1126;
-  --flag-jaune: #fcd116;
 
   /* Couleurs du logo et nuances dérivées */
   --encre: #0d2f34;          /* logo */
@@ -57,7 +53,6 @@
   --duree: 200ms;
   --courbe: cubic-bezier(0.2, 0, 0, 1);
 
-  --flag-h: 32px;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -78,7 +73,4 @@
     --logo-encre: #e9f1f2;
     --graphe-neutre: #5a7b81;
   }
-}
-@media (min-width: 1024px) {
-  :root { --flag-h: 28px; }
 }

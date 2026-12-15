@@ -1,5 +1,4 @@
-/* Pages d'accès (connexion, premier mot de passe) : bandeau encre avec le nom de l'école en très grand, carte du formulaire juste en dessous.
-   Pas de drapeau sur cette page (demande de Boris). */
+/* Pages d'accès (connexion, premier mot de passe) : bandeau encre avec le nom de l'école en très grand, carte du formulaire juste en dessous. */
 .c-page { display: flex; flex-direction: column; min-block-size: 100dvh; --taille-ecole: clamp(40px, 11.6vw, 60px); }
 
 .c-bandeau {

@@ -9,7 +9,6 @@ import {
   SquaresFour,
   X,
 } from "@phosphor-icons/react";
-import { CameroonFlag } from "@/components/CameroonFlag";
 import { LogoEduSmart } from "@/components/LogoEduSmart";
 import "@/styles/composants.css";
 import "./cc.css";
@@ -66,7 +65,6 @@ export default function Cc() {
 
   return (
     <div className="proto q-page" data-maquette>
-      <CameroonFlag />
       <header className="q-barre">
         <div className="q-barre__titre">
           <LogoEduSmart withName={false} />
