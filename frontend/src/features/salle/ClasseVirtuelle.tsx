@@ -11,6 +11,7 @@ import "@/prototypes/salle.css";
 import "@/features/seances/emploi.css";
 import "./classe.css";
 import { CodeQR } from "./CodeQR";
+import { Discussion } from "./Discussion";
 import { usePresence, type Liaison, type Niveau } from "./usePresence";
 
 type Salle = components["schemas"]["Salle"];
@@ -72,6 +73,7 @@ export default function ClasseVirtuelle() {
         )}
       </header>
 
+      <div className="s-cadre cv-cadre">
       <main className="cv-corps">
         {erreur && (
           <p className="k-message k-message--erreur" role="alert">
@@ -123,6 +125,8 @@ export default function ClasseVirtuelle() {
           </div>
         )}
       </main>
+      {salle && <Discussion seanceId={id} ouverte={!!enCours && !fini} active={!fini} />}
+      </div>
 
       {presence.verification && !fini && <JeSuisLa expire={presence.verification.expire} onConfirmer={presence.confirmer} />}
     </div>
