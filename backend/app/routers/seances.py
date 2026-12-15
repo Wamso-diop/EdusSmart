@@ -4,11 +4,11 @@ Lecture selon le périmètre : l'étudiant voit sa classe, l'enseignant ses séa
 ses filières, le chef son département, la scolarité et l'administrateur toute l'école.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import AwareDatetime, BaseModel
+from pydantic import AwareDatetime, BaseModel, Field
 from sqlmodel import Session, col, or_, select
 
 from app.core.config import get_settings
@@ -39,7 +39,7 @@ from app.schemas.seances import (
     SeanceCreation,
     SeancePublique,
 )
-from app.services import deroulement, seances
+from app.services import deroulement, discussion, seances
 from app.services.seances import ErreurSeance
 
 router = APIRouter(prefix="/seances", tags=["seances"])
@@ -193,6 +193,53 @@ def comprehension(seance_id: int, moi: Enseignant, session: SessionDep) -> Compr
         return Comprehension(**deroulement.comprehension(session, moi, seance_id))
     except ErreurSeance as e:
         raise _http(e) from e
+
+
+class NouveauMessage(BaseModel):
+    texte: str = Field(min_length=1, max_length=500)
+
+
+class Message(BaseModel):
+    id: int
+    auteur: str
+    enseignant: bool
+    moi: bool
+    texte: str
+    cree_le: datetime
+
+
+@router.get("/{seance_id}/messages", response_model=list[Message], responses=_ERREURS)
+def messages(
+    seance_id: int,
+    moi: Courant,
+    session: SessionDep,
+    apres: Annotated[int, Query(ge=0)] = 0,
+) -> list[Message]:
+    """Discussion de la séance, à partir du message qui suit « apres » (relevé régulier)."""
+    try:
+        enseignant_id, lignes = discussion.lire(session, moi, seance_id, apres)
+    except ErreurSeance as e:
+        raise _http(e) from e
+    return [
+        Message(
+            id=m.id,
+            auteur=f"{u.prenom} {u.nom}",
+            enseignant=u.id == enseignant_id,
+            moi=u.id == moi.id,
+            texte=m.texte,
+            cree_le=m.cree_le,
+        )  # fmt: skip
+        for m, u in lignes
+    ]
+
+
+@router.post("/{seance_id}/messages", response_model=Message, status_code=201, responses=_ERREURS)
+def ecrire(seance_id: int, corps: NouveauMessage, moi: Courant, session: SessionDep) -> Message:
+    try:
+        m = discussion.ecrire(session, moi, seance_id, corps.texte)
+    except ErreurSeance as e:
+        raise _http(e) from e
+    return messages(seance_id, moi, session, m.id - 1)[0]
 
 
 EtudiantSeul = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]
