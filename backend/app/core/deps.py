@@ -23,24 +23,30 @@ def _refus(code_http: int, code: str, message: str) -> HTTPException:
     return HTTPException(code_http, detail={"code": code, "message": message}, headers=entetes)
 
 
+def utilisateur_du_jeton(session: Session, jeton: str) -> Utilisateur | None:
+    """Compte actif d'un jeton d'accès valable et non révoqué ; None sinon (WebSocket compris)."""
+    try:
+        charge = security.lire_jeton_acces(jeton)
+        u = session.get(Utilisateur, int(charge["sub"]))
+    except (jwt.InvalidTokenError, ValueError):
+        return None
+    if u is None or not u.actif:
+        return None
+    emis = datetime.fromtimestamp(charge["iat"], UTC)
+    if u.jetons_valides_apres is not None and emis < u.jetons_valides_apres:
+        return None
+    return u
+
+
 def utilisateur_authentifie(request: Request, session: SessionDep) -> Utilisateur:
     """Jeton d'accès valable, compte actif. N'exige pas que le mot de passe soit définitif."""
     entete = request.headers.get("authorization", "")
     schema, _, jeton = entete.partition(" ")
     if schema.lower() != "bearer" or not jeton:
         raise _refus(401, "non_authentifie", "Connectez-vous pour continuer.")
-    try:
-        charge = security.lire_jeton_acces(jeton)
-        u = session.get(Utilisateur, int(charge["sub"]))
-    except (jwt.InvalidTokenError, ValueError):
-        u = None
-        charge = {}
-    if u is None or not u.actif:
+    u = utilisateur_du_jeton(session, jeton)
+    if u is None:
         raise _refus(401, "non_authentifie", "Votre session a expiré. Reconnectez-vous.")
-    if u.jetons_valides_apres is not None:
-        emis = datetime.fromtimestamp(charge["iat"], UTC)
-        if emis < u.jetons_valides_apres:
-            raise _refus(401, "non_authentifie", "Votre session a expiré. Reconnectez-vous.")
     return u
 
 

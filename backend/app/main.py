@@ -10,6 +10,7 @@ from app.core.security_headers import SecurityHeadersMiddleware
 from app.jobs.scheduler import start_scheduler
 from app.routers import auth, comptes, grille, health, inscriptions, responsables, seances
 from app.services.backup import acquire_db_lock
+from app.ws import seance as ws_seance
 
 
 @asynccontextmanager
@@ -68,6 +69,7 @@ def create_app() -> FastAPI:
     app.include_router(responsables.router_chefs)
     app.include_router(grille.router)
     app.include_router(seances.router)
+    app.include_router(ws_seance.router)
     return app
 
 
