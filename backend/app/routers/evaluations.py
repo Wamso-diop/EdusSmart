@@ -1,15 +1,17 @@
-"""Contrôle continu (SPEC F7) : banque de questions de l'EC."""
+"""Contrôle continu (SPEC F7) : banque de questions de l'EC, création et publication des CC."""
 
 import json
+from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
+from sqlmodel import select
 
-from app.core.deps import SessionDep, exige_role
-from app.models import Utilisateur
+from app.core.deps import Courant, SessionDep, exige_role
+from app.models import EvaluationQuestion, Filiere, Utilisateur
 from app.routers.seances import _ERREURS, _http
-from app.services import banque
+from app.services import banque, evaluations
 from app.services.seances import ErreurSeance
 
 router = APIRouter(tags=["controle continu"])
@@ -92,3 +94,129 @@ def supprimer_question(question_id: int, moi: Enseignant, session: SessionDep) -
         banque.supprimer(session, moi, question_id)
     except ErreurSeance as e:
         raise _http(e) from None
+
+
+class ClasseEnseignee(BaseModel):
+    id: int
+    libelle: str
+
+
+@router.get("/ecs/{ec_id}/classes", response_model=list[ClasseEnseignee], responses=_ERREURS)
+def classes(ec_id: int, moi: Enseignant, session: SessionDep):
+    """Classes de mes séances dans l'EC : celles pour lesquelles je peux créer un CC."""
+    try:
+        liste = evaluations.classes_enseignees(session, moi, ec_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    filieres = {f.id: f for f in session.exec(select(Filiere)).all()}
+    return [
+        ClasseEnseignee(id=c.id, libelle=evaluations.libelle(filieres[c.filiere_id], c))
+        for c in liste
+    ]
+
+
+class QuestionChoisie(BaseModel):
+    question_id: int
+    points: float | None = Field(None, gt=0, le=100)  # par défaut, le barème de la question
+
+
+class EvaluationCreation(BaseModel):
+    titre: str = Field(max_length=120)
+    ouverture: AwareDatetime
+    duree_min: int = Field(ge=1, le=600)
+    classes: list[int] = Field(max_length=10)
+    questions: list[QuestionChoisie] = Field(max_length=100)
+    tentatives: int = Field(1, ge=1, le=5)
+    melange: bool = True
+    tirage_n: int | None = Field(None, ge=1)
+
+
+class EvaluationPublique(BaseModel):
+    id: int
+    ec_id: int
+    titre: str
+    ouverture: datetime
+    fermeture: datetime
+    duree_min: int
+    tentatives: int
+    melange: bool
+    tirage_n: int | None
+    statut: str
+    nb_questions: int
+    total: float
+    classes: list[str]
+
+
+def _evaluation(session, e) -> EvaluationPublique:
+    lignes = session.exec(
+        select(EvaluationQuestion).where(EvaluationQuestion.evaluation_id == e.id)
+    ).all()
+    return EvaluationPublique(
+        **e.model_dump(),
+        fermeture=evaluations.fermeture(e),
+        nb_questions=len(lignes),
+        total=sum(q.points for q in lignes),
+        classes=evaluations.libelles_classes(session, e.id),
+    )
+
+
+@router.get("/ecs/{ec_id}/evaluations", response_model=list[EvaluationPublique], responses=_ERREURS)
+def les_evaluations(ec_id: int, moi: Enseignant, session: SessionDep):
+    try:
+        return [_evaluation(session, e) for e in evaluations.de_l_enseignant(session, moi, ec_id)]
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.post(
+    "/ecs/{ec_id}/evaluations",
+    response_model=EvaluationPublique,
+    status_code=201,
+    responses=_ERREURS,
+)
+def creer_evaluation(ec_id: int, corps: EvaluationCreation, moi: Enseignant, session: SessionDep):
+    try:
+        e = evaluations.creer(
+            session,
+            moi,
+            ec_id,
+            **corps.model_dump(exclude={"questions"}),
+            questions=[(q.question_id, q.points) for q in corps.questions],
+        )
+    except ErreurSeance as err:
+        raise _http(err) from None
+    return _evaluation(session, e)
+
+
+@router.post(
+    "/evaluations/{evaluation_id}/publier", response_model=EvaluationPublique, responses=_ERREURS
+)
+def publier(evaluation_id: int, moi: Enseignant, session: SessionDep):
+    try:
+        return _evaluation(session, evaluations.publier(session, moi, evaluation_id))
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+class MonCC(BaseModel):
+    id: int
+    titre: str
+    ec_intitule: str
+    ouverture: datetime
+    fermeture: datetime
+    duree_min: int
+
+
+@router.get("/evaluations/moi", response_model=list[MonCC])
+def mes_cc(moi: Courant, session: SessionDep):
+    return [
+        MonCC(
+            id=e.id,
+            titre=e.titre,
+            ec_intitule=ec.intitule,
+            ouverture=e.ouverture,
+            fermeture=evaluations.fermeture(e),
+            duree_min=e.duree_min,
+        )
+        for e, ec in evaluations.de_l_etudiant(session, moi)
+    ]
