@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { CheckCircle, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -129,6 +130,9 @@ function ListeCC({ ccs, onPublie }: { ccs: CC[]; onPublie: () => void }) {
                   {quand(cc.ouverture)}, {cc.duree_min} min. {cc.nb_questions} questions sur {fr(cc.total)} points, pour {cc.classes.join(", ")}.
                 </p>
               </div>
+              {cc.statut === "publiee" && (
+                <Link className="m-btn m-btn--trait" to={`/evaluations/${cc.id}`}>Copies</Link>
+              )}
               {cc.statut === "brouillon" ? (
                 <button className="m-btn m-btn--encre" onClick={() => void publier(cc)}>Publier</button>
               ) : (

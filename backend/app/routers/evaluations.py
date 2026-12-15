@@ -12,7 +12,7 @@ from app.core import horloge
 from app.core.deps import Courant, SessionDep, exige_role
 from app.models import EvaluationQuestion, Filiere, Utilisateur
 from app.routers.seances import _ERREURS, _http
-from app.services import banque, evaluations, passage
+from app.services import banque, copies, evaluations, passage
 from app.services.seances import ErreurSeance
 
 router = APIRouter(tags=["controle continu"])
@@ -223,6 +223,8 @@ class MonCC(BaseModel):
     tentatives: int
     remises: int
     tentative_en_cours: int | None
+    total: float
+    notes: list[float]  # une par copie remise, seulement quand les résultats sont publiés
 
 
 @router.get("/evaluations/moi", response_model=list[MonCC])
@@ -246,6 +248,8 @@ def mes_cc(moi: Courant, session: SessionDep):
                 duree_min=e.duree_min,
                 nb_questions=min(nb, e.tirage_n or nb),
                 **passage.etat(session, moi, e),
+                total=copies.total_points(session, e),
+                notes=copies.notes_publiees(session, moi, e),
             )
         )
     return sortie
@@ -353,5 +357,142 @@ def sortie(tentative_id: int, moi: Etudiant, session: SessionDep) -> None:
     """L'étudiant a quitté la page pendant le CC : compté et signalé à l'enseignant."""
     try:
         passage.signaler_sortie(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+# --- Correction par l'enseignant ---
+class CopieResume(BaseModel):
+    tentative_id: int
+    etudiant: str
+    matricule: str | None
+    statut: Literal["en_cours", "rendue"]
+    debut: datetime
+    fin: datetime | None
+    note: float | None
+    a_corriger: int
+    sorties: int
+
+
+class Tableau(BaseModel):
+    evaluation: EvaluationPublique
+    publie_resultats: bool
+    inscrits: int
+    sans_copie: list[str]
+    copies: list[CopieResume]
+
+
+def _nom(u: Utilisateur) -> str:
+    return f"{u.nom} {u.prenom}".strip()
+
+
+@router.get("/evaluations/{evaluation_id}/copies", response_model=Tableau, responses=_ERREURS)
+def tableau(evaluation_id: int, moi: Enseignant, session: SessionDep):
+    try:
+        x = copies.tableau(session, moi, evaluation_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return Tableau(
+        evaluation=_evaluation(session, x["evaluation"]),
+        publie_resultats=x["evaluation"].publie_resultats,
+        inscrits=x["inscrits"],
+        sans_copie=[_nom(u) for u in x["sans_copie"]],
+        copies=[
+            CopieResume(
+                tentative_id=c["tentative"].id,
+                etudiant=_nom(c["etudiant"]),
+                matricule=c["etudiant"].matricule,
+                statut=c["tentative"].statut,
+                debut=c["tentative"].debut,
+                fin=c["tentative"].fin,
+                note=c["tentative"].note,
+                a_corriger=c["a_corriger"],
+                sorties=c["tentative"].nb_sorties_onglet,
+            )
+            for c in x["copies"]
+        ],
+    )
+
+
+class ChoixCorrige(BaseModel):
+    id: int
+    texte: str
+    correct: bool
+
+
+class QuestionCorrigee(BaseModel):
+    id: int
+    type: TypeQuestion
+    enonce: str
+    max: float
+    choix: list[ChoixCorrige]
+    attendus: list[str]
+    tolerance: float | None
+    reponse: Valeur
+    points: float | None
+    valide_par_enseignant: bool
+
+
+class CopieCorrigee(BaseModel):
+    tentative_id: int
+    etudiant: str
+    statut: Literal["en_cours", "rendue"]
+    note: float | None
+    total: float
+    sorties: int
+    questions: list[QuestionCorrigee]
+
+
+def _corrigee(session, moi, tentative_id: int) -> CopieCorrigee:
+    x = copies.detail(session, moi, tentative_id)
+    t, e = x["tentative"], x["evaluation"]
+    return CopieCorrigee(
+        tentative_id=t.id,
+        etudiant=_nom(session.get(Utilisateur, t.etudiant_id)),
+        statut=t.statut,
+        note=t.note,
+        total=copies.total_points(session, e),
+        sorties=t.nb_sorties_onglet,
+        questions=x["questions"],
+    )
+
+
+@router.get(
+    "/tentatives/{tentative_id}/correction", response_model=CopieCorrigee, responses=_ERREURS
+)
+def correction(tentative_id: int, moi: Enseignant, session: SessionDep):
+    try:
+        return _corrigee(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+class NoteSaisie(BaseModel):
+    points: float = Field(ge=0, le=100)
+
+
+@router.put(
+    "/tentatives/{tentative_id}/reponses/{question_id}/note",
+    response_model=CopieCorrigee,
+    responses=_ERREURS,
+)
+def noter(
+    tentative_id: int, question_id: int, corps: NoteSaisie, moi: Enseignant, session: SessionDep
+):
+    try:
+        copies.noter(session, moi, tentative_id, question_id, corps.points)
+        return _corrigee(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.post(
+    "/evaluations/{evaluation_id}/publier-resultats",
+    response_model=EvaluationPublique,
+    responses=_ERREURS,
+)
+def publier_resultats(evaluation_id: int, moi: Enseignant, session: SessionDep):
+    try:
+        return _evaluation(session, copies.publier_resultats(session, moi, evaluation_id))
     except ErreurSeance as e:
         raise _http(e) from None

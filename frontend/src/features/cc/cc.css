@@ -43,3 +43,34 @@
 .cc-fin__titre { font-weight: 700; font-size: 28px; letter-spacing: -0.035em; }
 .cc-chargement { padding: 24px 16px; }
 .cc-actions-cc { margin-block-start: 18px; }
+
+/* Correction (enseignant) */
+.cc-copie {
+  flex: 1; min-inline-size: 0; display: grid; gap: 2px; min-block-size: 44px; padding: 0; text-align: start;
+  background: none; border: 0; color: var(--texte); font: inherit; cursor: pointer;
+}
+.cc-copie:hover .m-ec, .cc-copie[aria-current] .m-ec { color: var(--cyan-profond); }
+.cc-copie:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--rayon-s); }
+.cc-note { flex: none; font-family: var(--titre); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-absents { margin-block-start: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--trait); }
+.cc-absents summary { min-block-size: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.cc-corrige { list-style: none; margin: 0; padding: 0; display: grid; }
+.cc-q { display: grid; gap: 8px; padding-block: 18px; }
+.cc-q + .cc-q { border-block-start: 1px solid var(--trait); }
+.cc-q__tete { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.cc-q__tete p { margin: 0; }
+.cc-q[data-a-noter] .cc-q__tete .cc-note { color: var(--cyan-profond); }
+.cc-faux { color: var(--danger); flex: none; }
+.cc-puce { inline-size: 16px; block-size: 16px; flex: none; border-radius: 50%; border: 1px solid var(--trait-champ); }
+.cc-choix svg { inline-size: 16px; block-size: 16px; flex: none; }
+.cc-reponse { margin: 0; padding: 10px 12px; border-radius: var(--rayon); background: var(--page); overflow-wrap: anywhere; }
+.cc-reponse--longue { white-space: pre-line; line-height: 1.55; }
+.cc-noter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.cc-noter label { display: grid; grid-template-columns: auto; gap: 4px; font-weight: 600; font-size: 14px; }
+.cc-noter label .c-liste { inline-size: 96px; }
+.cc-noter .k-message { flex-basis: 100%; }
+/* Saisie de note compacte : champ et bouton sur une ligne ; téléphone : liste des copies avant la copie ouverte. */
+.cc-noter label { grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
+.cc-noter label > span:first-child { grid-column: 1 / -1; }
+.cc-noter .m-btn { inline-size: auto; flex: none; min-block-size: 44px; }
+.cc-detail { order: 3; }

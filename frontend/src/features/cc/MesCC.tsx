@@ -9,6 +9,7 @@ import { HORS_LIGNE, quand } from "./commun";
 import "./cc.css";
 
 type CC = components["schemas"]["MonCC"];
+const fr = (n: number) => n.toLocaleString("fr-FR");
 
 /** Étudiant : les CC publiés pour sa classe, ouverts d'abord, puis à venir, puis passés. */
 export default function MesCC() {
@@ -145,10 +146,19 @@ function Action({ cc, maintenant }: { cc: CC; maintenant: number }) {
         </Link>
       </div>
     );
+  if (cc.notes.length)
+    return (
+      <p className="cc-succes">
+        <CheckCircle weight="fill" aria-hidden="true" />
+        {cc.notes.length === 1
+          ? `Note : ${fr(cc.notes[0])} sur ${fr(cc.total)}`
+          : `Notes : ${cc.notes.map((n, i) => `tentative ${i + 1}, ${fr(n)}`).join(" ; ")} (sur ${fr(cc.total)})`}
+      </p>
+    );
   if (cc.remises)
     return (
       <p className="cc-succes">
-        <CheckCircle weight="fill" aria-hidden="true" /> Copie remise
+        <CheckCircle weight="fill" aria-hidden="true" /> Copie remise, en attente des résultats
       </p>
     );
   return null;

@@ -1113,6 +1113,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/evaluations/{evaluation_id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tableau */
+        get: operations["tableau_evaluations__evaluation_id__copies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tentatives/{tentative_id}/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Correction */
+        get: operations["correction_tentatives__tentative_id__correction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tentatives/{tentative_id}/reponses/{question_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Noter */
+        put: operations["noter_tentatives__tentative_id__reponses__question_id__note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evaluations/{evaluation_id}/publier-resultats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publier Resultats */
+        post: operations["publier_resultats_evaluations__evaluation_id__publier_resultats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1201,6 +1269,15 @@ export interface components {
             id: number;
             /** Texte */
             texte: string;
+        };
+        /** ChoixCorrige */
+        ChoixCorrige: {
+            /** Id */
+            id: number;
+            /** Texte */
+            texte: string;
+            /** Correct */
+            correct: boolean;
         };
         /** ChoixPublic */
         ChoixPublic: {
@@ -1292,6 +1369,53 @@ export interface components {
             maintenant: string;
             /** Questions */
             questions: components["schemas"]["QuestionCopie"][];
+        };
+        /** CopieCorrigee */
+        CopieCorrigee: {
+            /** Tentative Id */
+            tentative_id: number;
+            /** Etudiant */
+            etudiant: string;
+            /**
+             * Statut
+             * @enum {string}
+             */
+            statut: "en_cours" | "rendue";
+            /** Note */
+            note: number | null;
+            /** Total */
+            total: number;
+            /** Sorties */
+            sorties: number;
+            /** Questions */
+            questions: components["schemas"]["QuestionCorrigee"][];
+        };
+        /** CopieResume */
+        CopieResume: {
+            /** Tentative Id */
+            tentative_id: number;
+            /** Etudiant */
+            etudiant: string;
+            /** Matricule */
+            matricule: string | null;
+            /**
+             * Statut
+             * @enum {string}
+             */
+            statut: "en_cours" | "rendue";
+            /**
+             * Debut
+             * Format: date-time
+             */
+            debut: string;
+            /** Fin */
+            fin: string | null;
+            /** Note */
+            note: number | null;
+            /** A Corriger */
+            a_corriger: number;
+            /** Sorties */
+            sorties: number;
         };
         /** Decision */
         Decision: {
@@ -1709,6 +1833,10 @@ export interface components {
             remises: number;
             /** Tentative En Cours */
             tentative_en_cours: number | null;
+            /** Total */
+            total: number;
+            /** Notes */
+            notes: number[];
         };
         /** MonEC */
         MonEC: {
@@ -1718,6 +1846,11 @@ export interface components {
             code: string;
             /** Intitule */
             intitule: string;
+        };
+        /** NoteSaisie */
+        NoteSaisie: {
+            /** Points */
+            points: number;
         };
         /** NouveauMessage */
         NouveauMessage: {
@@ -1798,6 +1931,32 @@ export interface components {
             choix: components["schemas"]["ChoixCopie"][];
             /** Reponse */
             reponse: number | number[] | string | null;
+        };
+        /** QuestionCorrigee */
+        QuestionCorrigee: {
+            /** Id */
+            id: number;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "qcm_unique" | "vrai_faux" | "qcm_multiple" | "courte_texte" | "courte_nombre" | "redigee";
+            /** Enonce */
+            enonce: string;
+            /** Max */
+            max: number;
+            /** Choix */
+            choix: components["schemas"]["ChoixCorrige"][];
+            /** Attendus */
+            attendus: string[];
+            /** Tolerance */
+            tolerance: number | null;
+            /** Reponse */
+            reponse: number | number[] | string | null;
+            /** Points */
+            points: number | null;
+            /** Valide Par Enseignant */
+            valide_par_enseignant: boolean;
         };
         /** QuestionCreation */
         QuestionCreation: {
@@ -2103,6 +2262,18 @@ export interface components {
              * Format: date-time
              */
             depose_le: string;
+        };
+        /** Tableau */
+        Tableau: {
+            evaluation: components["schemas"]["EvaluationPublique"];
+            /** Publie Resultats */
+            publie_resultats: boolean;
+            /** Inscrits */
+            inscrits: number;
+            /** Sans Copie */
+            sans_copie: string[];
+            /** Copies */
+            copies: components["schemas"]["CopieResume"][];
         };
         /** UEPublique */
         UEPublique: {
@@ -7153,6 +7324,351 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tableau_evaluations__evaluation_id__copies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tableau"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correction_tentatives__tentative_id__correction_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tentative_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopieCorrigee"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    noter_tentatives__tentative_id__reponses__question_id__note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tentative_id: number;
+                question_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteSaisie"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopieCorrigee"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publier_resultats_evaluations__evaluation_id__publier_resultats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evaluation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationPublique"];
+                };
             };
             /** @description Bad Request */
             400: {

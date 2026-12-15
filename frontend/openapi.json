@@ -6274,6 +6274,433 @@
           }
         }
       }
+    },
+    "/evaluations/{evaluation_id}/copies": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Tableau",
+        "operationId": "tableau_evaluations__evaluation_id__copies_get",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tableau"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tentatives/{tentative_id}/correction": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Correction",
+        "operationId": "correction_tentatives__tentative_id__correction_get",
+        "parameters": [
+          {
+            "name": "tentative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tentative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopieCorrigee"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tentatives/{tentative_id}/reponses/{question_id}/note": {
+      "put": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Noter",
+        "operationId": "noter_tentatives__tentative_id__reponses__question_id__note_put",
+        "parameters": [
+          {
+            "name": "tentative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tentative Id"
+            }
+          },
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteSaisie"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopieCorrigee"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/evaluations/{evaluation_id}/publier-resultats": {
+      "post": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Publier Resultats",
+        "operationId": "publier_resultats_evaluations__evaluation_id__publier_resultats_post",
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationPublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6494,6 +6921,29 @@
         ],
         "title": "ChoixCopie"
       },
+      "ChoixCorrige": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "texte": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "texte",
+          "correct"
+        ],
+        "title": "ChoixCorrige"
+      },
       "ChoixPublic": {
         "properties": {
           "id": {
@@ -6711,6 +7161,143 @@
           "questions"
         ],
         "title": "Copie"
+      },
+      "CopieCorrigee": {
+        "properties": {
+          "tentative_id": {
+            "type": "integer",
+            "title": "Tentative Id"
+          },
+          "etudiant": {
+            "type": "string",
+            "title": "Etudiant"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "en_cours",
+              "rendue"
+            ],
+            "title": "Statut"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "sorties": {
+            "type": "integer",
+            "title": "Sorties"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionCorrigee"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tentative_id",
+          "etudiant",
+          "statut",
+          "note",
+          "total",
+          "sorties",
+          "questions"
+        ],
+        "title": "CopieCorrigee"
+      },
+      "CopieResume": {
+        "properties": {
+          "tentative_id": {
+            "type": "integer",
+            "title": "Tentative Id"
+          },
+          "etudiant": {
+            "type": "string",
+            "title": "Etudiant"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "en_cours",
+              "rendue"
+            ],
+            "title": "Statut"
+          },
+          "debut": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Debut"
+          },
+          "fin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fin"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "a_corriger": {
+            "type": "integer",
+            "title": "A Corriger"
+          },
+          "sorties": {
+            "type": "integer",
+            "title": "Sorties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tentative_id",
+          "etudiant",
+          "matricule",
+          "statut",
+          "debut",
+          "fin",
+          "note",
+          "a_corriger",
+          "sorties"
+        ],
+        "title": "CopieResume"
       },
       "Decision": {
         "properties": {
@@ -7834,6 +8421,17 @@
               }
             ],
             "title": "Tentative En Cours"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "notes": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -7847,7 +8445,9 @@
           "nb_questions",
           "tentatives",
           "remises",
-          "tentative_en_cours"
+          "tentative_en_cours",
+          "total",
+          "notes"
         ],
         "title": "MonCC"
       },
@@ -7873,6 +8473,21 @@
           "intitule"
         ],
         "title": "MonEC"
+      },
+      "NoteSaisie": {
+        "properties": {
+          "points": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "points"
+        ],
+        "title": "NoteSaisie"
       },
       "NouveauMessage": {
         "properties": {
@@ -8108,6 +8723,108 @@
           "reponse"
         ],
         "title": "QuestionCopie"
+      },
+      "QuestionCorrigee": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "qcm_unique",
+              "vrai_faux",
+              "qcm_multiple",
+              "courte_texte",
+              "courte_nombre",
+              "redigee"
+            ],
+            "title": "Type"
+          },
+          "enonce": {
+            "type": "string",
+            "title": "Enonce"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          },
+          "choix": {
+            "items": {
+              "$ref": "#/components/schemas/ChoixCorrige"
+            },
+            "type": "array",
+            "title": "Choix"
+          },
+          "attendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Attendus"
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance"
+          },
+          "reponse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reponse"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "valide_par_enseignant": {
+            "type": "boolean",
+            "title": "Valide Par Enseignant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "enonce",
+          "max",
+          "choix",
+          "attendus",
+          "tolerance",
+          "reponse",
+          "points",
+          "valide_par_enseignant"
+        ],
+        "title": "QuestionCorrigee"
       },
       "QuestionCreation": {
         "properties": {
@@ -8962,6 +9679,44 @@
           "depose_le"
         ],
         "title": "SupportPublic"
+      },
+      "Tableau": {
+        "properties": {
+          "evaluation": {
+            "$ref": "#/components/schemas/EvaluationPublique"
+          },
+          "publie_resultats": {
+            "type": "boolean",
+            "title": "Publie Resultats"
+          },
+          "inscrits": {
+            "type": "integer",
+            "title": "Inscrits"
+          },
+          "sans_copie": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sans Copie"
+          },
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/CopieResume"
+            },
+            "type": "array",
+            "title": "Copies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evaluation",
+          "publie_resultats",
+          "inscrits",
+          "sans_copie",
+          "copies"
+        ],
+        "title": "Tableau"
       },
       "UEPublique": {
         "properties": {

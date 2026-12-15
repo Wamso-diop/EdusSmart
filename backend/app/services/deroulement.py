@@ -45,6 +45,11 @@ def etudiants(session: Session, seance_id: int) -> list[Utilisateur]:
         .join(SeanceClasse, col(SeanceClasse.classe_id) == Classe.id)
         .where(SeanceClasse.seance_id == seance_id)
     ).all()
+    return etudiants_des_classes(session, list(classes))
+
+
+def etudiants_des_classes(session: Session, classes: list[Classe]) -> list[Utilisateur]:
+    """Étudiants et délégués actifs de ces classes (comptes validés ou importés)."""
     comptes = session.exec(
         select(Utilisateur)
         .join(UtilisateurRole, col(UtilisateurRole.utilisateur_id) == Utilisateur.id)

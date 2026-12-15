@@ -8,6 +8,7 @@ classes de ses séances : un ouvert maintenant, un d'entraînement ouvert (3 ten
 venir, un terminé. Sans effet sur un CC qui existe déjà (même titre dans l'EC). Refusé en production.
 """
 
+import json
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -20,13 +21,30 @@ from app.core import horloge  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.db import engine  # noqa: E402
 from app.models import (  # noqa: E402
+    Choix,
     Evaluation,
     EvaluationClasse,
     EvaluationQuestion,
     Question,
+    Reponse,
+    Tentative,
     Utilisateur,
 )
-from app.services import banque, evaluations  # noqa: E402
+from app.services import banque, evaluations, passage  # noqa: E402
+
+INTERRO = "Interrogation : méthode de Newton"
+# Copies de démo (CC fermé hier) : réponses par question, dans l'ordre de l'interrogation.
+# Choix désignés par leur texte ; la rédigée reste à noter par l'enseignante.
+COPIES = {
+    "DEMO-ETU2": [
+        "2 (quadratique)",
+        ["Newton", "Dichotomie", "Point fixe"],
+        "Newton-Raphson",
+        "Si f'(x) s'annule près de la racine, le pas explose. On peut démarrer par quelques itérations de dichotomie.",
+    ],
+    "DEMO-ETU3": ["1 (linéaire)", ["Newton", "Simpson"], "tangente", "Elle diverge parfois."],
+    "DEMO-ETU4": ["2 (quadratique)", ["Newton", "Dichotomie"], "newton", ""],
+}
 
 # (type, énoncé, barème, chapitre, choix [(texte, juste)], attendus, tolérance, négatifs)
 QUESTIONS = [
@@ -90,6 +108,7 @@ def main() -> None:
             ("Entraînement : interpolation et intégration", t0 - timedelta(minutes=5), 240, ids[5:8] + ids[:2], 3, 4),
             ("CC2 Interpolation", demain_10h, 45, ids[5:8], 1, None),
             ("CC0 Rappels", t0 - timedelta(days=2), 30, ids[2:5], 1, None),
+            (INTERRO, t0 - timedelta(days=1), 30, [ids[0], ids[1], ids[4], ids[8]], 1, None),
         ]  # fmt: skip
         titres = {e.titre for e in s.exec(select(Evaluation).where(Evaluation.ec_id == ec.id))}
         for titre, ouverture, duree, qids, tentatives, tirage in cc:
@@ -111,6 +130,56 @@ def main() -> None:
                 )
             s.commit()
             print(f"CC créé    {titre} ({ec.intitule})")
+        copies_demo(s, ec.id)
+
+
+def copies_demo(s: Session, ec_id: int) -> None:
+    e = s.exec(
+        select(Evaluation).where(Evaluation.ec_id == ec_id, Evaluation.titre == INTERRO)
+    ).one()
+    if s.exec(select(Tentative).where(Tentative.evaluation_id == e.id)).first():
+        print(f"déjà là    copies de « {INTERRO} »")
+        return
+    qids = [
+        x.question_id
+        for x in s.exec(
+            select(EvaluationQuestion)
+            .where(EvaluationQuestion.evaluation_id == e.id)
+            .order_by(EvaluationQuestion.ordre)
+        )
+    ]
+    par_q = {
+        q: list(s.exec(select(Choix).where(Choix.question_id == q).order_by(Choix.id)))
+        for q in qids
+    }
+    for matricule, valeurs in COPIES.items():
+        etu = s.exec(select(Utilisateur).where(Utilisateur.matricule == matricule)).first()
+        if etu is None:
+            continue
+        ordre = [{"q": q, "c": [c.id for c in par_q[q]]} for q in qids]
+        t = Tentative(
+            evaluation_id=e.id,
+            etudiant_id=etu.id,
+            debut=e.ouverture + timedelta(minutes=2),
+            ordre_json=json.dumps(ordre),
+            nb_sorties_onglet=1 if matricule == "DEMO-ETU3" else 0,
+        )
+        s.add(t)
+        s.flush()
+        for q, v in zip(qids, valeurs, strict=True):
+            ids = {c.texte: c.id for c in par_q[q]}
+            valeur = [ids[x] for x in v] if isinstance(v, list) else ids.get(v, v)
+            if valeur != "":
+                s.add(
+                    Reponse(
+                        tentative_id=t.id,
+                        question_id=q,
+                        valeur_json=json.dumps(valeur, ensure_ascii=False),
+                    )
+                )
+        s.commit()
+        passage.cloturer_si_expiree(s, t, e)  # remise et correction automatique
+        print(f"copie      {matricule} → {INTERRO} (note auto {t.note})")
 
 
 if __name__ == "__main__":
