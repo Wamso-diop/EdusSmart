@@ -30,3 +30,16 @@
 .cc-liste > li > .m-btn { flex: none; inline-size: auto; }
 /* Téléphone : la grille met le bloc fort en premier (order: 1) ; ces cartes viennent après. */
 .cc-carte { order: 2; }
+
+/* Passage : réponse courte, écran de fin. */
+.cc-enonce-copie { white-space: pre-line; overflow-wrap: anywhere; }
+.cc-courte {
+  inline-size: 100%; box-sizing: border-box; min-block-size: 52px; padding: 12px 14px; font: inherit; font-size: 18px;
+  color: var(--texte); background: var(--page); border: 1px solid var(--trait-champ); border-radius: 12px;
+}
+.cc-courte:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); background: var(--surface); }
+.cc-fin { max-inline-size: 640px; margin-inline: auto; }
+.cc-fin .q-copie { padding-block-end: 24px; }
+.cc-fin__titre { font-weight: 700; font-size: 28px; letter-spacing: -0.035em; }
+.cc-chargement { padding: 24px 16px; }
+.cc-actions-cc { margin-block-start: 18px; }

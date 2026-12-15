@@ -29,6 +29,7 @@ Le backend ne lit aucun fichier : il est toujours lancé par `dotenvx run`, qui 
 cd backend && uv sync
 dotenvx run -f ../.env -- uv run alembic upgrade head
 dotenvx run -f ../.env -- uv run fastapi dev app/main.py
+dotenvx run -f ../.env -- uv run python scripts/seed_cc.py   # facultatif : CC de démo (après seed.py et une séance planifiée)
 
 # frontend (http://localhost:5173, /api relayé vers le backend)
 cd frontend && npm install && npm run dev

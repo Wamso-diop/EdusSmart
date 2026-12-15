@@ -6,7 +6,7 @@ l'enseignant d'une séance de l'EC pour les classes de ses séances. Dates en UT
 
 from datetime import datetime
 
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import Index, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
 from app.models.compte import _maintenant
@@ -73,6 +73,17 @@ class EvaluationQuestion(SQLModel, table=True):
 
 
 class Tentative(SQLModel, table=True):
+    # Deux ouvertures simultanées (double clic, deux onglets) ne créent qu'une copie en cours.
+    __table_args__ = (
+        Index(
+            "ux_tentative_en_cours",
+            "evaluation_id",
+            "etudiant_id",
+            unique=True,
+            sqlite_where=text("statut = 'en_cours'"),
+        ),
+    )
+
     id: int | None = Field(default=None, primary_key=True)
     evaluation_id: int = Field(foreign_key="evaluation.id", index=True, ondelete="CASCADE")
     etudiant_id: int = Field(foreign_key="utilisateur.id", index=True)

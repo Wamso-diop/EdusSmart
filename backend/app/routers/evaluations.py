@@ -5,13 +5,14 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, StrictInt, StrictStr
 from sqlmodel import select
 
+from app.core import horloge
 from app.core.deps import Courant, SessionDep, exige_role
 from app.models import EvaluationQuestion, Filiere, Utilisateur
 from app.routers.seances import _ERREURS, _http
-from app.services import banque, evaluations
+from app.services import banque, evaluations, passage
 from app.services.seances import ErreurSeance
 
 router = APIRouter(tags=["controle continu"])
@@ -218,18 +219,139 @@ class MonCC(BaseModel):
     ouverture: datetime
     fermeture: datetime
     duree_min: int
+    nb_questions: int
+    tentatives: int
+    remises: int
+    tentative_en_cours: int | None
 
 
 @router.get("/evaluations/moi", response_model=list[MonCC])
 def mes_cc(moi: Courant, session: SessionDep):
-    return [
-        MonCC(
-            id=e.id,
-            titre=e.titre,
-            ec_intitule=ec.intitule,
-            ouverture=e.ouverture,
-            fermeture=evaluations.fermeture(e),
-            duree_min=e.duree_min,
+    sortie = []
+    for e, ec in evaluations.de_l_etudiant(session, moi):
+        nb = len(
+            session.exec(
+                select(EvaluationQuestion.question_id).where(
+                    EvaluationQuestion.evaluation_id == e.id
+                )
+            ).all()
         )
-        for e, ec in evaluations.de_l_etudiant(session, moi)
-    ]
+        sortie.append(
+            MonCC(
+                id=e.id,
+                titre=e.titre,
+                ec_intitule=ec.intitule,
+                ouverture=e.ouverture,
+                fermeture=evaluations.fermeture(e),
+                duree_min=e.duree_min,
+                nb_questions=min(nb, e.tirage_n or nb),
+                **passage.etat(session, moi, e),
+            )
+        )
+    return sortie
+
+
+# --- Passage du CC par l'étudiant ---
+Etudiant = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]
+Valeur = StrictInt | list[StrictInt] | StrictStr | None  # strict : true ne devient pas 1
+
+
+class ChoixCopie(BaseModel):
+    id: int
+    texte: str
+
+
+class QuestionCopie(BaseModel):
+    id: int
+    type: TypeQuestion
+    enonce: str
+    points: float
+    choix: list[ChoixCopie]
+    reponse: Valeur
+
+
+class Copie(BaseModel):
+    tentative_id: int
+    titre: str
+    duree_min: int
+    statut: Literal["en_cours", "rendue"]
+    fermeture: datetime
+    maintenant: datetime  # heure du serveur : le minuteur de l'interface se cale dessus
+    questions: list[QuestionCopie]
+
+
+def _copie(session, moi, tentative_id: int) -> Copie:
+    c = passage.copie(session, moi, tentative_id)
+    t, e = c["tentative"], c["evaluation"]
+    return Copie(
+        tentative_id=t.id,
+        titre=e.titre,
+        duree_min=e.duree_min,
+        statut=t.statut,
+        fermeture=c["fermeture"],
+        maintenant=horloge.maintenant(),
+        questions=c["questions"],
+    )
+
+
+@router.post("/evaluations/{evaluation_id}/tentatives", response_model=Copie, responses=_ERREURS)
+def commencer(evaluation_id: int, moi: Etudiant, session: SessionDep):
+    """Ouvre la copie, ou reprend celle en cours (après une coupure, par exemple)."""
+    try:
+        return _copie(session, moi, passage.commencer(session, moi, evaluation_id).id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.get("/tentatives/{tentative_id}", response_model=Copie, responses=_ERREURS)
+def lire_copie(tentative_id: int, moi: Etudiant, session: SessionDep):
+    try:
+        return _copie(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+class ReponseSaisie(BaseModel):
+    valeur: Valeur
+
+
+class ReponseEnregistree(BaseModel):
+    enregistree_le: datetime | None
+
+
+@router.put(
+    "/tentatives/{tentative_id}/reponses/{question_id}",
+    response_model=ReponseEnregistree,
+    responses=_ERREURS,
+)
+def repondre(
+    tentative_id: int, question_id: int, corps: ReponseSaisie, moi: Etudiant, session: SessionDep
+):
+    try:
+        r = passage.repondre(session, moi, tentative_id, question_id, corps.valeur)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return ReponseEnregistree(enregistree_le=r.enregistree_le if r else None)
+
+
+class Remise(BaseModel):
+    statut: str
+    fin: datetime | None
+
+
+@router.post("/tentatives/{tentative_id}/rendre", response_model=Remise, responses=_ERREURS)
+def rendre(tentative_id: int, moi: Etudiant, session: SessionDep):
+    try:
+        t = passage.rendre(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return Remise(statut=t.statut, fin=t.fin)
+
+
+@router.post("/tentatives/{tentative_id}/sortie", status_code=204, responses=_ERREURS)
+def sortie(tentative_id: int, moi: Etudiant, session: SessionDep) -> None:
+    """L'étudiant a quitté la page pendant le CC : compté et signalé à l'enseignant."""
+    try:
+        passage.signaler_sortie(session, moi, tentative_id)
+    except ErreurSeance as e:
+        raise _http(e) from None

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CalendarBlank, Clock, Exam, WarningCircle } from "@phosphor-icons/react";
+import { Link } from "react-router";
+import { CalendarBlank, CheckCircle, Clock, Exam, PencilSimpleLine, WarningCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
@@ -66,8 +67,9 @@ export default function MesCC() {
                     </p>
                     <h2 id="prochain-titre">{prochain.titre}</h2>
                     <p className="m-seance__meta">
-                      {prochain.ec_intitule}, {prochain.duree_min} minutes pour composer.
+                      {prochain.ec_intitule}. {prochain.nb_questions} questions, {prochain.duree_min} minutes.
                     </p>
+                    <Action cc={prochain} maintenant={maintenant} />
                   </>
                 ) : (
                   <>
@@ -81,13 +83,13 @@ export default function MesCC() {
                 )}
               </div>
             </section>
+            {ouverts.length > 1 && <Groupe maintenant={maintenant} titre="Ouverts maintenant" ccs={ouverts.slice(1)} />}
             {aVenir.length > (ouverts.length ? 0 : 1) && (
-              <Groupe titre="À venir" ccs={ouverts.length ? aVenir : aVenir.slice(1)} />
+              <Groupe maintenant={maintenant} titre="À venir" ccs={ouverts.length ? aVenir : aVenir.slice(1)} />
             )}
           </div>
           <div className="m-col">
-            {ouverts.length > 1 && <Groupe titre="Ouverts maintenant" ccs={ouverts.slice(1)} />}
-            <Groupe titre="Terminés" ccs={passes} vide="Aucun CC terminé pour l'instant." />
+            <Groupe maintenant={maintenant} titre="Terminés" ccs={passes} vide="Aucun CC terminé pour l'instant." />
           </div>
         </div>
       )}
@@ -95,7 +97,7 @@ export default function MesCC() {
   );
 }
 
-function Groupe({ titre, ccs, vide }: { titre: string; ccs: CC[]; vide?: string }) {
+function Groupe({ titre, ccs, vide, maintenant }: { titre: string; ccs: CC[]; vide?: string; maintenant: number }) {
   if (!ccs.length && !vide) return null;
   const id = `g-${titre}`;
   return (
@@ -113,6 +115,7 @@ function Groupe({ titre, ccs, vide }: { titre: string; ccs: CC[]; vide?: string 
               <div>
                 <p className="m-ec">{c.titre}</p>
                 <p className="m-sec">{c.ec_intitule}. {quand(c.ouverture)}, {c.duree_min} min.</p>
+                <Action cc={c} maintenant={maintenant} />
               </div>
             </li>
           ))}
@@ -120,4 +123,33 @@ function Groupe({ titre, ccs, vide }: { titre: string; ccs: CC[]; vide?: string 
       )}
     </section>
   );
+}
+
+/** Ce que l'étudiant peut faire du CC maintenant : composer, reprendre, ou rien (remise faite). */
+function Action({ cc, maintenant }: { cc: CC; maintenant: number }) {
+  const ouvert = Date.parse(cc.ouverture) <= maintenant && maintenant < Date.parse(cc.fermeture);
+  if (cc.tentative_en_cours && ouvert)
+    return (
+      <div className="m-seance__actions">
+        <Link className="m-btn m-btn--cyan" to={`/cc/${cc.id}`}>
+          <PencilSimpleLine weight="bold" aria-hidden="true" /> Reprendre ma copie
+        </Link>
+      </div>
+    );
+  if (ouvert && cc.remises < cc.tentatives)
+    return (
+      <div className="m-seance__actions">
+        <Link className="m-btn m-btn--cyan" to={`/cc/${cc.id}`}>
+          <PencilSimpleLine weight="bold" aria-hidden="true" />
+          {cc.remises ? `Nouvelle tentative (${cc.remises + 1} sur ${cc.tentatives})` : "Composer"}
+        </Link>
+      </div>
+    );
+  if (cc.remises)
+    return (
+      <p className="cc-succes">
+        <CheckCircle weight="fill" aria-hidden="true" /> Copie remise
+      </p>
+    );
+  return null;
 }
