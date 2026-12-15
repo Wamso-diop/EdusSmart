@@ -14,6 +14,7 @@ from app.routers import (
     grille,
     health,
     inscriptions,
+    justificatifs,
     presences,
     responsables,
     seances,
@@ -79,6 +80,7 @@ def create_app() -> FastAPI:
     app.include_router(grille.router)
     app.include_router(seances.router)
     app.include_router(presences.router)
+    app.include_router(justificatifs.router)
     app.include_router(ws_seance.router)
     return app
 

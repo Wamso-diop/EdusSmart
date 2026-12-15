@@ -17,6 +17,7 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("ENV", "test")
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/test.db")
     monkeypatch.setenv("BACKUP_DIR", str(tmp_path / "backups"))
+    monkeypatch.setenv("FICHIERS_DIR", str(tmp_path / "justificatifs"))
     monkeypatch.setenv("FRONTEND_ORIGIN", "http://front.test")
     monkeypatch.setenv("SCHEDULER_ENABLED", "false")
     monkeypatch.setenv("REFRESH_COOKIE_PATH", "/auth")  # pas de relais /api dans les tests

@@ -63,3 +63,19 @@ class ScanQR(SQLModel, table=True):
     seance_id: int = Field(foreign_key="seance.id", index=True, ondelete="CASCADE")
     etudiant_id: int = Field(foreign_key="utilisateur.id", ondelete="CASCADE")
     horodatage: datetime = Field(default_factory=_maintenant)
+
+
+class Justificatif(SQLModel, table=True):
+    """Photo déposée par l'étudiant pour une absence ou un retard, traitée par la scolarité."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    seance_id: int = Field(foreign_key="seance.id", index=True, ondelete="CASCADE")
+    etudiant_id: int = Field(foreign_key="utilisateur.id", index=True, ondelete="CASCADE")
+    fichier: str = Field(max_length=64)  # nom régénéré, dans fichiers_dir
+    type_mime: str = Field(max_length=20)
+    motif: str | None = Field(default=None, max_length=300)
+    statut: str = Field(default="en_attente", max_length=10, index=True)  # accepte | refuse
+    depose_le: datetime = Field(default_factory=_maintenant)
+    traite_par: int | None = Field(default=None, foreign_key="utilisateur.id")
+    traite_le: datetime | None = None
+    commentaire: str | None = Field(default=None, max_length=300)

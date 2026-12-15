@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     annee_academique: str = Field("2026-2027", pattern=r"^\d{4}-\d{4}$")
 
     backup_dir: Path = Path("./backups")
+    # Justificatifs déposés : hors du dossier servi par nginx, lus seulement via l'API.
+    fichiers_dir: Path = Path("./data/justificatifs")
     backup_keep: int = Field(14, ge=1)
     backup_hour: int = Field(2, ge=0, le=23)  # heure de Douala
     scheduler_enabled: bool = True
