@@ -4,7 +4,7 @@ sans validation de l'enseignant (Boris, 14/12/2026)."""
 
 from datetime import datetime, timedelta
 
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, func, select
 
 from app.core import horloge
 from app.models import (
@@ -174,6 +174,36 @@ def salle(session: Session, moi: Utilisateur, seance_id: int) -> tuple[Seance, s
 
 
 PRESENTIEL = ("salle", "hybride")
+CONNECTE = timedelta(seconds=75)  # un signal toutes les 30 s : deux manqués, la page est partie
+
+
+def participants(session: Session, moi: Utilisateur, seance_id: int) -> tuple[int, list[dict]]:
+    """Effectif de la classe et étudiants avec leur état « page ouverte ». L'enseignant voit
+    toute la classe ; un étudiant ne voit que les camarades connectés (les absents ne sont pas
+    exposés à la classe)."""
+    seance, role, _ = salle(session, moi, seance_id)
+    classe = etudiants(session, seance_id)
+    derniers = dict(
+        session.exec(
+            select(Heartbeat.etudiant_id, func.max(Heartbeat.horodatage))
+            .where(Heartbeat.seance_id == seance_id)
+            .group_by(col(Heartbeat.etudiant_id))
+        ).all()
+    )
+    maintenant = horloge.maintenant()
+
+    def en_ligne(u: Utilisateur) -> bool:
+        t = derniers.get(u.id)
+        if t is None or seance.statut != "en_cours":
+            return False
+        return maintenant - (t if t.tzinfo else t.replace(tzinfo=maintenant.tzinfo)) <= CONNECTE
+
+    liste = [{"nom": f"{u.prenom} {u.nom}", "en_ligne": en_ligne(u), "moi": u.id == moi.id}
+             for u in classe]  # fmt: skip
+    if role != "enseignant":
+        liste = [p for p in liste if p["en_ligne"]]
+    liste.sort(key=lambda p: (not p["en_ligne"], p["nom"]))
+    return len(classe), liste
 
 
 def comprehension(session: Session, enseignant: Utilisateur, seance_id: int) -> dict[str, int]:

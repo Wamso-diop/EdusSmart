@@ -298,6 +298,27 @@ def repondue(seance_id: int, question_id: int, moi: Courant, session: SessionDep
         raise _http(e) from e
 
 
+class Participant(BaseModel):
+    nom: str
+    en_ligne: bool
+    moi: bool
+
+
+class Participants(BaseModel):
+    inscrits: int
+    participants: list[Participant]
+
+
+@router.get("/{seance_id}/participants", response_model=Participants, responses=_ERREURS)
+def participants(seance_id: int, moi: Courant, session: SessionDep) -> Participants:
+    """Étudiants dont la page du cours est ouverte (toute la classe pour l'enseignant)."""
+    try:
+        inscrits, liste = deroulement.participants(session, moi, seance_id)
+    except ErreurSeance as e:
+        raise _http(e) from e
+    return Participants(inscrits=inscrits, participants=[Participant(**p) for p in liste])
+
+
 EtudiantSeul = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]
 
 

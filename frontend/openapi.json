@@ -3295,6 +3295,99 @@
         }
       }
     },
+    "/seances/{seance_id}/participants": {
+      "get": {
+        "tags": [
+          "seances"
+        ],
+        "summary": "Participants",
+        "description": "Étudiants dont la page du cours est ouverte (toute la classe pour l'enseignant).",
+        "operationId": "participants_seances__seance_id__participants_get",
+        "parameters": [
+          {
+            "name": "seance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Participants"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seances/{seance_id}/scan": {
       "post": {
         "tags": [
@@ -5353,6 +5446,50 @@
           "texte"
         ],
         "title": "NouvelleQuestion"
+      },
+      "Participant": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "en_ligne": {
+            "type": "boolean",
+            "title": "En Ligne"
+          },
+          "moi": {
+            "type": "boolean",
+            "title": "Moi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "en_ligne",
+          "moi"
+        ],
+        "title": "Participant"
+      },
+      "Participants": {
+        "properties": {
+          "inscrits": {
+            "type": "integer",
+            "title": "Inscrits"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "type": "array",
+            "title": "Participants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inscrits",
+          "participants"
+        ],
+        "title": "Participants"
       },
       "Question": {
         "properties": {

@@ -83,3 +83,31 @@ def test_questions_votees(client, salle):  # noqa: F811
     agir(deroulement.terminer, salle["ens"], sid)
     assert client.put(f"{url}/{q1}/vote", headers=qui["retard"]).status_code == 400
     assert len(client.get(url, headers=qui["assidu"]).json()) == 2
+
+
+def test_participants(client, salle):  # noqa: F811
+    from datetime import timedelta
+
+    from tests.test_deroulement import signaux
+
+    sid, e = salle["seance"], salle["etus"]
+    url = f"/seances/{sid}/participants"
+    qui = {n: {"Authorization": f"Bearer {j}"} for n, j in salle["jetons"].items()}
+    agir(deroulement.demarrer, salle["ens"], sid)
+    signaux(sid, e["assidu"], h(11, 8), h(11, 8, 5))  # dernier signal à 8 h 04 30
+    signaux(sid, e["retard"], h(11, 8), h(11, 8, 1))  # parti à 8 h 00 30
+    salle["montre"].t = h(11, 8, 5)
+
+    r = client.get(url, headers=qui["ens"]).json()
+    assert r["inscrits"] == 4  # assidu, retard, absent, délégué (pas RT ni le compte en attente)
+    assert [p["en_ligne"] for p in r["participants"]] == [True, False, False, False]
+    assert r["participants"][0]["nom"] == f"{e['assidu'].prenom} {e['assidu'].nom}"
+
+    vu = client.get(url, headers=qui["absent"]).json()["participants"]
+    assert [(p["en_ligne"], p["moi"]) for p in vu] == [(True, False)]  # les absents sont cachés
+    assert client.get(url, headers=qui["rt"]).status_code == 404
+
+    salle["montre"].t = h(11, 8, 5) + timedelta(seconds=60)  # plus de 75 s sans signal
+    assert not any(
+        p["en_ligne"] for p in client.get(url, headers=qui["ens"]).json()["participants"]
+    )
