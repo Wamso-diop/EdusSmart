@@ -11,6 +11,7 @@ from app.jobs.scheduler import start_scheduler
 from app.routers import (
     auth,
     comptes,
+    evaluations,
     grille,
     health,
     inscriptions,
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
     app.include_router(seances.router)
     app.include_router(presences.router)
     app.include_router(justificatifs.router)
+    app.include_router(evaluations.router)
     app.include_router(ws_seance.router)
     return app
 

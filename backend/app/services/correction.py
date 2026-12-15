@@ -22,7 +22,7 @@ def _texte(s: str) -> str:
     return " ".join(sans_accents.lower().split())
 
 
-def _nombre(v: object) -> float | None:
+def nombre(v: object) -> float | None:
     if isinstance(v, bool) or not isinstance(v, (int, float, str)):
         return None
     try:
@@ -61,9 +61,9 @@ def noter(
         if not isinstance(valeur, str) or not valeur.strip():
             return 0.0
         return float(bareme) if _texte(valeur) in {_texte(a) for a in attendus} else 0.0
-    x = _nombre(valeur)  # courte_nombre
+    x = nombre(valeur)  # courte_nombre
     if x is None:
         return 0.0
     marge = (tolerance or 0.0) + 1e-9  # 3,14 ± 0,01 accepte 3,15 malgré l'arrondi binaire
-    cibles = [c for c in (_nombre(a) for a in attendus) if c is not None]
+    cibles = [c for c in (nombre(a) for a in attendus) if c is not None]
     return float(bareme) if any(abs(x - c) <= marge for c in cibles) else 0.0

@@ -4964,6 +4964,317 @@
           }
         }
       }
+    },
+    "/ecs/{ec_id}/questions": {
+      "get": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Questions",
+        "operationId": "questions_ecs__ec_id__questions_get",
+        "parameters": [
+          {
+            "name": "ec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionPublique"
+                  },
+                  "title": "Response Questions Ecs  Ec Id  Questions Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Creer Question",
+        "operationId": "creer_question_ecs__ec_id__questions_post",
+        "parameters": [
+          {
+            "name": "ec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionCreation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPublique"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/questions/{question_id}": {
+      "delete": {
+        "tags": [
+          "controle continu"
+        ],
+        "summary": "Supprimer Question",
+        "operationId": "supprimer_question_questions__question_id__delete",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5165,6 +5476,48 @@
           "nouveau"
         ],
         "title": "ChangementMotDePasse"
+      },
+      "ChoixPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "texte": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "texte",
+          "correct"
+        ],
+        "title": "ChoixPublic"
+      },
+      "ChoixSaisi": {
+        "properties": {
+          "texte": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Texte"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "texte"
+        ],
+        "title": "ChoixSaisi"
       },
       "ClasseChoisie": {
         "properties": {
@@ -6333,6 +6686,183 @@
           "cree_le"
         ],
         "title": "Question"
+      },
+      "QuestionCreation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "qcm_unique",
+              "vrai_faux",
+              "qcm_multiple",
+              "courte_texte",
+              "courte_nombre",
+              "redigee"
+            ],
+            "title": "Type"
+          },
+          "enonce": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Enonce"
+          },
+          "bareme": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Bareme",
+            "default": 1.0
+          },
+          "chapitre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapitre"
+          },
+          "difficulte": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Difficulte",
+            "default": 2
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance"
+          },
+          "negatifs": {
+            "type": "boolean",
+            "title": "Negatifs",
+            "default": false
+          },
+          "choix": {
+            "items": {
+              "$ref": "#/components/schemas/ChoixSaisi"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Choix"
+          },
+          "attendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Attendus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "enonce"
+        ],
+        "title": "QuestionCreation"
+      },
+      "QuestionPublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "qcm_unique",
+              "vrai_faux",
+              "qcm_multiple",
+              "courte_texte",
+              "courte_nombre",
+              "redigee"
+            ],
+            "title": "Type"
+          },
+          "enonce": {
+            "type": "string",
+            "title": "Enonce"
+          },
+          "bareme": {
+            "type": "number",
+            "title": "Bareme"
+          },
+          "chapitre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapitre"
+          },
+          "difficulte": {
+            "type": "integer",
+            "title": "Difficulte"
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance"
+          },
+          "negatifs": {
+            "type": "boolean",
+            "title": "Negatifs"
+          },
+          "genere_par_ia": {
+            "type": "boolean",
+            "title": "Genere Par Ia"
+          },
+          "choix": {
+            "items": {
+              "$ref": "#/components/schemas/ChoixPublic"
+            },
+            "type": "array",
+            "title": "Choix"
+          },
+          "attendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Attendus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "enonce",
+          "bareme",
+          "chapitre",
+          "difficulte",
+          "tolerance",
+          "negatifs",
+          "genere_par_ia",
+          "choix",
+          "attendus"
+        ],
+        "title": "QuestionPublique"
       },
       "RapportGrille": {
         "properties": {
