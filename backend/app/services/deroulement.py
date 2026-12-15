@@ -23,6 +23,9 @@ from app.services.audit import journaliser
 from app.services.seances import ErreurSeance
 
 OUVERTURE_AVANT = timedelta(minutes=10)  # « Rejoindre » actif 10 min avant (SPEC F4)
+# Filet de sécurité (choix technique, pas une règle de l'école) : une séance que l'enseignant a
+# oublié de terminer est close 30 min après sa fin prévue.
+OUBLI = timedelta(minutes=30)
 
 
 def _sienne(session: Session, enseignant: Utilisateur, seance_id: int) -> Seance:
@@ -83,18 +86,37 @@ def terminer(session: Session, enseignant: Utilisateur, seance_id: int) -> Seanc
     seance = _sienne(session, enseignant, seance_id)
     if seance.statut != "en_cours":
         raise ErreurSeance("seance_figee", "Seule une séance en cours peut être terminée.")
-    seance.fin_reelle, seance.statut = horloge.maintenant(), "terminee"
-    bilan = {}
-    if seance.fin_reelle > seance.debut_reel:
-        for etu in etudiants(session, seance_id):
-            bilan[etu.id] = _enregistrer(session, seance, etu.id)
-    journaliser(
-        session, enseignant.id, "terminer", "seance", seance_id,
-        apres={"fin": seance.fin_reelle, "presences": bilan},
-    )  # fmt: skip
+    _clore(session, seance, horloge.maintenant(), enseignant.id, "terminer")
     session.commit()
     session.refresh(seance)
     return seance
+
+
+def cloturer_oubliees(session: Session) -> int:
+    """Séances restées « en cours » 30 min après leur fin prévue : closes à l'heure de fin prévue,
+    présences calculées comme si l'enseignant l'avait fait."""
+    limite = horloge.maintenant() - OUBLI
+    oubliees = session.exec(
+        select(Seance).where(Seance.statut == "en_cours", Seance.fin_prevue <= limite)
+    ).all()
+    for seance in oubliees:
+        _clore(
+            session, seance, max(seance.fin_prevue, seance.debut_reel), None, "cloture automatique"
+        )
+    session.commit()
+    return len(oubliees)
+
+
+def _clore(session: Session, seance: Seance, fin, acteur_id: int | None, action: str) -> None:
+    seance.fin_reelle, seance.statut = fin, "terminee"
+    bilan = {}
+    if seance.fin_reelle > seance.debut_reel:
+        for etu in etudiants(session, seance.id):
+            bilan[etu.id] = _enregistrer(session, seance, etu.id)
+    journaliser(
+        session, acteur_id, action, "seance", seance.id,
+        apres={"fin": seance.fin_reelle, "presences": bilan},
+    )  # fmt: skip
 
 
 def _enregistrer(session: Session, seance: Seance, etudiant_id: int) -> str:

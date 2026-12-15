@@ -16,6 +16,21 @@ def daily_backup(settings: Settings) -> None:
         log.exception("sauvegarde en échec")
 
 
+def cloture_seances() -> None:
+    from sqlmodel import Session
+
+    from app.core import db
+    from app.services import deroulement
+
+    try:
+        with Session(db.engine) as session:
+            n = deroulement.cloturer_oubliees(session)
+        if n:
+            log.info("séances closes", extra={"extra_fields": {"nombre": n}})
+    except Exception:
+        log.exception("clôture des séances en échec")
+
+
 def start_scheduler(settings: Settings) -> BackgroundScheduler:
     # shortcut: planificateur dans le process web, valable avec un seul worker uvicorn ;
     # passer à un conteneur dédié si on lance plusieurs workers.
@@ -23,5 +38,6 @@ def start_scheduler(settings: Settings) -> BackgroundScheduler:
     scheduler.add_job(
         daily_backup, "cron", hour=settings.backup_hour, args=[settings], id="daily_backup"
     )
+    scheduler.add_job(cloture_seances, "interval", minutes=5, id="cloture_seances")
     scheduler.start()
     return scheduler

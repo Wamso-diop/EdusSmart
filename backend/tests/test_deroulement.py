@@ -156,3 +156,35 @@ def test_salle_selon_le_role_et_le_moment(client, classe, connecter, monkeypatch
     client.post(f"/seances/{classe['seance']}/demarrer", headers=ens)
     assert client.get(url, headers=etu).json()["salle"].startswith("edusmart-")
     assert client.get("/seances/9999/salle", headers=etu).status_code == 404
+
+
+def test_cloture_automatique_des_seances_oubliees(classe, monkeypatch):
+    from app.jobs import scheduler
+
+    sid, e = classe["seance"], classe["etus"]
+    horloge_a(monkeypatch, h(11, 8))
+    agir(deroulement.demarrer, classe["ens"], sid)
+    signaux(sid, e["assidu"], h(11, 8), h(11, 10))
+    horloge_a(monkeypatch, h(11, 10, 29))
+    with Session(db.engine) as s:
+        assert deroulement.cloturer_oubliees(s) == 0  # pas encore 30 min après la fin prévue
+    horloge_a(monkeypatch, h(11, 10, 30))
+    scheduler.cloture_seances()
+    with Session(db.engine) as s:
+        seance = s.get(Seance, sid)
+        assert (seance.statut, seance.fin_reelle) == ("terminee", h(11, 10))
+        p = s.exec(select(Presence).where(Presence.etudiant_id == e["assidu"].id)).one()
+        assert p.statut == "present" and p.taux == 100
+        audit = s.exec(select(AuditLog).where(AuditLog.action == "cloture automatique")).one()
+        assert audit.acteur_id is None
+
+
+def test_cloture_automatique_resiste_aux_erreurs(monkeypatch, caplog):
+    from app.jobs import scheduler
+
+    def panne(session):
+        raise RuntimeError("base indisponible")
+
+    monkeypatch.setattr(deroulement, "cloturer_oubliees", panne)
+    scheduler.cloture_seances()
+    assert "clôture des séances en échec" in caplog.text
