@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 for outil in uv npm; do
-  command -v "$outil" >/dev/null || { echo "Il manque « $outil » (voir README, section Examinateur)."; exit 1; }
+  command -v "$outil" >/dev/null || { echo "Il manque « $outil » (voir README, « Lancer l’application »)."; exit 1; }
 done
 
 # Avec la clé dotenvx (poste du porteur du projet) : secrets du .env déchiffrés, IA active.
@@ -32,6 +32,5 @@ trap 'kill 0' EXIT
 sleep 3
 echo
 echo "  EduSmart est prêt : http://127.0.0.1:5173   (Ctrl+C pour arrêter)"
-echo "  Mot de passe de tous les comptes : pluie-de-mangues-a-bonamoussadi"
 echo
 wait

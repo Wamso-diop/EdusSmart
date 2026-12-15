@@ -1,28 +1,39 @@
 # EduSmart ENSPD
 
-Plateforme de cours en ligne de l'École Nationale Supérieure Polytechnique de Douala.
-Documentation : [CLAUDE.md](CLAUDE.md), [docs/SPEC.md](docs/SPEC.md), [docs/PLAN.md](docs/PLAN.md), [docs/DESIGN.md](docs/DESIGN.md).
+Plateforme de cours en ligne de l'École nationale supérieure polytechnique de Douala : classes
+virtuelles en direct, présence automatique, contrôles continus en ligne, résultats et emploi du temps.
+Elle couvre toute l'école (12 départements, 33 filières), avec un pilote au département GIT.
 
-## Examinateur : lancer en une commande
+![Accueil d'une enseignante : le cours en ligne en cours, la journée et les jours qui viennent](docs/apercu.png)
 
-Il faut **Python 3.12**, **[uv](https://docs.astral.sh/uv/getting-started/installation/)** et
-**Node 22** (avec npm). Docker et les clés secrètes ne sont pas nécessaires.
+## Lancer l'application
+
+**Prérequis :** Python 3.12, [uv](https://docs.astral.sh/uv/getting-started/installation/) et
+Node 22 (avec npm). Ni Docker ni clé secrète ne sont nécessaires.
+
+Depuis le dossier du projet :
 
 ```bash
 ./demarrer.sh
 ```
 
-Au premier lancement, la commande installe les dépendances (quelques minutes), crée la base et
-charge les données de démonstration. Il suffit ensuite d'ouvrir **http://127.0.0.1:5173**.
-Les ports 8000 et 5173 doivent être libres. `Ctrl+C` arrête tout. On peut relancer : ce qui existe
-déjà est gardé. Les séances de démonstration ne sont planifiées que s'il n'y en a aucune depuis
-les 12 dernières heures. Pour retrouver des cours qui commencent dans 2 minutes, repartir de zéro (voir plus bas).
+Ouvrir ensuite **http://127.0.0.1:5173**.
 
-**Mot de passe de tous les comptes : `pluie-de-mangues-a-bonamoussadi`**
+Au premier lancement, la commande installe les dépendances (quelques minutes), crée la base de
+données et charge les données de démonstration. `Ctrl+C` arrête tout.
 
-| Rôle | Identifiant | Ce qu'on y voit |
+- Les ports 8000 et 5173 doivent être libres.
+- Pour repartir de zéro, supprimer `backend/data/edusmart.db`, puis relancer la commande.
+- Une relance garde les données existantes. Les cours de démonstration ne sont replanifiés que s'il
+  n'y en a eu aucun depuis 12 heures.
+
+## Comptes de démonstration
+
+Le mot de passe, commun à tous les comptes, est communiqué séparément.
+
+| Rôle | Identifiant | À essayer |
 |---|---|---|
-| Étudiante, GIT génie logiciel 3 | `DEMO-ETU` | cours, CC, résultats, présences |
+| Étudiante, génie logiciel 3 (GL 3) | `DEMO-ETU` | cours, CC, résultats, présences |
 | Délégué, GL 3 | `DEMO-DEL` | idem, avec les droits du délégué |
 | Étudiante, tronc commun 1 | `DEMO-TC1` | cours et CC du tronc commun |
 | Étudiant, tronc commun 2 | `DEMO-TC2` | cours du niveau 2 |
@@ -33,31 +44,43 @@ les 12 dernières heures. Pour retrouver des cours qui commencent dans 2 minutes
 | Scolarité | `scolarite@demo.edusmart` | grille, justificatifs, comptes |
 | Administrateur | `admin@demo.edusmart` | tout, dont la planification |
 
-Les autres étudiants de GL 3 sont `DEMO-ETU2`, `DEMO-ETU3` et `DEMO-ETU4`.
+Autres étudiants de GL 3 : `DEMO-ETU2`, `DEMO-ETU3`, `DEMO-ETU4`.
 
-**Parcours conseillé** (deux navigateurs, ou une fenêtre privée pour le second compte) :
+## Parcours conseillé
 
-1. **Cours en ligne.** Deux cours commencent **2 minutes après le lancement** : « Réseaux LAN »
-   (GL 3) et « Analyse réelle 1 » (tronc commun). L'enseignant ouvre la salle depuis son accueil.
-   L'étudiant la rejoint : vidéo Jitsi, questions, discussion et présence automatique. La vidéo a
-   besoin d'Internet.
-2. **Contrôle continu.** `DEMO-TC1` passe le « CC1 Analyse réelle 1 », ouvert 90 minutes.
-   `enseignant2@demo.edusmart` le corrige puis publie les résultats. Côté GL 3, le « CC0 Rappels »
-   est déjà corrigé et publié : voir les résultats avec `DEMO-ETU`.
+Utiliser deux navigateurs, ou une fenêtre privée, pour être connecté avec deux comptes à la fois.
+
+1. **Cours en ligne.** Deux cours commencent 2 minutes après le lancement : « Réseaux LAN » (GL 3)
+   et « Analyse réelle 1 » (tronc commun). L'enseignant ouvre la salle depuis son accueil,
+   l'étudiant la rejoint : vidéo, questions, discussion, présence automatique. La vidéo (Jitsi)
+   demande une connexion Internet.
+2. **Contrôle continu.** `DEMO-TC1` passe le « CC1 Analyse réelle 1 », ouvert pendant 90 minutes ;
+   `enseignant2@demo.edusmart` le corrige et publie les résultats. En GL 3, le « CC0 Rappels » est
+   déjà corrigé et publié : résultats visibles avec `DEMO-ETU`.
 3. **Recherche et notifications.** `Ctrl K` (ou la loupe sur mobile) cherche un cours, un CC ou une
-   page. La cloche montre les notifications du compte connecté.
-4. **Mobile.** L'interface est conçue pour 360 px : outils du navigateur, mode appareil.
+   page ; la cloche affiche les notifications du compte connecté.
+4. **Mobile.** L'interface est pensée d'abord pour un écran de 360 px (mode appareil des outils
+   du navigateur).
 
-Les résumés et la correction assistée par IA sont désactivés sans clés. L'application l'indique et
-reste utilisable. Les données de démonstration sont dans `backend/data/edusmart.db` : supprimer ce
-fichier puis relancer repart de zéro.
+Sans clés d'IA, les résumés de cours et la correction assistée sont désactivés ; l'application
+le signale et reste utilisable.
 
-## Prérequis
+## Documentation
+
+- [Spécification fonctionnelle](docs/SPEC.md)
+- [Plan de développement](docs/PLAN.md)
+- [Design system](docs/DESIGN.md)
+
+---
+
+## Pour l'équipe technique
+
+### Prérequis
 
 Python 3.12 et [uv](https://docs.astral.sh/uv/), Node 22, [dotenvx](https://dotenvx.com) pour les
 secrets. En production : nginx.
 
-## Secrets (dotenvx)
+### Secrets (dotenvx)
 
 Les secrets du `.env` (`JWT_SECRET`, clés IA) sont **chiffrés** par dotenvx ; le reste reste lisible.
 La clé de déchiffrement est dans `.env.keys`, ignoré par Git : à garder en lieu sûr, jamais envoyée.
@@ -71,7 +94,7 @@ dotenvx set GEMINI_API_KEY "…" -f .env                 # changer un secret (il
 
 Le backend ne lit aucun fichier : il est toujours lancé par `dotenvx run`, qui déchiffre.
 
-## Développement
+### Développement
 
 ```bash
 # backend (http://localhost:8000, docs sur /docs)
@@ -84,7 +107,7 @@ dotenvx run -f ../.env -- uv run python scripts/seed_cc.py   # facultatif : CC d
 cd frontend && npm install && npm run dev
 ```
 
-## Vérifications (identiques à la CI)
+### Vérifications (identiques à la CI)
 
 ```bash
 cd backend
@@ -100,7 +123,7 @@ npm run build && npm run size && npm audit --audit-level=high
 npx playwright test  # démarre uvicorn + vite preview, parcours e2e + captures
 ```
 
-## Production (serveur de l'école, sans Docker)
+### Production (serveur de l'école, sans Docker)
 
 Code dans `/opt/edusmart`, compte système dédié `edusmart` :
 
@@ -140,14 +163,14 @@ curl http://127.0.0.1:8080/api/ready    # base et sauvegardes
 - Journaux : `journalctl -u edusmart-backend` (JSON).
 - Le backend passe la base en mode 600 au démarrage : elle doit appartenir au compte `edusmart` (ne jamais lancer le backend en root).
 
-## Sauvegardes
+### Sauvegardes
 
 - Automatique chaque jour à `BACKUP_HOUR` (heure de Douala), dans `backend/backups/`, en gardant les `BACKUP_KEEP` dernières.
 - Chaque sauvegarde est vérifiée (`PRAGMA integrity_check`) avant d'être gardée.
 - Sauvegarde immédiate : `cd /opt/edusmart/backend && sudo -u edusmart .venv/bin/python scripts/backup_now.py`
 - Copier régulièrement `backend/backups/` hors du serveur : un disque perdu emporte sinon la base et ses sauvegardes.
 
-### Restauration
+#### Restauration
 
 ```bash
 sudo systemctl stop edusmart-backend   # obligatoire : la restauration est refusée sinon
