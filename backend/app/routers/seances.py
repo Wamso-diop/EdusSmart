@@ -7,7 +7,8 @@ ses filières, le chef son département, la scolarité et l'administrateur toute
 from datetime import datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import AwareDatetime, BaseModel, Field
 from sqlmodel import Session, col, or_, select
 
@@ -39,12 +40,12 @@ from app.schemas.seances import (
     SeanceCreation,
     SeancePublique,
 )
-from app.services import deroulement, discussion, seances
+from app.services import deroulement, discussion, seances, supports
 from app.services.seances import ErreurSeance
 
 router = APIRouter(prefix="/seances", tags=["seances"])
 Planificateur = Annotated[Utilisateur, Depends(exige_role("chef_departement", "admin"))]
-_ERREURS = {c: {"model": ErreurReponse} for c in (400, 401, 403, 404, 409)}
+_ERREURS = {c: {"model": ErreurReponse} for c in (400, 401, 403, 404, 409, 413)}
 PERIODE_MAX = timedelta(days=42)
 
 
@@ -53,6 +54,7 @@ def _http(e: ErreurSeance) -> HTTPException:
         409 if e.code.startswith("conflit_")
         else 404 if e.code.endswith("_introuvable")
         else 403 if e.code == "hors_perimetre"
+        else 413 if e.code == "fichier_trop_gros"
         else 400
     )  # fmt: skip
     return HTTPException(code, detail={"code": e.code, "message": e.message})
@@ -420,3 +422,53 @@ def lister(
             return []
         requete = requete.where(or_(*conditions))
     return _publiques(session, list(session.exec(requete).all()))
+
+
+class SupportPublic(BaseModel):
+    id: int
+    titre: str
+    taille: int
+    version: int
+    depose_le: datetime
+
+
+@router.get("/{seance_id}/supports", response_model=list[SupportPublic], responses=_ERREURS)
+def les_supports(seance_id: int, moi: Courant, session: SessionDep):
+    try:
+        return supports.lister(session, moi, seance_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.post(
+    "/{seance_id}/supports", response_model=SupportPublic, status_code=201, responses=_ERREURS
+)
+def deposer_support(
+    seance_id: int,
+    moi: Courant,
+    session: SessionDep,
+    titre: Annotated[str, Form(max_length=120)],
+    fichier: UploadFile,
+):
+    contenu = fichier.file.read(supports.TAILLE_MAX + 1)
+    try:
+        return supports.deposer(session, moi, seance_id, titre, contenu)
+    except ErreurSeance as e:
+        raise _http(e) from None
+
+
+@router.get(
+    "/{seance_id}/supports/{support_id}/fichier",
+    responses={200: {"content": {"application/pdf": {}}}, **_ERREURS},
+)
+def fichier_support(seance_id: int, support_id: int, moi: Courant, session: SessionDep):
+    try:
+        s = supports.un(session, moi, seance_id, support_id)
+    except ErreurSeance as e:
+        raise _http(e) from None
+    return FileResponse(
+        supports.chemin(s),
+        media_type="application/pdf",
+        filename=f"support-{s.id}-v{s.version}.pdf",
+        headers={"Cache-Control": "private, no-store"},
+    )

@@ -1,4 +1,4 @@
-"""Panneau de la salle de cours (SPEC F4) : discussion et questions votées. Dates en UTC."""
+"""Panneau de la salle de cours (SPEC F4) : discussion, questions votées, supports. Dates en UTC."""
 
 from datetime import datetime
 
@@ -39,3 +39,16 @@ class VoteQuestion(SQLModel, table=True):
 
     question_id: int = Field(foreign_key="question_salle.id", primary_key=True, ondelete="CASCADE")
     etudiant_id: int = Field(foreign_key="utilisateur.id", primary_key=True, ondelete="CASCADE")
+
+
+class Support(SQLModel, table=True):
+    """Support de cours (PDF) d'un EC. Un nouveau dépôt du même titre en fait une version."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    ec_id: int = Field(foreign_key="ec.id", index=True, ondelete="CASCADE")
+    titre: str = Field(max_length=120)
+    fichier: str = Field(max_length=64)  # nom régénéré, rangé hors du dossier public
+    taille: int
+    version: int = 1
+    depose_par: int = Field(foreign_key="utilisateur.id")
+    depose_le: datetime = Field(default_factory=_maintenant)
