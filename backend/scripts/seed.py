@@ -25,7 +25,10 @@ COMPTES = [
     ("etudiant", "DEMO-ETU3", "etudiant3@demo.edusmart", "Grâce", "Mvondo"),
     ("etudiant", "DEMO-ETU4", "etudiant4@demo.edusmart", "Yannick", "Essomba"),
     ("delegue", "DEMO-DEL", "delegue@demo.edusmart", "Brice", "Mbarga"),
+    ("etudiant", "DEMO-TC1", "tc1@demo.edusmart", "Mireille", "Nkoulou"),
+    ("etudiant", "DEMO-TC2", "tc2@demo.edusmart", "Junior", "Abanda"),
     ("enseignant", None, "enseignant@demo.edusmart", "Clarisse", "Ngo Nlend"),
+    ("enseignant", None, "enseignant2@demo.edusmart", "Hervé", "Kamga"),
     ("resp_filiere", None, "resp.filiere@demo.edusmart", "Paul", "Ekane"),
     ("chef_departement", None, "chef.departement@demo.edusmart", "Joseph", "Tchakounté"),
     ("scolarite", None, "scolarite@demo.edusmart", "Linda", "Etoa"),
@@ -89,6 +92,15 @@ def main() -> None:
             if u.filiere_id is None:
                 u.filiere_id, u.niveau = gl.id, 3
                 print(f"{u.matricule:17} → Génie logiciel, niveau 3")
+        session.commit()
+
+        # Tronc commun (ESTB) : un étudiant de niveau 1, un de niveau 2.
+        tc = session.exec(select(Filiere).where(Filiere.nom == "Tronc commun")).one()
+        for matricule, niveau in (("DEMO-TC1", 1), ("DEMO-TC2", 2)):
+            u = session.exec(select(Utilisateur).where(Utilisateur.matricule == matricule)).one()
+            if u.filiere_id is None:
+                u.filiere_id, u.niveau = tc.id, niveau
+                print(f"{matricule:17} → Tronc commun, niveau {niveau}")
         session.commit()
 
 

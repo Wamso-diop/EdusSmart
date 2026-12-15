@@ -20,9 +20,11 @@ Ces cas serviront aussi de jeu d'essai pour l'écran d'anomalies de l'import (SP
 | 137 | Mécatronique, S6 | EPD-GM3021 utilisé pour deux EC |
 | 155, 164, 185 | Sciences de l'ingénieur, L1 S1 | EPD-TCO-1131 utilisé pour deux EC |
 | 158 | Sciences de l'ingénieur, L2 S4 | EPD-TCO2252 utilisé pour deux EC |
+| 119 | Tronc commun, S2 | UE « Technologie 2 » codée EPD-TCO-131, code de « Technologie 1 » (S1). Fichier de démonstration : EPD-TCO-132 (suite des UE du S2 : 102, 112, 122, 142, 152), **à confirmer par la scolarité** |
 | 170 | EEA, M1 S7 | aucun code d'EC ni d'UE (« EPD-EEA » seul) ; intitulés d'UE qui ne correspondent pas aux EC |
 
 ## Valeurs manquantes ou incohérentes
+- p. 121 : tronc commun S4, « Stage technique (obligatoire) » EPD-ESB-2443 sans heures ni crédits (« 2 mois maximum ») ; retiré du fichier de démonstration publiable (l'UE EPD-ESB-244 garde ses 6 crédits). Le S4 est titré « Enseignements scientifiques et technologique de base » avec des codes EPD-ESB, les S1 à S3 « Tronc commun » avec EPD-TCO. EPD-TCO-1221 (S2) et EPD-TCO-2231 (S3) portent presque le même intitulé « Chimie pour ingénieur 2 ». Relevé le 15/12/2026.
 - p. 60 : EPD-GIT-3012 (GL, S5), TH absent.
 - p. 62 : EPD-GIT-4031 (GL, S7), crédits absents.
 - p. 62 : EPD-GIT-4121 (GL, S7, Ingénierie et conception logicielle), TH 45 pour CM+TD+TP+TPE = 40 ; EPD-GIT-4042 (Bases de données avancées), TH 45 pour 50. Relevé le 14/12/2026 en recopiant la grille GL.
