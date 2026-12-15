@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { JitsiMeeting } from "@jitsi/react-sdk";
-import { Broadcast, CheckCircle, Clock, PhoneDisconnect, QrCode, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
+import { Broadcast, CheckCircle, Microphone, MicrophoneSlash, Clock, PhoneDisconnect, QrCode, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
 import { CameroonFlag } from "@/components/CameroonFlag";
 import { heure } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
@@ -13,6 +13,7 @@ import "./classe.css";
 import { CodeQR } from "./CodeQR";
 import { PanneauCours } from "./PanneauCours";
 import { usePresence, type Liaison, type Niveau } from "./usePresence";
+import { transcriptionPossible, useTranscription } from "./useTranscription";
 
 type Salle = components["schemas"]["Salle"];
 
@@ -248,6 +249,7 @@ function CommandesEnseignant({ salle, onChange, onFin }: { salle: Salle; onChang
         </>
       )}
       {enCours && <Thermometre seanceId={salle.seance.id} />}
+      {enCours && <Transcription seanceId={salle.seance.id} />}
       {erreur && (
         <p className="k-message k-message--erreur" role="alert">
           <WarningCircle weight="fill" aria-hidden="true" />
@@ -379,6 +381,28 @@ function JeSuisLa({ expire, onConfirmer }: { expire: number; onConfirmer: () => 
       <button ref={bouton} className="m-btn m-btn--cyan" onClick={onConfirmer}>
         {reste > 0 ? "Je suis là" : "Fermer"}
       </button>
+    </div>
+  );
+}
+
+/** Transcription de la voix de l'enseignant, base du résumé de fin de cours (SPEC F6). */
+function Transcription({ seanceId }: { seanceId: number }) {
+  const [actif, setActif] = useState(false);
+  const { etat, envoyes } = useTranscription(seanceId, actif);
+  if (!transcriptionPossible)
+    return <p className="m-sec cv-transcription">Transcription indisponible dans ce navigateur : utilisez Chrome ou Edge.</p>;
+  const texte =
+    etat === "refusee" ? "Micro refusé : autorisez-le dans le navigateur, puis réessayez."
+    : etat === "erreur" ? "La transcription s'est interrompue. Réessayez."
+    : actif ? `Transcription en cours : ${envoyes} phrase${envoyes > 1 ? "s" : ""} enregistrée${envoyes > 1 ? "s" : ""}.`
+    : "Votre voix sert au résumé de fin de cours. Rien n'est enregistré tant que la transcription est arrêtée.";
+  return (
+    <div className="cv-transcription">
+      <button type="button" className="m-btn m-btn--trait" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
+        {actif ? <MicrophoneSlash aria-hidden="true" /> : <Microphone aria-hidden="true" />}
+        {actif ? "Arrêter la transcription" : "Activer la transcription"}
+      </button>
+      <p className="m-sec" role="status">{texte}</p>
     </div>
   );
 }

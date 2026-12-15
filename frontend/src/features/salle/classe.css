@@ -76,3 +76,5 @@
 .cv-support:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cv-depot { display: grid; gap: 12px; padding-block: 12px 16px; border-block-end: 1px solid var(--trait); }
 .cv-fichier { padding-block: 10px; }
+.cv-transcription { display: grid; gap: 6px; max-inline-size: 360px; }
+.cv-transcription .m-sec { margin: 0; font-size: 13px; }
