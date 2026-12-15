@@ -28,5 +28,5 @@
 .e-cc .m-jauge { display: block; }
 
 @media (max-width: 1023px) {
-  .e-copies { order: 2; } .e-cc { order: 3; } .e-jour { order: 4; }
+  .e-copies { order: 2; } .e-cc { order: 3; } .ens-jour { order: 4; }
 }

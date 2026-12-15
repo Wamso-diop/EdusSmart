@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { CaretLeft, CaretRight, ChartBar, CheckCircle, SealCheck, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { LogoEduSmart } from "@/components/LogoEduSmart";
 import { Coquille } from "@/prototypes/Coquille";
 import { HORS_LIGNE, quand, TYPES_QUESTION } from "./commun";
 import { Histogramme } from "./Histogramme";
@@ -59,9 +60,20 @@ export function MesResultats() {
                   <SealCheck weight="fill" aria-hidden="true" /> Dernier résultat publié
                 </p>
                 <h2 id="dernier-titre">{dernier.titre}</h2>
-                <p className="m-seance__meta">
-                  {dernier.note === null ? "Pas de copie remise." : `${fr(dernier.note)} sur ${fr(dernier.total)}`}
-                  {dernier.moyenne !== null ? `, moyenne de la classe ${fr(dernier.moyenne)}.` : "."}
+                <p className="r-dernier">
+                  <span className="r-dernier__note">
+                    {dernier.note === null ? "—" : fr(dernier.note)}
+                    <small>/{fr(dernier.total)}</small>
+                  </span>
+                  <span className="m-seance__meta">
+                    {dernier.note === null ? "Pas de copie remise." : dernier.ec_intitule}
+                    {dernier.moyenne !== null && (
+                      <>
+                        <br />
+                        Moyenne de la classe : {fr(dernier.moyenne)}
+                      </>
+                    )}
+                  </span>
                 </p>
                 <div className="m-seance__actions">
                   <Link className="m-btn m-btn--cyan" to={`/resultats/${dernier.evaluation_id}`}>Voir le détail et la correction</Link>
@@ -82,7 +94,10 @@ export function MesResultats() {
                         {r.titre}
                         <span className="m-sec">{r.ec_intitule}, {quand(r.ouverture).toLowerCase()}</span>
                       </span>
-                      <span className="cc-note">{r.note === null ? "—" : `${fr(r.note)} / ${fr(r.total)}`}</span>
+                      <span className="r-liste__note">
+                        {r.note === null ? "—" : fr(r.note)}
+                        <small>/{fr(r.total)}</small>
+                      </span>
                       <CaretRight weight="bold" aria-hidden="true" />
                     </Link>
                   </li>
@@ -145,14 +160,18 @@ export function ResultatCC() {
             <div className="m-col">
               <section className="r-note" aria-labelledby="note-titre">
                 <h2 id="note-titre" className="sr-only">Votre note</h2>
-                <p className="r-note__chiffre">
-                  {r.note === null ? "—" : fr(r.note)}
-                  <small>/{fr(s.total)}</small>
-                </p>
-                <p className="r-note__valide">
-                  <SealCheck weight="fill" aria-hidden="true" />
-                  {r.note === null ? "Pas de copie remise pour ce CC" : `Note validée par ${r.valide_par}`}
-                </p>
+                <div className="r-note__haut">
+                  <div>
+                    <p className="r-note__chiffre">
+                      {r.note === null ? "—" : fr(r.note)}
+                      <small>/{fr(s.total)}</small>
+                    </p>
+                    <p className="r-note__valide">
+                      {r.note === null ? "Pas de copie remise pour ce CC" : `Note validée par ${r.valide_par}`}
+                    </p>
+                  </div>
+                  {r.note !== null && <Cachet />}
+                </div>
                 <dl className="r-stats">
                   <div>
                     <dt>Position</dt>
@@ -168,11 +187,11 @@ export function ResultatCC() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Moyenne de la classe</dt>
+                    <dt>Moyenne</dt>
                     <dd>{s.moyenne === null ? "—" : fr(s.moyenne)}</dd>
                   </div>
                   <div>
-                    <dt>Meilleure note</dt>
+                    <dt>Meilleure</dt>
                     <dd>{s.meilleure === null ? "—" : fr(s.meilleure)}</dd>
                   </div>
                 </dl>
@@ -183,7 +202,7 @@ export function ResultatCC() {
                   <h2 id="rep-titre">Notes de la classe</h2>
                 </div>
                 <p className="m-sec">
-                  Nombre d'étudiants par tranche de {fr(s.total / 10)} point{s.total / 10 > 1 ? "s" : ""}.{r.note !== null && " Votre tranche est en couleur."}
+                  Nombre d'étudiants par tranche de {fr(s.total / 10)} point{s.total / 10 > 1 ? "s" : ""}.{r.note !== null && ` Votre tranche est marquée «\u00a0Vous\u00a0».`}
                 </p>
                 <Histogramme repartition={s.repartition} total={s.total} moyenne={s.moyenne} note={r.note} />
               </section>
@@ -221,15 +240,12 @@ export function ResultatCC() {
                   <ul className="r-liste">
                     {aRevoir.map(({ q, n }) => (
                       <li key={q.id}>
-                        <a href={`#q-${q.id}`}>
-                          <span className="r-liste__num">{n}</span>
-                          <span className="r-liste__texte">
-                            <span className="cc-resume">{q.enonce}</span>
-                            <span className="m-sec">
-                              {fr(q.points)} point{q.points > 1 ? "s" : ""} sur {fr(q.max)}
-                            </span>
+                        <a href={`#q-${q.id}`} aria-label={`Question ${n}, ${fr(q.points)} point${q.points > 1 ? "s" : ""} sur ${fr(q.max)}`}>
+                          <span className="cc-num">Q{n}</span>
+                          <span className="cc-resume">{q.enonce}</span>
+                          <span className="r-liste__pts">
+                            {fr(q.points)}/{fr(q.max)}
                           </span>
-                          <CaretRight weight="bold" aria-hidden="true" />
                         </a>
                       </li>
                     ))}
@@ -260,7 +276,7 @@ function Corrige({ q, n }: { q: QuestionR; n: number }) {
     <li className="cc-q" id={`q-${q.id}`} tabIndex={-1}>
       <div className="cc-q__tete">
         <p className="m-sec">
-          Question {n}, {TYPES_QUESTION[q.type]}
+          <span className="cc-num">Q{n}</span> {TYPES_QUESTION[q.type]}
           {q.chapitre ? `, ${q.chapitre}` : ""}
         </p>
         <p className="cc-note">
@@ -302,5 +318,26 @@ function Corrige({ q, n }: { q: QuestionR; n: number }) {
         </>
       )}
     </li>
+  );
+}
+
+/** Cachet de l'école posé sur la note validée (maquette c-resultat). Décoratif. */
+function Cachet() {
+  return (
+    <span className="r-cachet" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id="r-cercle" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0" />
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="60" cy="60" r="38" fill="var(--logo-fond)" stroke="currentColor" strokeWidth="0.8" />
+        <text className="r-cachet__texte">
+          <textPath href="#r-cercle" textLength="290" lengthAdjust="spacing">
+            École nationale supérieure polytechnique, Douala
+          </textPath>
+        </text>
+      </svg>
+      <LogoEduSmart withName={false} />
+    </span>
   );
 }

@@ -1,28 +1,32 @@
-/* Mes présences : bloc fort (assiduité), puis une carte par EC. */
-.pr-bloc { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 20px; border-radius: var(--rayon-carte); background: var(--bloc); color: var(--bloc-texte); }
-.pr-anneau { position: relative; inline-size: 108px; block-size: 108px; }
+/* Mes présences : l'aplat (assiduité), puis une rubrique par EC, séances en lignes à filets. */
+.pr-bloc { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 16px; border-radius: var(--rayon-bloc); background: var(--bloc); color: var(--bloc-texte); }
+.pr-anneau { position: relative; inline-size: 96px; block-size: 96px; }
 .pr-anneau svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
 .pr-anneau circle { fill: none; stroke-width: 10; }
-.pr-anneau__piste { stroke: var(--bloc-voile); }
-.pr-anneau__plein { stroke: var(--cyan); stroke-linecap: round; }
-.pr-anneau p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 30px; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
-.pr-anneau small { font-size: 0.5em; color: var(--bloc-texte-2); }
-.pr-bloc__texte { display: grid; gap: 10px; min-inline-size: 0; }
-.pr-bloc h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-.pr-compteurs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--bloc-texte-2); font-size: 13.5px; }
-.pr-compteurs strong { color: var(--bloc-texte); font-variant-numeric: tabular-nums; }
+.pr-anneau__piste { stroke: var(--bloc-trait); }
+.pr-anneau__plein { stroke: var(--cyan); }
+.pr-anneau p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 28px; font-variant-numeric: lining-nums tabular-nums; }
+.pr-anneau small { font-size: 0.55em; margin-inline-start: 1px; }
+.pr-bloc__texte { display: grid; gap: 8px; min-inline-size: 0; }
+.pr-bloc h2 { font-size: 22px; line-height: 1.15; text-wrap: balance; }
+.pr-compteurs { display: grid; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; }
+.pr-compteurs strong { display: inline-block; min-inline-size: 1.3em; font-variant-numeric: tabular-nums lining-nums; }
 
-.pr-ecs { display: grid; gap: 14px; }
-.pr-ec { display: grid; gap: 8px; }
-.pr-ec__tete { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-.pr-ec__tete h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.pr-ec__tete .m-sec { margin: 2px 0 0; font-size: 13.5px; }
-.pr-ec__chiffre { display: grid; justify-items: end; margin: 0; flex: none; }
-.pr-ec__chiffre strong { font-family: var(--titre); font-size: 22px; font-variant-numeric: tabular-nums; }
-.pr-ec__chiffre span { color: var(--texte-2); font-size: 12.5px; }
+.pr-ecs { display: grid; gap: 24px; }
+.pr-ec__tete { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding-block-end: 8px; }
+.pr-ec__tete h3 { margin: 0; font-family: var(--titre); font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.pr-ec__tete .m-sec { margin: 2px 0 0; font-size: 13px; }
+.pr-ec__chiffre { display: grid; justify-items: end; margin: 0; flex: none; line-height: 1.2; }
+.pr-ec__chiffre strong { font-family: var(--titre); font-size: 22px; font-weight: 700; }
+.pr-ec__chiffre span { color: var(--texte-2); font-size: 13px; }
+
+/* Une séance par ligne : quand, état, taux suivi ; le justificatif dessous, aligné sur la première colonne. */
 .pr-seances { margin: 0; padding: 0; list-style: none; }
-.pr-seances li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
-.pr-quand { display: grid; font-weight: 600; }
+.pr-seances li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 6px 12px;
+  min-block-size: 44px; padding-block: 10px; border-block-start: 1px solid var(--trait);
+}
+.pr-quand { display: grid; font-weight: 600; font-size: 14.5px; line-height: 1.35; }
 .pr-quand span { color: var(--texte-2); font-size: 13px; font-weight: 400; }
 .pr-statut { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 .pr-statut svg { inline-size: 18px; block-size: 18px; }
@@ -30,29 +34,56 @@
 .pr-statut--retard svg { color: var(--cyan-profond); }
 .pr-statut--absent { color: var(--danger); }
 .pr-statut--justifie svg { color: var(--texte-2); }
-.pr-taux { margin-inline-start: 4px; padding: 1px 6px; border-radius: var(--rayon); background: var(--page); color: var(--texte-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pr-taux { justify-self: end; color: var(--texte-2); font-size: 13px; }
+
+.pr-justif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--texte-2); font-size: 13.5px; }
+p.pr-justif svg { inline-size: 16px; block-size: 16px; margin-inline-end: -6px; }
+.pr-justif .m-btn { min-block-size: 44px; padding-inline: 16px; font-size: 14px; }
+.pr-justif__refus { flex-basis: 100%; margin: 0; color: var(--danger); overflow-wrap: anywhere; }
+
+/* Boîte « Justifier » : feuille posée en bas sur téléphone, boîte centrée ailleurs. */
+@media (max-width: 599px) {
+  .e-dialogue.pr-feuille {
+    margin: auto 0 0; inline-size: 100%; max-inline-size: 100%; padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+    border: 0; border-block-start: 1px solid var(--trait); border-radius: var(--rayon-bloc) var(--rayon-bloc) 0 0;
+  }
+  .e-dialogue.pr-feuille[open] { animation: pr-monte var(--duree) var(--courbe); }
+}
+@keyframes pr-monte { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .e-dialogue.pr-feuille[open] { animation: none; } }
 
 @media (min-width: 720px) {
-  .pr-bloc { padding: 26px 28px; gap: 28px; }
-  .pr-anneau { inline-size: 132px; block-size: 132px; }
-  .pr-anneau p { font-size: 38px; }
-  .pr-bloc h2 { font-size: 26px; }
-  .pr-ecs { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+  .pr-bloc { padding: 24px 28px; gap: 28px; }
+  .pr-anneau { inline-size: 124px; block-size: 124px; }
+  .pr-anneau p { font-size: 36px; }
+  .pr-bloc h2 { font-size: 30px; }
+  .pr-compteurs { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 15px; }
+  .pr-ecs { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 28px 40px; align-items: start; }
 }
 
-/* Justificatif sous une absence ou un retard. */
-.pr-justif { flex-basis: 100%; display: grid; gap: 6px; margin: 0; color: var(--texte-2); font-size: 13.5px; }
-.pr-justif .m-btn { justify-self: start; inline-size: auto; }
-.pr-justif__refus { margin: 0; color: var(--danger); overflow-wrap: anywhere; }
-.pr-fichier { padding-block: 10px; }
+/* Alertes d'absences : dans la rubrique EC de l'étudiant, et la liste de suivi d'une classe. */
+.pr-alerte { display: flex; gap: 8px; align-items: start; margin: 0 0 8px; padding: 10px 12px; border-radius: var(--rayon); background: var(--panneau); font-size: 14px; font-weight: 600; }
+.pr-alerte svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; color: var(--danger); }
+.pr-alertes h2 { margin-block-end: 6px; }
+.pr-alertes ul { margin: 0; padding: 0; list-style: none; border-block-end: 1px solid var(--trait); }
+.pr-alertes li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline;
+  padding-block: 10px; border-block-start: 1px solid var(--trait);
+}
+.pr-alertes__qui { display: grid; min-inline-size: 0; }
+.pr-alertes__ec { grid-column: 1; grid-row: 2; min-inline-size: 0; overflow-wrap: anywhere; font-size: 14px; }
+.pr-alertes .m-sec { font-size: 13px; }
+.pr-alertes__n { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.pr-alertes__n svg { inline-size: 18px; block-size: 18px; align-self: center; }
+@media (min-width: 900px) {
+  .pr-alertes li { grid-template-columns: minmax(180px, 1fr) minmax(0, 1.6fr) auto; align-items: center; }
+  .pr-alertes__ec { grid-column: 2; grid-row: 1; }
+  .pr-alertes__n { grid-column: 3; }
+}
 
-/* Alertes d'absences : dans la carte EC de l'étudiant, et la liste de suivi d'une classe. */
-.pr-alerte { display: flex; gap: 8px; align-items: start; margin: 0; padding: 10px 12px; border-radius: var(--rayon); border: 1px solid var(--danger); color: var(--danger); font-size: 14px; font-weight: 600; }
-.pr-alerte svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; }
-.pr-alertes h2 { margin: 0 0 8px; font-size: 18px; }
-.pr-alertes ul { margin: 0; padding: 0; list-style: none; }
-.pr-alertes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
-.pr-alertes li > span:first-child { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
-.pr-alertes .m-sec { font-size: 13.5px; }
-.pr-alertes__n { display: inline-flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; font-variant-numeric: tabular-nums; }
-.pr-alertes__n svg { inline-size: 18px; block-size: 18px; }
+/* Téléphone étroit : l'état passe sous la date, le taux reste aligné à droite. */
+@media (max-width: 479px) {
+  .pr-seances li { grid-template-columns: minmax(0, 1fr) 44px; }
+  .pr-statut { grid-column: 1; grid-row: 2; }
+  .pr-taux { grid-column: 2; grid-row: 1; }
+}

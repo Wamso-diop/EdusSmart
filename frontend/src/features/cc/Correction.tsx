@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, CheckCircle, Megaphone, PencilSimpleLine, WarningCircle, XCircle } from "@phosphor-icons/react";
+import { CaretLeft, CheckCircle, Megaphone, PencilSimpleLine, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
 import { heure, jourDe } from "@/features/seances/semaine";
-import "@/features/seances/emploi.css";
 import { HORS_LIGNE, quand, TYPES_QUESTION } from "./commun";
 import { Histogramme } from "./Histogramme";
 import "./cc.css";
@@ -88,10 +87,10 @@ export default function Correction() {
 
   return (
     <Coquille actif="Évaluations" role="enseignant">
+      <Link to="/evaluations" className="r-retour">
+        <CaretLeft weight="bold" aria-hidden="true" /> Évaluations
+      </Link>
       <div className="m-salut">
-        <Link to="/evaluations" className="pl-retour">
-          <ArrowLeft aria-hidden="true" /> Évaluations
-        </Link>
         <h1>{e?.titre ?? "Copies"}</h1>
         {e && (
           <p>
@@ -158,7 +157,7 @@ export default function Correction() {
               ) : (
                 <ul className="cc-liste">
                   {tab.copies.map((c) => (
-                    <li key={c.tentative_id}>
+                    <li key={c.tentative_id} className="cc-ligne cc-ligne--copie">
                       <button className="cc-copie" aria-current={c.tentative_id === copie?.tentative_id || undefined} onClick={() => void ouvrir(c)}>
                         <span className="m-ec">{c.etudiant}</span>
                         <span className="m-sec">
@@ -167,9 +166,14 @@ export default function Correction() {
                           {c.sorties ? `. A quitté la page ${c.sorties} fois` : ""}
                         </span>
                       </button>
-                      <span className="cc-note">
-                        {c.statut === "en_cours" ? "—" : c.a_corriger ? `${c.a_corriger} à noter` : `${fr(c.note ?? 0)} / ${fr(e.total)}`}
-                      </span>
+                      {c.a_corriger && c.statut !== "en_cours" ? (
+                        <span className="cc-etat cc-etat--noter">
+                          <PencilSimpleLine weight="bold" aria-hidden="true" />
+                          {c.a_corriger} à noter
+                        </span>
+                      ) : (
+                        <span className="cc-note">{c.statut === "en_cours" ? "—" : `${fr(c.note ?? 0)} / ${fr(e.total)}`}</span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -195,7 +199,7 @@ function StatsCC({ s, publie }: { s: Stats; publie: boolean }) {
       <div className="m-carte__tete">
         <h2 id="stats-titre">Statistiques{publie ? "" : " provisoires"}</h2>
       </div>
-      <dl className="cc-stats">
+      <dl className="cc-reperes cc-reperes--4">
         {([["Moyenne", s.moyenne], ["Médiane", s.mediane], ["Meilleure", s.meilleure], ["Plus basse", s.plus_basse]] as const).map(([t, v]) => (
           <div key={t}>
             <dt>{t}</dt>
@@ -203,14 +207,14 @@ function StatsCC({ s, publie }: { s: Stats; publie: boolean }) {
           </div>
         ))}
       </dl>
-      <p className="m-sec">{s.effectif} note{s.effectif > 1 ? "s" : ""} sur {fr(s.total)}, une par étudiant (sa meilleure copie).</p>
+      <p className="m-sec cc-stats-note">{s.effectif} note{s.effectif > 1 ? "s" : ""} sur {fr(s.total)}, une par étudiant (sa meilleure copie).</p>
       <Histogramme repartition={s.repartition} total={s.total} moyenne={s.moyenne} />
       <h3 className="cc-sous-titre">Réussite par question</h3>
       <ul className="r-chap">
         {s.questions.map((q, i) => (
           <li key={q.id}>
             <div className="r-chap__ligne">
-              <span className="cc-resume">{i + 1}. {q.enonce}</span>
+              <span className="cc-resume"><span className="cc-num">Q{i + 1}</span> {q.enonce}</span>
               <span className="r-chap__pts">{q.reussite === null ? "—" : `${Math.round(q.reussite * 100)} %`}</span>
             </div>
             <span className="m-jauge" aria-hidden="true">
@@ -278,7 +282,7 @@ function QuestionCorrigee({ n, q, tentative, modifiable, onNote }: { n: number; 
     <li className="cc-q" data-a-noter={aNoter || undefined}>
       <div className="cc-q__tete">
         <p className="m-sec">
-          Question {n}, {TYPES_QUESTION[q.type]}
+          <span className="cc-num">Q{n}</span> {TYPES_QUESTION[q.type]}
         </p>
         <p className="cc-note">{aNoter ? "À noter" : `${fr(q.points ?? 0)} / ${fr(q.max)}`}</p>
       </div>

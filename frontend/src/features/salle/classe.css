@@ -1,80 +1,153 @@
 /* Classe virtuelle réelle : la scène (Jitsi) d'abord, puis l'état de présence et les commandes. */
 .cv-corps { flex: 1; display: flex; flex-direction: column; min-block-size: 0; min-inline-size: 0; }
-.cv-corps > .k-message { margin: 12px 16px 0; }
+.cv-corps > .k-message { margin: 12px 16px; }
 .cv-scene { flex: 1; aspect-ratio: auto; min-block-size: 56dvh; }
-.cv-scene > div:not(.s-scene__panne) { min-block-size: 56dvh; }
-.cv-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--trait); background: var(--surface); }
-.cv-presence { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--texte-2); font-size: 14px; font-weight: 600; }
+.cv-scene:has(> .s-scene__panne), .cv-scene:has(> .cv-qr) { min-block-size: 240px; }
+.cv-scene > div:not(.s-scene__panne, .cv-qr) { position: relative; z-index: 1; min-block-size: 56dvh; }
+/* Tant que Jitsi charge (ou si le réseau le bloque), la scène dit ce qu'elle attend. */
+.cv-attente {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; margin: 0;
+  color: var(--sur-encre); font-weight: 600; font-size: 14px; text-align: center;
+}
+.cv-attente svg { inline-size: 28px; block-size: 28px; color: var(--cyan); }
+
+/* Barre du bas. Téléphone : état de présence et Quitter (rond rouge) sur une ligne, « Vous suivez ? » dessous. */
+.cv-bas {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 12px 16px; border-block-end: 1px solid var(--trait); background: var(--surface);
+}
+.cv-bas > .s-humeur { order: 0; grid-column: 1 / -1; grid-row: 2; padding: 0; }
+.cv-bas > .cv-commandes { align-self: end; }
+.cv-presence { display: flex; align-items: start; gap: 8px; margin: 0; color: var(--texte-2); font-size: 14px; font-weight: 500; line-height: 1.4; }
 .cv-presence svg { flex: none; inline-size: 20px; block-size: 20px; }
+.cv-presence--ok { color: var(--texte); }
 .cv-presence--ok svg { color: var(--succes); }
-.cv-commandes { flex: 1 1 220px; display: grid; gap: 8px; }
+/* Le nom « Quitter » reste lu par les lecteurs d'écran ; au téléphone le rond rouge suffit à l'œil. */
+.cv-quitter { grid-column: 2; grid-row: 1; align-self: end; }
+.cv-quitter span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cv-commandes { display: grid; gap: 12px; min-inline-size: 0; }
 .cv-commandes .m-btn { inline-size: 100%; }
-.cv-quitter { flex: none; }
+.cv-commandes > .m-sec { margin: 0; font-size: 14px; }
+.cv-commandes > .k-message { font-size: 14px; }
 
 @media (min-width: 1024px) {
-  .cv-corps { padding: 20px; gap: 16px; }
-  .cv-corps > .k-message { margin: 0; }
-  .cv-scene { border-radius: var(--rayon-bloc); overflow: hidden; min-block-size: 320px; }
-  .cv-scene > div:not(.s-scene__panne) { min-block-size: 0; block-size: 100%; }
-  .cv-bas { padding: 12px 16px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); }
-  .cv-commandes { flex: 0 1 320px; }
+  .cv-corps { padding: 16px 20px 0; background: var(--panneau); }
+  .cv-corps > .k-message { margin: 0 0 12px; }
+  .cv-scene { border-radius: var(--rayon-bloc); min-block-size: 300px; }
+  .cv-scene > div:not(.s-scene__panne, .cv-qr) { min-block-size: 0; block-size: 100%; }
+  .cv-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 0 16px; border: 0; background: none; }
+  .cv-presence { flex: 1 1 260px; align-items: center; }
+  .cv-quitter { margin-inline-start: auto; align-self: auto; }
+  .cv-quitter span { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
+}
+
+/* Enseignant, téléphone : outils empilés et séparés par des filets, « Terminer » et le rond Quitter côte à côte en bas. */
+.cv-bas--enseignant .cv-commandes { gap: 14px; }
+.cv-bas--enseignant .cv-thermo + .cv-transcription { padding-block-start: 14px; border-block-start: 1px solid var(--trait); }
+
+/* Enseignant, ordinateur : une bande réglée en cellules alignées (avis, transcription, actions), Quitter isolé à droite. */
+@media (min-width: 1024px) {
+  .cv-bas--enseignant {
+    display: grid; grid-auto-flow: column; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); grid-auto-columns: auto;
+    align-items: center; gap: 0; padding: 14px 0 16px;
+  }
+  .cv-bas--enseignant .cv-commandes { display: contents; }
+  .cv-bas--enseignant .cv-commandes > *, .cv-bas--enseignant > .cv-quitter { grid-row: 1; }
+  .cv-bas--enseignant .cv-commandes .m-btn { inline-size: auto; justify-self: start; }
+  .cv-bas--enseignant .cv-thermo { padding-inline-end: 20px; }
+  .cv-bas--enseignant .cv-transcription,
+  .cv-bas--enseignant .cv-thermo + .cv-transcription { padding: 0 20px; border: 0; border-inline-start: 1px solid var(--trait-champ); }
+  .cv-bas--enseignant .cv-transcription:first-child { padding-inline-start: 0; border: 0; }
+  .cv-bas--enseignant .cv-commandes > .m-btn { margin-inline-start: 12px; }
+  .cv-bas--enseignant .cv-commandes > .m-sec { grid-column: 1 / 3; padding-inline-end: 20px; }
+  .cv-bas--enseignant .cv-commandes > .m-sec + .m-btn { margin-inline-start: 0; }
+  .cv-bas--enseignant > .cv-quitter { grid-column: auto; margin-inline-start: 20px; padding-inline-start: 20px; box-shadow: -1px 0 0 0 var(--trait-champ); border-radius: 0; background: none; color: var(--danger); }
+  .cv-bas--enseignant .cv-commandes > .k-message { grid-row: 2; grid-column: 1 / -1; margin-block-start: 12px; }
 }
 
 /* QR code en salle : grand, contrasté (fond blanc imposé par la lecture des appareils photo). */
-.cv-qr { display: grid; justify-items: center; align-content: center; gap: 16px; padding: 20px; text-align: center; }
-.cv-qr__image { inline-size: min(70vw, 52dvh, 420px); aspect-ratio: 1; border-radius: var(--rayon-carte); overflow: hidden; }
+.cv-qr { display: grid; inline-size: 100%; box-sizing: border-box; justify-self: stretch; justify-items: center; align-content: center; gap: 16px; padding: 20px; text-align: center; }
+.cv-qr__image { inline-size: min(68vw, 50dvh, 400px); aspect-ratio: 1; border-radius: var(--rayon-carte); overflow: hidden; background: var(--sur-encre); }
 .cv-qr__image svg { display: block; inline-size: 100%; block-size: 100%; }
-.cv-qr__texte { display: grid; align-content: start; gap: 6px; max-inline-size: 46ch; }
-.cv-qr__texte p { margin: 0; color: var(--bloc-texte-2); font-size: 14px; }
-.cv-qr__texte .s-scene__titre { color: var(--sur-encre); font-family: var(--titre); font-weight: 650; font-size: 18px; }
-.cv-bouton-qr { flex: 0 1 auto; }
+.cv-qr__texte { display: grid; align-content: start; gap: 6px; max-inline-size: 44ch; }
+.cv-qr__texte p { margin: 0; color: var(--sur-encre); opacity: 0.84; font-size: 14.5px; }
+.cv-qr__texte .s-scene__titre { opacity: 1; }
+.cv-qr__texte [role="alert"] { opacity: 1; font-weight: 600; }
 @media (min-width: 1024px) {
-  .cv-qr { grid-template-columns: auto minmax(0, 40ch); align-items: center; text-align: start; justify-items: start; gap: 32px; justify-content: center; }
+  .cv-qr { grid-template-columns: auto minmax(0, 40ch); align-items: center; justify-content: center; justify-items: start; gap: 40px; text-align: start; }
 }
 .cv-dialogue-qr { inline-size: min(560px, calc(100% - 24px)); }
-.cv-dialogue-qr .s-scene { border-radius: var(--rayon-carte); aspect-ratio: auto; }
+.cv-dialogue-qr .s-scene { border-radius: var(--rayon-carte); aspect-ratio: auto; margin-block-end: 12px; }
 
 /* Thermomètre de l'enseignant : barre des avis récents, chiffres en clair (pas la couleur seule). */
-.cv-thermo { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface); }
-.cv-thermo h2 { margin: 0; font-size: 15px; font-weight: 700; }
-.cv-thermo .m-sec { margin: 0; font-size: 13.5px; }
-.cv-thermo__barre { display: flex; gap: 2px; block-size: 10px; border-radius: 5px; overflow: hidden; }
-.cv-thermo ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.cv-thermo { display: grid; gap: 6px; min-inline-size: 0; }
+.cv-thermo h2 { margin: 0; font-family: var(--texte-f); font-size: 14px; font-weight: 600; }
+.cv-thermo .m-sec { margin: 0; font-size: 14px; }
+.cv-thermo__barre { display: flex; gap: 2px; block-size: 8px; border-radius: 2px; overflow: hidden; background: var(--panneau); }
+.cv-thermo ul { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .cv-thermo li { display: inline-flex; align-items: center; gap: 6px; }
 .cv-thermo strong { font-variant-numeric: tabular-nums; }
-.cv-thermo__pastille { inline-size: 10px; block-size: 10px; border-radius: 3px; }
-.cv-thermo--clair { background: var(--succes); }
-.cv-thermo--moitie { background: var(--cyan); }
+.cv-thermo__pastille { inline-size: 10px; block-size: 10px; border-radius: 2px; }
+/* Une seule couleur d'alerte : « Pas du tout ». Le reste en encre et en gris, pas de feu tricolore. */
+.cv-thermo--clair { background: var(--texte); }
+.cv-thermo--moitie { background: var(--graphe-neutre); }
 .cv-thermo--perdu { background: var(--danger); }
+@media (min-width: 1024px) {
+  .cv-thermo { flex: 1 1 220px; max-inline-size: 320px; }
+}
+
+/* Transcription : le bouton, et son état dessous. */
+.cv-transcription { display: grid; gap: 6px; min-inline-size: 0; }
+.cv-transcription .m-sec, .cv-transcription.m-sec { margin: 0; font-size: 13.5px; }
+.cv-transcription .m-btn[aria-pressed="true"] { background: var(--texte); color: var(--page); box-shadow: none; }
+@media (min-width: 1024px) {
+  .cv-transcription { flex: 1 1 240px; max-inline-size: 340px; }
+}
 
 /* Panneau du cours : sous les commandes au téléphone, à droite (380 px) sur ordinateur. */
 .cv-cadre { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .cv-cadre { grid-template-columns: minmax(0, 1fr) 380px; } }
-.cv-panneau .s-contenu { padding-block-end: 12px; }
-.cv-panneau .s-contenu > .m-sec, .cv-panneau__ferme { margin: 8px 0; font-size: 14px; }
-.cv-panneau__ferme { padding-inline: 16px; }
-.cv-panneau .s-saisie { position: static; }
-.cv-panneau__erreur { margin: 0 16px 8px; }
-.cv-message { overflow-wrap: anywhere; white-space: pre-line; }
 @media (min-width: 1024px) {
+  .cv-cadre { grid-template-columns: minmax(0, 1fr) 380px; }
   .cv-panneau { overflow: hidden; }
 }
+.cv-panneau .s-contenu { padding-block-end: 12px; }
+.cv-panneau__ferme { margin: 0; padding: 12px 16px 16px; border-block-start: 1px solid var(--trait); font-size: 14px; }
+.cv-panneau .s-saisie { position: static; }
+.cv-panneau__erreur { margin: 0 16px 8px; font-size: 14px; }
+.cv-message { overflow-wrap: anywhere; white-space: pre-line; }
 .s-participants li[data-absent] { color: var(--texte-2); }
-.cv-vote--fixe { color: var(--texte-2); }
-.cv-repondue { inline-size: auto; min-block-size: 44px; margin-block-start: 8px; padding-inline: 14px; }
-.cv-panneau .c-erreur-champ { margin: 8px 0; }
+.s-participants li[data-absent] .m-avatar { background: var(--panneau); color: var(--texte-2); }
+.cv-vote--fixe { border-style: dashed; color: var(--texte-2); }
+.cv-repondue { inline-size: auto; min-block-size: 44px; margin-block-start: 8px; padding-inline: 14px; font-size: 14px; }
+.cv-panneau .c-erreur-champ { margin: 12px 0 0; }
+.cv-panneau .s-contenu > .k-message { margin-block: 12px; font-size: 14px; }
 
 /* Supports : bouton (téléchargement authentifié) habillé comme les liens .s-supports a du prototype. */
 .cv-support {
   display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 12px 0;
-  border: 0; background: none; color: var(--texte); font: inherit; font-weight: 600; text-align: start;
+  border: 0; background: none; color: var(--texte); font: inherit; font-weight: 600; text-align: start; cursor: pointer;
 }
 .cv-support > span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
 .cv-support .m-sec { font-weight: 400; font-size: 13px; }
-.cv-support > svg { inline-size: 20px; block-size: 20px; flex: none; color: var(--cyan-profond); }
-.cv-support > svg:last-child { margin-inline-start: auto; }
+.cv-support > svg { inline-size: 22px; block-size: 22px; flex: none; color: var(--texte-2); }
+.cv-support > svg:last-child { margin-inline-start: auto; inline-size: 20px; block-size: 20px; color: var(--cyan-profond); }
+.cv-support:hover > span { text-decoration: underline; text-underline-offset: 3px; }
 .cv-support:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.cv-depot { display: grid; gap: 12px; padding-block: 12px 16px; border-block-end: 1px solid var(--trait); }
+.cv-depot { display: grid; gap: 12px; padding-block: 14px 16px; border-block-end: 1px solid var(--trait); }
 .cv-fichier { padding-block: 10px; }
-.cv-transcription { display: grid; gap: 6px; max-inline-size: 360px; }
-.cv-transcription .m-sec { margin: 0; font-size: 13px; }
+
+/* États vides du panneau : une icône, une phrase, ce qui va apparaître ici. */
+.cv-vide { display: grid; justify-items: start; gap: 4px; padding-block: 20px 8px; }
+.cv-vide > svg { inline-size: 24px; block-size: 24px; margin-block-end: 6px; color: var(--texte-2); }
+.cv-vide p { margin: 0; }
+.cv-vide__titre { font-weight: 600; }
+.cv-vide .m-sec { font-size: 14px; max-inline-size: 38ch; }
+
+/* Quitter seul (séance terminée ou pas commencée) : un vrai bouton nommé, à droite. */
+.cv-bas > .cv-quitter:only-child {
+  grid-column: 1 / -1; justify-self: end; display: inline-flex; align-items: center; gap: 8px; min-block-size: 48px;
+  padding-inline: 16px 18px; border-radius: var(--rayon); background: var(--danger); color: var(--surface); font-size: 15px; font-weight: 650;
+}
+.cv-bas > .cv-quitter:only-child svg { padding: 0; inline-size: 20px; block-size: 20px; background: none; color: inherit; }
+.cv-bas > .cv-quitter:only-child span { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }

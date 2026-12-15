@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { CheckCircle, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, PencilSimpleLine, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
-import { ajouter, jourDe } from "@/features/seances/semaine";
+import { ajouter, heure, jourDe } from "@/features/seances/semaine";
 import { Bloc, Liste, Saisie, Segments } from "@/features/seances/formulaire";
-import { HORS_LIGNE, quand, TYPES_QUESTION } from "./commun";
+import { HORS_LIGNE, jourBref, TYPES_QUESTION } from "./commun";
 import "./cc.css";
 
 type MonEC = components["schemas"]["MonEC"];
@@ -79,13 +79,13 @@ export default function Evaluations() {
       {ecs && ecs.length > 1 && (
         <div className="cc-ec">
           <Liste label="EC" value={ecId ?? ""} onChange={(v) => setEcId(Number(v))}>
-            {ecs.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.intitule}</option>)}
+            {ecs.map((e) => <option key={e.id} value={e.id}>{e.code}, {e.intitule}</option>)}
           </Liste>
         </div>
       )}
 
       {ec && (
-        <div className="m-grille">
+        <div className="m-grille cc-grille">
           <div className="m-col">
             <ListeCC ccs={ccs} onPublie={() => void charger(ec.id)} />
             <NouveauCC key={ec.id} ecId={ec.id} questions={questions} classes={classes} onCree={() => void charger(ec.id)} />
@@ -121,24 +121,32 @@ function ListeCC({ ccs, onPublie }: { ccs: CC[]; onPublie: () => void }) {
       {ccs.length === 0 ? (
         <p className="m-sec">Aucun CC dans cet EC. Créez le premier ci-dessous.</p>
       ) : (
-        <ul className="cc-liste">
+        <ul className="cc-liste cc-liste--dates">
           {ccs.map((cc) => (
-            <li key={cc.id}>
+            <li key={cc.id} className="cc-ligne">
+              <time dateTime={cc.ouverture}>
+                {jourBref(cc.ouverture)}
+                <span>{heure(cc.ouverture)}</span>
+              </time>
               <div>
                 <p className="m-ec">{cc.titre}</p>
                 <p className="m-sec">
-                  {quand(cc.ouverture)}, {cc.duree_min} min. {cc.nb_questions} questions sur {fr(cc.total)} points, pour {cc.classes.join(", ")}.
+                  {cc.nb_questions} questions sur {fr(cc.total)} points en {cc.duree_min} min, pour {cc.classes.join(", ")}.
                 </p>
+                {cc.statut === "brouillon" ? (
+                  <p className="cc-etat">
+                    <PencilSimpleLine weight="bold" aria-hidden="true" /> Brouillon, invisible des étudiants
+                  </p>
+                ) : (
+                  <p className="cc-etat">
+                    <CheckCircle weight="fill" aria-hidden="true" /> Publié
+                  </p>
+                )}
               </div>
-              {cc.statut === "publiee" && (
-                <Link className="m-btn m-btn--trait" to={`/evaluations/${cc.id}`}>Copies</Link>
-              )}
               {cc.statut === "brouillon" ? (
-                <button className="m-btn m-btn--encre" onClick={() => void publier(cc)}>Publier</button>
+                <button className="m-btn m-btn--cyan cc-ligne__btn" onClick={() => void publier(cc)}>Publier</button>
               ) : (
-                <span className="cc-etat">
-                  <CheckCircle weight="fill" aria-hidden="true" /> Publié
-                </span>
+                <Link className="m-btn m-btn--trait cc-ligne__btn" to={`/evaluations/${cc.id}`}>Copies</Link>
               )}
             </li>
           ))}
@@ -220,12 +228,14 @@ function NouveauCC({ ecId, questions, classes, onCree }: { ecId: number; questio
           {classes.length === 0 ? (
             <p className="m-sec">Aucune classe : planifiez d'abord une séance de cet EC.</p>
           ) : (
-            classes.map((c) => (
-              <label key={c.id} className="cc-case">
-                <input type="checkbox" checked={choixClasses.includes(c.id)} onChange={() => setDecochees((l) => basculer(l, c.id))} />
-                {c.libelle}
-              </label>
-            ))
+            <div className="cc-choisir">
+              {classes.map((c) => (
+                <label key={c.id} className="cc-case">
+                  <input type="checkbox" checked={choixClasses.includes(c.id)} onChange={() => setDecochees((l) => basculer(l, c.id))} />
+                  <span>{c.libelle}</span>
+                </label>
+              ))}
+            </div>
           )}
         </Bloc>
 
@@ -234,18 +244,22 @@ function NouveauCC({ ecId, questions, classes, onCree }: { ecId: number; questio
             <p className="m-sec">La banque est vide : ajoutez des questions dans la carte « Banque de questions ».</p>
           ) : (
             <>
-              {questions.map((q) => (
-                <label key={q.id} className="cc-case">
-                  <input type="checkbox" checked={choixQuestions.includes(q.id)} onChange={() => setChoixQuestions((l) => basculer(l, q.id))} />
-                  <span>
-                    <span className="cc-enonce">{q.enonce}</span>
-                    <span className="m-sec">{TYPES_QUESTION[q.type]}, {fr(q.bareme)} pt{q.bareme > 1 ? "s" : ""}{q.chapitre ? `, ${q.chapitre}` : ""}</span>
-                  </span>
-                </label>
-              ))}
-              <p className="m-sec" aria-live="polite">
-                {choixQuestions.length} question{choixQuestions.length > 1 ? "s" : ""} choisie{choixQuestions.length > 1 ? "s" : ""}, {fr(total)} points au total.
-              </p>
+              <div className="cc-choisir">
+                {questions.map((q) => (
+                  <label key={q.id} className="cc-case">
+                    <input type="checkbox" checked={choixQuestions.includes(q.id)} onChange={() => setChoixQuestions((l) => basculer(l, q.id))} />
+                    <span>
+                      <span className="cc-enonce cc-resume">{q.enonce}</span>
+                      <span className="m-sec">{TYPES_QUESTION[q.type]}{q.chapitre ? `, ${q.chapitre}` : ""}</span>
+                    </span>
+                    <span className="cc-pts">{fr(q.bareme)} pt{q.bareme > 1 ? "s" : ""}</span>
+                  </label>
+                ))}
+                <p className="cc-total" aria-live="polite">
+                  <span>{choixQuestions.length} question{choixQuestions.length > 1 ? "s" : ""} choisie{choixQuestions.length > 1 ? "s" : ""}</span>
+                  <span className="cc-pts">{fr(total)} points</span>
+                </p>
+              </div>
             </>
           )}
         </Bloc>
@@ -276,7 +290,7 @@ function NouveauCC({ ecId, questions, classes, onCree }: { ecId: number; questio
           )}
           {succes && <p className="cc-succes" role="status"><CheckCircle weight="fill" aria-hidden="true" /> {succes}</p>}
         </div>
-        <button className="m-btn m-btn--encre" type="submit" disabled={envoi}>
+        <button className="m-btn m-btn--cyan cc-envoyer" type="submit" disabled={envoi}>
           {envoi ? "Création…" : "Créer le CC en brouillon"}
         </button>
       </form>
@@ -303,7 +317,7 @@ function Banque({ ecId, questions, onChange }: { ecId: number; questions: Questi
       <div className="m-carte__tete">
         <h2 id="banque-titre">Banque de questions</h2>
         {!ajout && (
-          <button className="m-btn m-btn--trait" onClick={() => setAjout(true)}>
+          <button className="m-lien cc-ajouter" onClick={() => setAjout(true)}>
             <Plus weight="bold" aria-hidden="true" /> Ajouter
           </button>
         )}
@@ -313,20 +327,21 @@ function Banque({ ecId, questions, onChange }: { ecId: number; questions: Questi
       {questions.length === 0 && !ajout ? (
         <p className="m-sec">Aucune question. Ajoutez-en pour composer vos CC.</p>
       ) : (
-        <ul className="cc-liste">
-          {questions.map((q) => (
-            <li key={q.id}>
+        <ol className="cc-liste cc-banque">
+          {questions.map((q, i) => (
+            <li key={q.id} className="cc-ligne">
+              <span className="cc-num" aria-hidden="true">Q{i + 1}</span>
               <div>
-                <p className="cc-enonce">{q.enonce}</p>
-                <p className="m-sec">
+                <p className="m-sec cc-meta">
                   {TYPES_QUESTION[q.type]}, {fr(q.bareme)} pt{q.bareme > 1 ? "s" : ""}
                   {q.chapitre ? `, ${q.chapitre}` : ""}
                 </p>
+                <p className="cc-enonce">{q.enonce}</p>
                 {q.choix.length > 0 && (
                   <ul className="cc-choix">
                     {q.choix.map((c) => (
                       <li key={c.id} className={c.correct ? "cc-choix--juste" : undefined}>
-                        {c.correct && <CheckCircle weight="fill" aria-label="Bonne réponse" />}
+                        {c.correct ? <CheckCircle weight="fill" aria-label="Bonne réponse" /> : <span className="cc-puce" aria-hidden="true" />}
                         {c.texte}
                       </li>
                     ))}
@@ -334,12 +349,12 @@ function Banque({ ecId, questions, onChange }: { ecId: number; questions: Questi
                 )}
                 {q.attendus.length > 0 && <p className="m-sec">Attendu : {q.attendus.join(" ou ")}{q.tolerance ? ` (à ${fr(q.tolerance)} près)` : ""}</p>}
               </div>
-              <button className="m-icone-btn" aria-label={`Supprimer la question : ${q.enonce.slice(0, 60)}`} onClick={() => void supprimer(q)}>
+              <button className="m-icone-btn cc-ligne__btn" aria-label={`Supprimer la question : ${q.enonce.slice(0, 60)}`} onClick={() => void supprimer(q)}>
                 <Trash aria-hidden="true" />
               </button>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   );
@@ -468,7 +483,7 @@ function NouvelleQuestion({ ecId, onFin }: { ecId: number; onFin: (cree: boolean
       )}
       <div className="cc-actions">
         <button type="button" className="m-btn m-btn--trait" onClick={() => onFin(false)}>Annuler</button>
-        <button className="m-btn m-btn--encre" type="submit" disabled={envoi}>{envoi ? "Ajout…" : "Ajouter à la banque"}</button>
+        <button className="m-btn m-btn--cyan" type="submit" disabled={envoi}>{envoi ? "Ajout…" : "Ajouter à la banque"}</button>
       </div>
     </form>
   );

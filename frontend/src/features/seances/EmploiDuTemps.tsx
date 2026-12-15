@@ -1,21 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
-import { CaretLeft, CaretRight, CheckCircle, MapPin, Plus, VideoCamera, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, Broadcast, CaretLeft, CaretRight, CheckCircle, Clock, Plus, VideoCamera, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { rolePrincipal, useSession } from "@/features/auth/session";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
 import "@/features/comptes/comptes.css";
 import { ActionSeance, type Action } from "./ActionSeance";
-import { ajouter, debutDu, heure, jourCourt, jourDe, lundi, nomDuJour } from "./semaine";
+import { ajouter, debutDu, etatSeance, heure, jourCourt, jourDe, lundi, nomDuJour } from "./semaine";
 import "./emploi.css";
 
 type Seance = components["schemas"]["SeancePublique"];
 
 const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revient.";
-const MODES: Record<string, string> = { en_ligne: "En ligne", salle: "En salle", hybride: "Hybride" };
+const TYPES: Record<string, string> = { CM: "Cours magistral", TD: "Travaux dirigés", TP: "Travaux pratiques" };
+const lieu = (s: Seance) =>
+  s.mode === "en_ligne" ? "en ligne" : s.mode === "hybride" ? `hybride, ${s.salle}` : `en salle ${s.salle}`;
 const duree = (s: Seance) => (Date.parse(s.fin) - Date.parse(s.debut)) / 3_600_000;
 const heures = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} h`;
+const volume = (l: Seance[]) => {
+  const t = l.filter((s) => s.statut !== "annulee");
+  return t.length ? `${t.length > 1 ? `${t.length} séances` : "Une séance"}, ${heures(t.reduce((n, s) => n + duree(s), 0))} de cours` : "Aucune séance";
+};
 
 /** Emploi du temps de la semaine (SPEC F3) : chacun voit les séances de son périmètre, en heure de Douala. */
 export default function EmploiDuTemps() {
@@ -94,6 +100,7 @@ export default function EmploiDuTemps() {
         </button>
         <p aria-live="polite">
           Du {jourCourt(debut)} au {jourCourt(ajouter(debut, 6))}
+          {seances && <span>{volume(seances)}</span>}
         </p>
         <button type="button" className="m-icone-btn e-fleche" aria-label="Semaine suivante" onClick={() => aller(ajouter(debut, 7))}>
           <CaretRight weight="bold" aria-hidden="true" />
@@ -146,31 +153,26 @@ export default function EmploiDuTemps() {
   );
 }
 
-/** Bloc fort : la prochaine séance et le volume de la semaine. */
+/** Bloc fort : la séance en cours ou la prochaine de la semaine affichée. */
 function Bilan({ seances }: { seances: Seance[] }) {
   const tenues = seances.filter((s) => s.statut !== "annulee");
   const [maintenant] = useState(() => Date.now()); // figé à l'ouverture : l'écran ne se recompose pas seul
   const prochaine = tenues.find((s) => Date.parse(s.fin) > maintenant);
+  const enCours = prochaine && Date.parse(prochaine.debut) <= maintenant;
   return (
     <section className="e-bloc" aria-labelledby="e-bloc-titre">
-      <div className="e-bloc__texte">
-        <p>{prochaine ? (Date.parse(prochaine.debut) <= maintenant ? "En cours" : "Prochaine séance") : "Cette semaine"}</p>
-        <h2 id="e-bloc-titre">{prochaine ? prochaine.ec_intitule : tenues.length ? "Toutes les séances sont passées" : "Aucune séance planifiée"}</h2>
-        {prochaine && (
-          <p>
-            {nomDuJour(jourDe(new Date(prochaine.debut)))}, {heure(prochaine.debut)} à {heure(prochaine.fin)} · {MODES[prochaine.mode]}
-            {prochaine.salle ? `, ${prochaine.salle}` : ""}
-          </p>
-        )}
-      </div>
-      <ul className="e-chiffres">
-        <li>
-          <strong>{tenues.length}</strong> {tenues.length > 1 ? "séances" : "séance"}
-        </li>
-        <li>
-          <strong>{heures(tenues.reduce((t, s) => t + duree(s), 0))}</strong> de cours
-        </li>
-      </ul>
+      {prochaine && (
+        <p className="e-bloc__etat">
+          {enCours ? <Broadcast weight="bold" aria-hidden="true" /> : <Clock weight="bold" aria-hidden="true" />}
+          {etatSeance(prochaine.debut, prochaine.fin, maintenant)}
+        </p>
+      )}
+      <h2 id="e-bloc-titre">{prochaine ? prochaine.ec_intitule : tenues.length ? "Toutes les séances sont passées" : "Aucune séance planifiée"}</h2>
+      <p>
+        {prochaine
+          ? `${TYPES[prochaine.type] ?? prochaine.type}, ${nomDuJour(jourDe(new Date(prochaine.debut))).toLowerCase()} de ${heure(prochaine.debut)} à ${heure(prochaine.fin)}, ${lieu(prochaine)}.`
+          : "Changez de semaine avec les flèches pour voir les autres séances."}
+      </p>
     </section>
   );
 }
@@ -185,10 +187,7 @@ function Jour({ jour, aujourdhui, seances, gestion, enseignant, onAction }: {
 }) {
   return (
     <section className="e-jour" aria-label={nomDuJour(jour)} data-aujourdhui={aujourdhui || undefined}>
-      <h2>
-        {nomDuJour(jour)}
-        {aujourdhui && <span className="e-auj">Aujourd'hui</span>}
-      </h2>
+      <h2>{aujourdhui ? `Aujourd'hui, ${nomDuJour(jour).toLowerCase()}` : nomDuJour(jour)}</h2>
       {seances.length === 0 ? (
         <p className="m-sec e-vide">Pas de séance.</p>
       ) : (
@@ -222,7 +221,7 @@ function CarteSeance({ s, gestion, enseignant, onAction }: {
     (s.statut === "en_cours" ||
       (s.statut === "planifiee" && maintenant >= Date.parse(s.debut) - 10 * 60_000 && maintenant < Date.parse(s.fin)));
   const annulee = s.statut === "annulee";
-  const Icone = s.mode === "salle" ? MapPin : VideoCamera;
+  const meta = [s.type, s.ec_code, !enseignant && s.enseignant, gestion && s.classes.map((c) => `${c.filiere} ${c.niveau}`).join(", "), lieu(s)];
   return (
     <li className="e-seance" data-annulee={annulee || undefined}>
       <p className="e-heure">
@@ -230,46 +229,35 @@ function CarteSeance({ s, gestion, enseignant, onAction }: {
         <time dateTime={s.fin}>{heure(s.fin)}</time>
       </p>
       <div className="e-corps">
-        <p className="e-titre">
-          <span className="e-type">{s.type}</span>
-          <span className="e-intitule">{s.ec_intitule}</span>
-        </p>
-        <p className="e-meta">
-          <span>{s.ec_code}</span>
-          {!enseignant && <span>{s.enseignant}</span>}
-          <span className="e-mode">
-            <Icone aria-hidden="true" />
-            {MODES[s.mode]}
-            {s.salle ? `, ${s.salle}` : ""}
-          </span>
-          {gestion && <span>{s.classes.map((c) => `${c.filiere} ${c.niveau}`).join(", ")}</span>}
-        </p>
+        <p className="e-intitule">{s.ec_intitule}</p>
+        <p className="e-meta">{meta.filter(Boolean).join(", ")}</p>
         {s.motif && (
           <p className={annulee ? "e-motif e-motif--annulee" : "e-motif"}>
+            {annulee ? <XCircle weight="fill" aria-hidden="true" /> : <ArrowClockwise weight="bold" aria-hidden="true" />}
             {annulee ? "Annulée" : "Reportée"} : {s.motif}
           </p>
         )}
-        {rejoindre && (
-          <div className="e-actions">
-            <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
-              <VideoCamera weight="fill" aria-hidden="true" />
-              {enseignant ? "Ouvrir la salle" : "Rejoindre"}
-            </Link>
-          </div>
-        )}
-        {modifiable && (
-          <div className="e-actions">
-            <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "reporter" })}
-              aria-label={`Reporter ${s.type} ${s.ec_intitule}`}>
-              Reporter
-            </button>
-            <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "annuler" })}
-              aria-label={`Annuler ${s.type} ${s.ec_intitule}`}>
-              Annuler
-            </button>
-          </div>
-        )}
       </div>
+      {rejoindre && (
+        <div className="e-actions">
+          <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
+            <VideoCamera weight="fill" aria-hidden="true" />
+            {enseignant ? "Ouvrir la salle" : "Rejoindre"}
+          </Link>
+        </div>
+      )}
+      {modifiable && (
+        <div className="e-actions">
+          <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "reporter" })}
+            aria-label={`Reporter ${s.type} ${s.ec_intitule}`}>
+            Reporter
+          </button>
+          <button type="button" className="m-btn m-btn--trait" onClick={() => onAction({ seance: s, genre: "annuler" })}
+            aria-label={`Annuler ${s.type} ${s.ec_intitule}`}>
+            Annuler
+          </button>
+        </div>
+        )}
     </li>
   );
 }

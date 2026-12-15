@@ -110,9 +110,10 @@ function Import() {
           executer(true);
         }}
       >
-        <label className="k-fichier">
+        <label className="k-fichier k-depot">
           <FileXls aria-hidden="true" />
           <span>{fichier ? fichier.name : "Choisir le fichier Excel"}</span>
+          <span className="k-depot__aide">{fichier ? "Choisir un autre fichier" : "ou déposez-le ici, au format .xlsx"}</span>
           <input
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -142,9 +143,8 @@ function Import() {
             <ul className="k-anomalies">
               {anomalies.map((l) => (
                 <li key={l.numero}>
-                  <p>
-                    <strong>Ligne {l.numero}</strong> {[l.matricule, l.prenom, l.nom].filter(Boolean).join(" ")}
-                  </p>
+                  <span className="k-anomalies__num">Ligne {l.numero}</span>
+                  <p>{[l.matricule, l.prenom, l.nom].filter(Boolean).join(" ")}</p>
                   <p className="m-sec">{l.erreurs.join(" ")}</p>
                 </li>
               ))}

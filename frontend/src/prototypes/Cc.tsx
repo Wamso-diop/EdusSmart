@@ -161,11 +161,11 @@ export default function Cc() {
           )}
 
           <nav className="q-pied" aria-label="Navigation entre les questions">
-            <button className="m-btn q-btn-sec q-precedente">
+            <button className="m-btn m-btn--trait q-precedente">
               <CaretLeft weight="bold" aria-hidden="true" />
               <span className="q-court">Précédente</span>
             </button>
-            <button className="m-btn q-btn-sec q-grille-btn" onClick={() => grille.current?.showModal()}>
+            <button className="m-btn m-btn--trait q-grille-btn" onClick={() => grille.current?.showModal()}>
               <SquaresFour aria-hidden="true" />
               Questions
             </button>
@@ -212,7 +212,7 @@ export default function Cc() {
           vous ne pourrez plus modifier vos réponses.
         </p>
         <div className="q-dialogue__actions">
-          <button className="m-btn q-btn-sec" onClick={() => remise.current?.close()}>
+          <button className="m-btn m-btn--trait" onClick={() => remise.current?.close()}>
             Revenir aux questions
           </button>
           <button className="m-btn m-btn--encre">Remettre ma copie</button>
@@ -258,7 +258,7 @@ function Navigateur({ repondues, onRemettre }: { repondues: number; onRemettre: 
         <li data-etat="vide">Sans réponse</li>
         <li data-etat="marquee">À revoir</li>
       </ul>
-      <button className="m-btn q-btn-sec q-remettre" onClick={onRemettre}>
+      <button className="m-btn m-btn--trait q-remettre" onClick={onRemettre}>
         Remettre ma copie
       </button>
     </div>

@@ -1,0 +1,37 @@
+/* Accueil : compléments aux classes m-* (composants.css), d'après la maquette c-accueil. */
+
+/* Cours en salle : le lieu tient lieu d'action, sous un filet de l'aplat. */
+.a-salle {
+  display: flex; align-items: start; gap: 10px; margin: 12px 0 0; padding-block-start: 12px;
+  border-block-start: 1px solid var(--bloc-trait); color: var(--bloc-texte);
+}
+.a-salle svg { inline-size: 22px; block-size: 22px; margin-block-start: 2px; }
+.a-salle span { display: grid; gap: 2px; font-size: 14px; }
+.a-salle strong { font-family: var(--titre); font-weight: 700; font-size: 22px; line-height: 1.15; }
+
+/* CC : titre, phrase, bouton secondaire. */
+.a-cc { display: grid; gap: 8px; }
+.a-cc .m-carte__tete { margin-block-end: 0; }
+.a-cc h3 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.a-cc .m-btn { justify-self: start; margin-block-start: 4px; }
+
+/* Présence : le chiffre, la phrase à côté, la jauge. */
+.a-chiffre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 0 0 !important; }
+.a-chiffre strong { font-family: var(--titre); font-weight: 700; font-size: 52px; line-height: 0.95; }
+.a-chiffre small { font-size: 0.5em; }
+.m-presence .m-jauge { margin-block: 12px 8px; }
+.a-note { font-size: 14px; }
+
+/* Gestion : sur téléphone, les inscriptions à valider passent juste après l'aplat. */
+@media (max-width: 1023px) { .a-demandes { order: 2; } }
+.m-suite .m-jour__etat { align-items: start; margin-block-start: 2px; }
+.m-suite .m-jour__etat svg { margin-block-start: 2px; }
+
+/* Gestion : l'aplat porte le volume de la semaine, titre plus sobre que celui d'une séance. */
+.a-semaine h2 { font-size: 30px; line-height: 1.05; }
+@media (min-width: 1024px) { .a-semaine h2 { font-size: 44px; } }
+.a-volume { margin-block-end: 4px !important; font-size: 14px; }
+/* Heure de début et de fin collées en haut même quand l'intitulé passe sur deux lignes. */
+.m-jour time { align-content: start; }
+/* Sur petit écran le bouton contour de composants.css devient une icône seule : ici il garde son texte. */
+@media (max-width: 399px) { .a-semaine .m-btn--contour { inline-size: auto; padding-inline: 16px; flex: 1 1 auto; } }

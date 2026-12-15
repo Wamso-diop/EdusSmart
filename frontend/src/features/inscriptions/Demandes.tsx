@@ -105,7 +105,12 @@ function LigneDemande({ demande: d, onDecision }: { demande: Demande; onDecision
             aria-label={`Valider l'inscription de ${qui}`}>Valider</button>
         </div>
       )}
-      {erreur && <p className="c-erreur-champ d-erreur" id={`${idMotif}-e`} role="alert">{erreur}</p>}
+      {erreur && (
+        <p className="k-message k-message--erreur d-erreur" id={`${idMotif}-e`} role="alert">
+          <WarningCircle weight="fill" aria-hidden="true" />
+          {erreur}
+        </p>
+      )}
     </li>
   );
 }

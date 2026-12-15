@@ -78,41 +78,42 @@ Contenu réel à utiliser : codes et intitulés d'EC de l'ENSPD tirés de `docs/
 
 ## Système retenu
 
-Validé par Boris le 14 décembre 2026 sur la maquette de l'accueil étudiant (« c'est mieux, continue aux autres écrans »). Source de vérité des valeurs : `frontend/src/styles/tokens.css`. Maquettes de référence : `frontend/src/prototypes/` (`?maquette=accueil`, `?maquette=connexion`).
+**Direction C, « identité de grande école »**, choisie par Boris le 15 décembre 2026 parmi trois directions (A dense façon Linear, B application native, C grande école), « à condition que le design soit encore professionnalisé ». Elle remplace le système du 14/12 (Mozilla Headline/Text, bloc encre), **sauf sur les pages d'accès** (connexion, premier mot de passe, inscription), qui gardent l'ancien système à la demande de Boris (surcharges locales dans `features/auth/acces.css`). Source de vérité des valeurs : `frontend/src/styles/tokens.css`. Maquettes de référence : `?maquette=c-accueil`, `?maquette=c-resultat` (`frontend/src/prototypes/directions/c/`).
 
 ### Idée
 
-Une plateforme d'école, sobre et fière : fonds froids presque blancs, encre du logo pour le texte, **un seul bloc fort par écran** (encre en clair, encre éclaircie en sombre) qui porte l'action du moment. Le cyan du logo sert aux actions et aux repères, jamais au texte sur fond clair. Typographie de Mozilla Data Collective : titres gras et serrés, texte calme.
+L'identité d'une grande école d'ingénieurs transposée en application : page blanche, titres slab affirmés, rigueur d'imprimé officiel (rubriques sous une règle épaisse, listes à filets), **un seul aplat cyan par écran** qui porte l'action ou le chiffre du moment, et le **cachet de l'école** posé sur une note validée. Compact : pas de grands vides.
 
 ### Couleurs
 
 | Token | Clair | Sombre | Rôle |
 | --- | --- | --- | --- |
-| `--encre` | `#0D2F34` | `#0D2F34` | Logo, bouton principal en clair, fonds du bloc fort |
-| `--cyan` | `#35BBD0` | `#35BBD0` | Logo, bouton « Rejoindre », jauges, repère « maintenant » |
-| `--cyan-profond` | `#16707E` | `#74D1DF` | Nuance ajoutée : liens et icônes actives (texte AA) |
-| `--cyan-pale` | `#E2F4F7` | `#12393F` | Fond de l'onglet actif, pastilles d'icône, piste des jauges |
-| `--page` | `#F4F6F6` | `#08191C` | Fond de page |
-| `--surface` | `#FFFFFF` | `#0E252A` | Cartes, menu, champs |
-| `--texte` / `--texte-2` | `#0D2F34` / `#52696D` | `#E9F1F2` / `#9CB6BB` | Texte principal / secondaire |
-| `--trait` / `--survol` | `#DFE6E7` / `#EEF2F2` | `#1D3A40` / `#143238` | Bordures 1 px / survol |
-| `--trait-champ` | `#7D9195` | `#557A81` | Bord des champs et contrôles (≥ 3:1, WCAG 1.4.11) ; aussi `--graphe-neutre` en clair |
-| `--succes` / `--danger` | `#0F7A55` / `#B42318` | `#5FD3A5` / `#FF9E94` | Présence validée / erreurs (icône + texte, jamais en pastille) |
-| `--bloc`, `--bloc-texte`, `--bloc-texte-2` | `#0D2F34`, blanc, `#A7D6DE` | `#113A41`, blanc, `#A7D6DE` | Bloc fort |
+| `--encre` | `#0D2F34` | `#0D2F34` | Logo |
+| `--cyan` | `#35BBD0` | `#35BBD0` | Logo, aplat, onglet actif (texte encre dessus, 6,9:1) |
+| `--bloc` | `#35BBD0` | `#2AA0B3` | Aplat (bloc fort), texte `--bloc-texte` encre |
+| `--cyan-profond` | `#0E6976` | `#6FD0DE` | Liens, focus (texte AA) |
+| `--page` / `--surface` | `#FFFFFF` | `#071B1E` | Fond |
+| `--panneau` | `#EDF3F4` | `#0C272B` | Menu latéral, pistes des jauges, encadrés (conseil de l'assistant) |
+| `--texte` / `--texte-2` | `#0D2F34` / `#4D6367` | `#E8F1F2` / `#9AB3B7` | Texte |
+| `--trait` / `--regle` | `#D5E0E2` / `#0D2F34` | `#1F4248` / `#E8F1F2` | Filets 1 px / règle épaisse 3 px des rubriques |
+| `--plein` / `--sur-plein` | `#0D2F34` / blanc | `#35BBD0` / `#0D2F34` | Bouton principal |
+| `--succes` / `--danger` | `#0F7A55` / `#B42318` | `#5FD3A5` / `#FF9E94` | Icône + texte, jamais en pastille |
+
+Dans l'aplat, les rôles s'inversent automatiquement (fin de `tokens.css`) : le bouton principal y est encre plein, le texte et les icônes encre.
 
 ### Typographie
 
-- **Mozilla Headline** (variable, 200–700) : titres, chiffres, horaires. Gras 650–700, interlettrage −0,02 à −0,04 em, interlignage 1 à 1,1.
-- **Mozilla Text** (variable) : tout le reste, 15 px, interlignage 1,5 ; 16 px dans les champs (pas de zoom iOS).
-- Le zéro barré des deux polices est assumé (signature de la famille).
-- Échelle : 12 / 13 / 14 / 15 / 18 (titre de carte) / 20 (valeur) / 30–40 (titre du bloc fort) / 32–48 (titre de page) / 42–46 (grand chiffre).
+- **Zilla Slab** 600/700 (`@fontsource/zilla-slab`) : titres, grands chiffres, heures. Interlettrage 0 à −0,01 em.
+- **Schibsted Grotesk** variable : tout le reste, 15 px, interlignage 1,5 ; 16 px dans les champs.
+- Chiffres tabulaires sur les nombres seulement (heures, notes) ; ailleurs ils élargissent virgules et deux-points.
+- Échelle : 13 / 14 / 15 / 17 / 19 (heure) / 22 (titre de rubrique) / 34–48 (titre de page) / 38–60 (titre de l'aplat) / 56 (chiffre) / 76–132 (note).
 
 ### Formes et espacements
 
-- Rayons : 8 px (petits éléments), 10 px (boutons, champs), 14 px (cartes), 16–18 px (bloc fort). Pas de pilule.
-- Cartes : bordure 1 px `--trait`, **aucune ombre**. Hiérarchie par la taille, le bloc fort et la typographie, pas par les ombres.
-- Espacements : 4, 8, 14, 18, 20, 24, 28 px ; marges de page 16 px (téléphone), `clamp(28px, 3vw, 56px)` (ordinateur), contenu jusqu'à 1640 px.
-- Cibles tactiles ≥ 44 px ; boutons 48 px de haut.
+- Rayons 4 / 6 (boutons, champs) / 8 px (aplat, encadrés). Pas de pilule.
+- **Rubrique** (`.m-carte`) : règle 3 px `--regle` au-dessus, titre slab 22 px, lien à droite ; pas de boîte, pas d'ombre.
+- Grille de 4 px ; 24 px entre rubriques sur téléphone, 28–32 px sur ordinateur ; contenu jusqu'à 1320 px ; menu latéral 256 px sur `--panneau` avec le nom de l'école sous le logo.
+- Boutons 48 px : principal `.m-btn--cyan` (plein), secondaire `.m-btn--trait` (contour 1,5 px), `.m-btn--contour` dans l'aplat.
 
 ### Icônes
 

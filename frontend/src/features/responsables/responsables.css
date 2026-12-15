@@ -1,22 +1,31 @@
-/* Rattachement des responsables à leurs filières (administrateur). */
-.r-resp { display: grid; gap: 10px; }
-.r-resp h2 { margin: 0; }
-.r-liste { margin: 0; padding: 0; list-style: none; }
-.r-liste > li { display: grid; gap: 10px; padding: 14px 0; border-block-start: 1px solid var(--trait); }
-.r-qui { font-weight: 600; overflow-wrap: anywhere; }
-.r-qui .m-sec { font-weight: 400; }
+/* Rattachement des responsables à leurs filières, des chefs à leur département (administrateur). */
+.r-resp { display: grid; gap: 6px; }
+.r-resp > .m-sec { font-size: 14px; }
+.r-liste { margin: 6px 0 0; padding: 0; list-style: none; border-block-end: 1px solid var(--trait); }
+.r-liste > li { display: grid; gap: 10px; padding-block: 14px; border-block-start: 1px solid var(--trait); }
+.r-qui { display: grid; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.r-qui .m-sec { font-weight: 400; font-size: 13.5px; }
+.r-liste > li > .m-sec { margin: 0; font-size: 14px; }
+
+/* Chaque rattachement est un objet qu'on retire : cadre fin, pas de pastille colorée. */
 .r-filieres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .r-filieres li {
-  display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: var(--rayon);
-  background: var(--cyan-pale); color: var(--texte); font-size: 14px; font-weight: 600;
+  display: inline-flex; align-items: center; min-block-size: 44px; box-sizing: border-box; padding-inline-start: 12px;
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon); font-size: 14px; font-weight: 600; overflow-wrap: anywhere;
 }
 .r-retirer {
-  display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0;
-  border-radius: 999px; background: none; color: var(--texte-2);
+  display: grid; place-items: center; inline-size: 40px; block-size: 42px; padding: 0; border: 0;
+  border-radius: var(--rayon); background: none; color: var(--texte-2);
 }
-.r-retirer:hover { color: var(--danger); }
-.r-retirer:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }
+.r-retirer:hover { color: var(--danger); background: var(--survol); }
+.r-retirer:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .r-retirer svg { inline-size: 16px; block-size: 16px; }
+
 .r-ajout { display: flex; flex-wrap: wrap; gap: 8px; max-inline-size: 560px; }
-.r-ajout .c-liste { flex: 1 1 220px; min-inline-size: 0; }
+.r-ajout .c-liste { flex: 1 1 220px; min-inline-size: 0; min-block-size: 48px; border-width: 1.5px; }
 .r-ajout .m-btn { inline-size: auto; flex: none; }
+
+@media (min-width: 900px) {
+  .r-liste > li { grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr); gap: 10px 32px; align-items: start; }
+  .r-qui { grid-row: span 2; padding-block-start: 10px; }
+}

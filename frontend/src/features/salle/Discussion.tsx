@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ChatCircleText } from "@phosphor-icons/react";
 import { heure } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -47,7 +48,13 @@ export function Discussion({ seanceId, ouverte, active }: { seanceId: number; ou
   return (
     <>
       <div className="s-contenu">
-        {messages.length === 0 && <p className="m-sec">Aucun message pour l'instant.</p>}
+        {messages.length === 0 && (
+          <div className="cv-vide">
+            <ChatCircleText aria-hidden="true" />
+            <p className="cv-vide__titre">Aucun message pour l'instant.</p>
+            <p className="m-sec">Les messages de la classe s'affichent ici pendant le cours.</p>
+          </div>
+        )}
         <ol className="s-messages" ref={fil} role="log" aria-label="Messages de la séance">
           {messages.map((m) => (
             <li key={m.id} data-enseignant={m.enseignant || undefined}>

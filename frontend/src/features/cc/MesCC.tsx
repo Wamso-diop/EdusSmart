@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { CalendarBlank, CheckCircle, Clock, Exam, PencilSimpleLine, WarningCircle } from "@phosphor-icons/react";
+import { CalendarBlank, CheckCircle, Clock, PencilSimpleLine, WarningCircle } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
 import { heure } from "@/features/seances/semaine";
-import { HORS_LIGNE, quand } from "./commun";
+import { HORS_LIGNE, jourBref, quand } from "./commun";
 import "./cc.css";
 
 type CC = components["schemas"]["MonCC"];
@@ -67,9 +67,21 @@ export default function MesCC() {
                         : `Ouvre ${quand(prochain.ouverture).toLowerCase()}`}
                     </p>
                     <h2 id="prochain-titre">{prochain.titre}</h2>
-                    <p className="m-seance__meta">
-                      {prochain.ec_intitule}. {prochain.nb_questions} questions, {prochain.duree_min} minutes.
-                    </p>
+                    <p className="m-seance__meta">{prochain.ec_intitule}</p>
+                    <dl className="cc-reperes">
+                      <div>
+                        <dt>Questions</dt>
+                        <dd>{prochain.nb_questions}</dd>
+                      </div>
+                      <div>
+                        <dt>Durée</dt>
+                        <dd>{prochain.duree_min} min</dd>
+                      </div>
+                      <div>
+                        <dt>Tentatives</dt>
+                        <dd>{prochain.remises} sur {prochain.tentatives}</dd>
+                      </div>
+                    </dl>
                     <Action cc={prochain} maintenant={maintenant} />
                   </>
                 ) : (
@@ -109,15 +121,18 @@ function Groupe({ titre, ccs, vide, maintenant }: { titre: string; ccs: CC[]; vi
       {ccs.length === 0 ? (
         <p className="m-sec">{vide}</p>
       ) : (
-        <ul className="cc-liste">
+        <ul className="cc-liste cc-liste--dates">
           {ccs.map((c) => (
-            <li key={c.id}>
-              <span className="m-fiche__ico" aria-hidden="true"><Exam /></span>
+            <li key={c.id} className="cc-ligne">
+              <time dateTime={c.ouverture}>
+                {jourBref(c.ouverture)}
+                <span>{heure(c.ouverture)}</span>
+              </time>
               <div>
                 <p className="m-ec">{c.titre}</p>
-                <p className="m-sec">{c.ec_intitule}. {quand(c.ouverture)}, {c.duree_min} min.</p>
-                <Action cc={c} maintenant={maintenant} />
+                <p className="m-sec">{c.ec_intitule}, {c.nb_questions} questions en {c.duree_min} min.</p>
               </div>
+              <Action cc={c} maintenant={maintenant} />
             </li>
           ))}
         </ul>
@@ -148,17 +163,15 @@ function Action({ cc, maintenant }: { cc: CC; maintenant: number }) {
     );
   if (cc.note !== null)
     return (
-      <p className="cc-succes">
+      <Link className="cc-etat cc-etat--lien" to={`/resultats/${cc.id}`}>
         <CheckCircle weight="fill" aria-hidden="true" />
-        <Link to={`/resultats/${cc.id}`}>
-          Note : {fr(cc.note)} sur {fr(cc.total)}
-          {cc.remises > 1 ? " (meilleure tentative)" : ""}
-        </Link>
-      </p>
+        Note : {fr(cc.note)} sur {fr(cc.total)}
+        {cc.remises > 1 ? " (meilleure tentative)" : ""}
+      </Link>
     );
   if (cc.remises)
     return (
-      <p className="cc-succes">
+      <p className="cc-etat">
         <CheckCircle weight="fill" aria-hidden="true" /> Copie remise, en attente des résultats
       </p>
     );

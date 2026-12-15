@@ -149,7 +149,7 @@ export default function Enseignant() {
             </p>
           </section>
 
-          <section className="m-carte e-jour" aria-labelledby="jour-titre">
+          <section className="m-carte ens-jour" aria-labelledby="jour-titre">
             <div className="m-carte__tete">
               <h2 id="jour-titre">Aujourd'hui</h2>
               <a className="m-lien" href="#">

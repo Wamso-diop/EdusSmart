@@ -53,7 +53,13 @@ export function Supports({ seanceId, enseignant }: { seanceId: number; enseignan
           {erreur}
         </p>
       )}
-      {liste?.length === 0 && <p className="m-sec">{enseignant ? "Aucun support pour cet EC. Déposez le premier PDF ci-dessus." : "L'enseignant n'a pas encore déposé de support pour cet EC."}</p>}
+      {liste?.length === 0 && (
+        <div className="cv-vide">
+          <FilePdf aria-hidden="true" />
+          <p className="cv-vide__titre">Aucun support pour cet EC.</p>
+          <p className="m-sec">{enseignant ? "Déposez le premier PDF ci-dessus : la classe pourra le télécharger." : "L'enseignant n'a pas encore déposé de support pour cet EC."}</p>
+        </div>
+      )}
       <ul className="s-supports">
         {liste?.map((s) => (
           <li key={s.id}>

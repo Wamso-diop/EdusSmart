@@ -1,32 +1,40 @@
 /* Grille des enseignements (scolarité, administrateur). */
-.g-carte h2 { margin: 0 0 6px; }
-.g-anomalies { display: grid; gap: 12px; margin-block-start: 16px; }
+.g-anomalies { display: grid; }
+/* Rubrique collante : sous la barre du téléphone (56 px), en haut de l'écran sur ordinateur. */
 .g-barre {
-  position: sticky; inset-block-start: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px;
+  position: sticky; inset-block-start: 56px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 12px;
   align-items: center; justify-content: space-between; padding-block: 10px; background: var(--page);
+  border-block-start: 3px solid var(--regle); border-block-end: 1px solid var(--trait);
 }
-.g-barre h2 { margin: 0; font-size: 18px; }
+.g-barre h2 { font-size: 22px; line-height: 1.15; }
 .g-barre .m-btn { inline-size: auto; }
-.g-liste { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.g-ligne { display: grid; gap: 12px; }
-.g-ligne h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
-.g-ligne h3 .m-sec { font-weight: 400; }
-.g-erreurs { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.g-liste { display: grid; margin: 0; padding: 0; list-style: none; }
+.g-ligne { display: grid; gap: 10px; padding-block: 16px; }
+.g-ligne + .g-ligne { border-block-start: 1px solid var(--trait); }
+.g-ligne h3 { margin: 0; font-family: var(--titre); font-size: 19px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: lining-nums; }
+.g-ligne h3 .m-sec { font-family: var(--texte-f); font-size: 14px; font-weight: 400; }
+.g-erreurs { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .g-erreurs li { display: flex; gap: 8px; align-items: start; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .g-erreurs svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; color: var(--danger); }
-.g-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.g-champ { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.g-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.g-champ { display: grid; gap: 4px; min-inline-size: 0; font-size: 13.5px; font-weight: 600; }
 .g-champ--large { grid-column: 1 / -1; }
 .g-champ input {
-  min-block-size: 44px; min-inline-size: 0; padding-inline: 10px; font: inherit; font-weight: 400; font-size: 16px;
-  color: var(--texte); background: var(--surface); border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+  min-block-size: 48px; min-inline-size: 0; box-sizing: border-box; padding-inline: 12px; font: inherit; font-weight: 400; font-size: 16px;
+  color: var(--texte); background: var(--surface); border: 1.5px solid var(--trait-champ); border-radius: var(--rayon);
 }
-.g-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.g-champ input[type="number"] { font-variant-numeric: tabular-nums lining-nums; }
+.g-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
 @media (min-width: 720px) {
   .g-champs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .g-champ--large { grid-column: span 4; }
-  .g-champ--large:first-child { grid-column: span 2; }
-  .g-champ--large:nth-child(2), .g-champ--large:nth-child(4) { grid-column: span 2; }
+  .g-champ--large:nth-child(1), .g-champ--large:nth-child(2), .g-champ--large:nth-child(4) { grid-column: span 2; }
   .g-champ--large:nth-child(3) { grid-column: span 4; }
   .g-champ--large:nth-child(5) { grid-column: span 6; }
+}
+@media (min-width: 1024px) {
+  .g-barre { inset-block-start: 0; }
+  /* Le numéro de ligne en colonne, les erreurs et les champs à droite. */
+  .g-ligne { grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; }
+  .g-ligne h3 { grid-row: span 2; display: grid; align-content: start; }
+  .g-ligne > :not(h3) { grid-column: 2; }
 }

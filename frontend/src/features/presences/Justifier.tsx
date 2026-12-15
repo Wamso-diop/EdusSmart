@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { WarningCircle } from "@phosphor-icons/react";
+import { Camera, WarningCircle } from "@phosphor-icons/react";
 import { heure, jourDe, nomDuJour } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -51,23 +51,19 @@ export function Justifier({ ligne, onFermer, onFait }: { ligne: Ligne; onFermer:
   };
 
   return (
-    <dialog ref={boite} className="e-dialogue" aria-labelledby={`${id}-titre`} onClose={onFermer}>
+    <dialog ref={boite} className="e-dialogue pr-feuille" aria-labelledby={`${id}-titre`} onClose={onFermer}>
       <form onSubmit={soumettre} noValidate>
         <h2 id={`${id}-titre`}>Justifier {ligne.statut === "en_retard" ? "un retard" : "une absence"}</h2>
         <p className="m-sec">
           {ligne.type} {ligne.ec_intitule}, {nomDuJour(jourDe(new Date(ligne.debut))).toLowerCase()} de {heure(ligne.debut)} à{" "}
           {heure(ligne.fin)}. La scolarité examine la photo ; si elle l'accepte, la séance passe en absence justifiée.
         </p>
-        <div className="pl-champ">
-          <label htmlFor={`${id}-photo`}>Photo du justificatif (JPEG, PNG ou WebP, 5 Mo au plus)</label>
-          <input
-            id={`${id}-photo`}
-            className="c-liste pr-fichier"
-            type="file"
-            accept={TYPES.join(",")}
-            onChange={(e) => setFichier(e.target.files?.[0] ?? null)}
-          />
-        </div>
+        <label className="k-fichier k-depot">
+          <Camera aria-hidden="true" />
+          <span>{fichier ? fichier.name : "Choisir la photo du justificatif"}</span>
+          <span className="k-depot__aide">JPEG, PNG ou WebP, 5 Mo au plus</span>
+          <input type="file" accept={TYPES.join(",")} onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />
+        </label>
         <div className="pl-champ">
           <label htmlFor={`${id}-motif`}>Motif (facultatif)</label>
           <textarea

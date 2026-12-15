@@ -119,7 +119,7 @@
 .m-jour { list-style: none; margin: 0; padding: 0; }
 .m-jour li { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 12px 0; }
 .m-jour li + li { border-block-start: 1px solid var(--trait); }
-.m-jour time { display: grid; white-space: nowrap; font-family: var(--titre); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums lining-nums; line-height: 1.15; }
+.m-jour time { display: grid; align-content: start; white-space: nowrap; font-family: var(--titre); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums lining-nums; line-height: 1.15; }
 .m-jour time span { font-family: var(--texte-f); font-weight: 400; font-size: 13px; color: var(--texte-2); }
 .m-jour .m-ec { font-weight: 600; }
 .m-jour .m-sec { font-size: 14px; }
@@ -290,9 +290,14 @@
 
 /* Listes déroulantes (filière, niveau) : même allure que les champs. */
 .c-liste {
-  inline-size: 100%; box-sizing: border-box; min-block-size: 50px; padding-inline: 14px;
+  inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding-inline: 14px;
   font: inherit; font-size: 16px; color: var(--texte); background: var(--surface);
-  border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+  border: 1.5px solid var(--trait-champ); border-radius: var(--rayon);
 }
 .c-liste:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
 .c-liste[aria-invalid="true"] { border-color: var(--danger); }
+
+/* Message d'état (icône + texte), partagé par tous les écrans. */
+.k-message { display: flex; gap: 8px; align-items: start; margin: 0; font-weight: 600; }
+.k-message svg { flex: none; inline-size: 20px; block-size: 20px; margin-block-start: 1px; color: var(--succes); }
+.k-message--erreur svg { color: var(--danger); }

@@ -1,13 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import {
-  Books,
-  ChalkboardTeacher,
-  GraduationCap,
-  Notebook,
   ShareNetwork,
   WarningCircle,
-  type Icon,
 } from "@phosphor-icons/react";
 import { rolePrincipal, useSession } from "@/features/auth/session";
 import { api, messageErreur } from "@/lib/api/client";
@@ -234,31 +229,23 @@ function Bilan({ titre, contexte, ues }: { titre: string; contexte: string; ues:
         <p>{ues.length ? contexte : `${contexte} : programme pas encore publié par la scolarité.`}</p>
       </div>
       {ues.length > 0 && (
-        <ul className="p-fiche" aria-label="L'année en chiffres">
-          <Chiffre icone={GraduationCap} valeur={nombre(ues.reduce((t, u) => t + u.credits, 0))} label="crédits" />
-          <Chiffre icone={Books} valeur={nombre(ecs.length)} label="EC" />
-          <Chiffre
-            icone={ChalkboardTeacher}
-            valeur={`${nombre(somme((ec) => ec.cm + ec.td + ec.tp))} h`}
-            label="encadrées (CM, TD, TP)"
-          />
-          <Chiffre icone={Notebook} valeur={`${nombre(somme((ec) => ec.tpe))} h`} label="de travail personnel" />
-        </ul>
+        <dl className="p-fiche" aria-label="L'année en chiffres">
+          <Chiffre valeur={nombre(ues.reduce((t, u) => t + u.credits, 0))} label="Crédits" />
+          <Chiffre valeur={nombre(ecs.length)} label="EC" />
+          <Chiffre valeur={`${nombre(somme((ec) => ec.cm + ec.td + ec.tp))} h`} label="CM, TD et TP" />
+          <Chiffre valeur={`${nombre(somme((ec) => ec.tpe))} h`} label="Travail personnel" />
+        </dl>
       )}
     </section>
   );
 }
 
-function Chiffre({ icone: Icone, valeur, label }: { icone: Icon; valeur: ReactNode; label: string }) {
+function Chiffre({ valeur, label }: { valeur: ReactNode; label: string }) {
   return (
-    <li>
-      <span className="p-fiche__ico" aria-hidden="true">
-        <Icone />
-      </span>
-      <span>
-        <strong>{valeur}</strong> {label}
-      </span>
-    </li>
+    <div>
+      <dt>{label}</dt>
+      <dd className="num">{valeur}</dd>
+    </div>
   );
 }
 
@@ -270,7 +257,7 @@ function CarteUE({ ue, suivi }: { ue: UE; suivi: Heures[] | null }) {
           <h3 id={`p-ue${ue.id}`}>{ue.intitule}</h3>
           <p className="m-sec">
             {ue.code}
-            {ue.centre_interet ? `, ${ue.centre_interet.toLowerCase()}` : ""}
+            {ue.centre_interet ? `, ${ue.centre_interet}` : ""}
           </p>
         </div>
         <p className="p-ue__credits">

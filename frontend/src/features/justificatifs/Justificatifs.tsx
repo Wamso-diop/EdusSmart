@@ -35,7 +35,7 @@ export default function Justificatifs() {
         <h1>Justificatifs d'absence</h1>
         <p>Une fois accepté, un justificatif fait passer la séance de l'étudiant en absence justifiée.</p>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="k-annonce">
         {annonce && (
           <p className="k-message">
             <CheckCircle weight="fill" aria-hidden="true" />
@@ -104,7 +104,7 @@ function Carte({ j, onDecision }: { j: Justificatif; onDecision: (j: Justificati
 
   const idMotif = `motif-${j.id}`;
   return (
-    <li className="m-carte j-carte">
+    <li className="j-carte">
       <div className="j-photo">
         {photo ? (
           <a href={photo} target="_blank" rel="noreferrer">
@@ -138,7 +138,12 @@ function Carte({ j, onDecision }: { j: Justificatif; onDecision: (j: Justificati
               aria-label={`Accepter le justificatif de ${qui}`}>Accepter</button>
           </div>
         )}
-        {erreur && <p className="c-erreur-champ" id={`${idMotif}-e`} role="alert">{erreur}</p>}
+        {erreur && (
+        <p className="k-message k-message--erreur" id={`${idMotif}-e`} role="alert">
+          <WarningCircle weight="fill" aria-hidden="true" />
+          {erreur}
+        </p>
+      )}
       </div>
     </li>
   );

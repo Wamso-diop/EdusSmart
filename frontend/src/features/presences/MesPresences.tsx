@@ -61,7 +61,7 @@ export default function MesPresences() {
         <h1>Mes présences</h1>
         <p>Une séance est validée quand vous en suivez au moins 85 %. Le calcul est fait à la fin de chaque séance.</p>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="k-annonce">
         {annonce && (
           <p className="k-message">
             <CheckCircle weight="fill" aria-hidden="true" />
@@ -154,7 +154,7 @@ function CarteEC({ lignes, justifs, onJustifier, seuil }: PropsEC) {
           <h3 id={`pr-ec${e.ec_id}`}>{e.ec_intitule}</h3>
           <p className="m-sec">{e.ec_code}</p>
         </div>
-        <p className="pr-ec__chiffre">
+        <p className="pr-ec__chiffre num">
           <strong>{pourcent(ok, lignes.length)} %</strong>
           <span>{ok} sur {lignes.length}</span>
         </p>
@@ -177,7 +177,10 @@ function CarteEC({ lignes, justifs, onJustifier, seuil }: PropsEC) {
               <span className={`pr-statut pr-statut--${s.classe}`}>
                 <s.icone weight="fill" aria-hidden="true" />
                 {s.texte}
-                <span className="pr-taux">{Math.round(l.taux)} %</span>
+              </span>
+              <span className="pr-taux num">
+                <span className="sr-only">suivie à </span>
+                {Math.round(l.taux)} %
               </span>
               <EtatJustificatif ligne={l} j={justifs.get(l.seance_id)} onJustifier={onJustifier} />
             </li>
@@ -191,7 +194,13 @@ function CarteEC({ lignes, justifs, onJustifier, seuil }: PropsEC) {
 /** Sous une absence ou un retard : justificatif en cours, refusé (avec le motif), ou bouton pour en déposer un. */
 function EtatJustificatif({ ligne: l, j, onJustifier }: { ligne: Ligne; j?: Justificatif; onJustifier: (l: Ligne) => void }) {
   if (l.statut !== "absent" && l.statut !== "en_retard") return null;
-  if (j?.statut === "en_attente") return <p className="pr-justif">Justificatif envoyé, en cours d'examen par la scolarité.</p>;
+  if (j?.statut === "en_attente")
+    return (
+      <p className="pr-justif">
+        <Clock aria-hidden="true" />
+        Justificatif envoyé, en cours d'examen par la scolarité.
+      </p>
+    );
   return (
     <div className="pr-justif">
       {j?.statut === "refuse" && (

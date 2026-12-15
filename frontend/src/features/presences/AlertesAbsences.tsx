@@ -39,9 +39,12 @@ export function AlertesAbsences({ filiereId, niveau }: { filiereId: number; nive
         <ul>
           {alertes.map((a) => (
             <li key={`${a.etudiant_id}-${a.ec_id}`}>
-              <span>
+              <span className="pr-alertes__qui">
                 <strong>{a.prenom} {a.nom}</strong>
-                <span className="m-sec">{a.matricule}, {a.ec_intitule}</span>
+                {a.matricule && <span className="m-sec">{a.matricule}</span>}
+              </span>
+              <span className="pr-alertes__ec">
+                {a.ec_intitule} <span className="m-sec">{a.ec_code}</span>
               </span>
               <span className="pr-alertes__n">
                 <WarningCircle weight="fill" aria-hidden="true" />

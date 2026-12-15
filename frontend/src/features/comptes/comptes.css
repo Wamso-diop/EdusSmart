@@ -1,35 +1,54 @@
-/* Comptes (scolarité, administrateur). */
-.k-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-.k-import h2, .k-reinit h2 { margin: 0 0 6px; }
-.k-formulaire { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-block: 16px; }
+/* Comptes (scolarité, administrateur), et éléments communs aux écrans de gestion :
+   zone de dépôt, champ, messages d'état (icône + texte), rapport d'anomalies. */
+.k-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.k-import h2, .k-reinit h2, .g-carte h2 { margin-block-end: 4px; }
+.k-import .m-sec, .k-reinit .m-sec, .g-carte > .m-sec { font-size: 14px; max-inline-size: 72ch; }
+.k-formulaire { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-block: 12px; }
+
+/* Zone de dépôt : le vrai champ fichier la couvre, il reçoit le clic, le clavier et le glisser-déposer. */
 .k-fichier {
   position: relative; flex: 1 1 220px; min-inline-size: 0; display: flex; align-items: center; gap: 10px; min-block-size: 48px;
-  padding-inline: 14px; border: 1px dashed var(--trait-champ); border-radius: var(--rayon); color: var(--texte);
+  padding-inline: 14px; border: 1.5px dashed var(--trait-champ); border-radius: var(--rayon); color: var(--texte);
   font-weight: 600; cursor: pointer; overflow: hidden;
 }
-.k-fichier span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-fichier span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
 .k-fichier svg { flex: none; inline-size: 22px; block-size: 22px; color: var(--cyan-profond); }
-.k-fichier:hover { background: var(--survol); }
-/* Le vrai champ fichier couvre la zone : clavier et lecteurs d'écran l'utilisent directement. */
+.k-fichier:hover { background: var(--survol); border-color: var(--texte); }
 .k-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .k-fichier:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.k-depot {
+  flex-basis: 100%; flex-direction: column; justify-content: center; gap: 2px; min-block-size: 104px;
+  padding: 16px; text-align: center; background: var(--surface);
+}
+.k-depot svg { inline-size: 28px; block-size: 28px; margin-block-end: 4px; }
+.k-depot__aide { font-weight: 400; font-size: 13.5px; color: var(--texte-2); }
+
+/* Champ texte : 48 px, bord 1,5 px, libellé au-dessus. */
 .k-champ { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
 .k-champ input {
-  min-block-size: 48px; padding-inline: 14px; font: inherit; font-weight: 400; font-size: 16px; color: var(--texte);
-  background: var(--surface); border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+  min-block-size: 48px; box-sizing: border-box; padding-inline: 14px; font: inherit; font-weight: 400; font-size: 16px; color: var(--texte);
+  background: var(--surface); border: 1.5px solid var(--trait-champ); border-radius: var(--rayon);
 }
-.k-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.k-champ input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.k-champ input[aria-invalid="true"] { border-color: var(--danger); }
+
 .k-rapport { display: grid; gap: 12px; justify-items: start; }
-.k-message { display: flex; gap: 8px; align-items: start; margin: 0; font-weight: 600; }
-.k-message svg { flex: none; inline-size: 20px; block-size: 20px; margin-block-start: 1px; color: var(--succes); }
-.k-message--erreur svg { color: var(--danger); }
-.k-anomalies { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
-.k-anomalies li { padding: 12px 0; border-block-start: 1px solid var(--trait); }
+
+/* Anomalies du fichier : une ligne par anomalie, numéro de ligne en colonne alignée. */
+.k-anomalies { inline-size: 100%; margin: 0; padding: 0; list-style: none; border-block-end: 1px solid var(--trait); font-size: 14px; }
+.k-anomalies li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding-block: 10px; border-block-start: 1px solid var(--trait); }
 .k-anomalies p { margin: 0; overflow-wrap: anywhere; }
+.k-anomalies__num { grid-row: span 2; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.k-anomalies .m-sec { color: var(--danger); }
+
 .k-mdp {
-  margin: 0; padding: 10px 14px; border-radius: var(--rayon); background: var(--page); border: 1px solid var(--trait);
-  font-family: var(--titre); font-weight: 650; font-size: 22px; letter-spacing: 0.06em;
+  justify-self: stretch; margin: 0; padding: 10px 14px; border-radius: var(--rayon); background: var(--panneau);
+  font-family: var(--titre); font-weight: 700; font-size: 24px; letter-spacing: 0.04em; overflow-wrap: anywhere;
 }
 @media (min-width: 1024px) {
-  .k-grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .k-grille { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; }
 }
+
+/* Région annoncée vide, directement dans le contenu : elle ne doit pas ajouter un écart de rubrique. */
+.m-contenu > .k-annonce:empty { margin-block-start: -24px; }
+@media (min-width: 1024px) { .m-contenu > .k-annonce:empty { margin-block-start: -32px; } }

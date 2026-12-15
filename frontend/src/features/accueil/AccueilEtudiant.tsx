@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Broadcast, CalendarBlank, CaretRight, CheckCircle, Clock, Hash, MapPin, QrCode, UserCheck, VideoCamera, WarningCircle, XCircle } from "@phosphor-icons/react";
+import { quand } from "@/features/cc/commun";
 import { useSession } from "@/features/auth/session";
-import { ajouter, debutDu, etatSeance, heure, jourDe, nomDuJour } from "@/features/seances/semaine";
+import { ajouter, debutDu, etatSeance, heure, jourCourt, jourDe, nomDuJour } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
+import "@/features/comptes/comptes.css";
+import "./accueil.css";
 
 type Seance = components["schemas"]["SeancePublique"];
+type CC = components["schemas"]["MonCC"];
+type Presence = components["schemas"]["MaPresence"];
 
 const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revient.";
 const TYPES: Record<string, string> = { CM: "Cours magistral", TD: "Travaux dirigés", TP: "Travaux pratiques" };
@@ -15,6 +20,8 @@ const lieu = (s: Seance) =>
   s.mode === "en_ligne" ? "en ligne" : s.mode === "hybride" ? `hybride, ${s.salle}` : `en salle ${s.salle}`;
 // L'étudiant voit qui enseigne ; l'enseignant voit à quelle classe.
 const qui = (s: Seance, prof: boolean) => (prof ? s.classes.map((c) => `${c.filiere} ${c.niveau}`).join(", ") : s.enseignant);
+const heuresDe = (l: Seance[]) =>
+  `${l.reduce((t, s) => t + (Date.parse(s.fin) - Date.parse(s.debut)) / 3_600_000, 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} h`;
 const initiales = (nom: string) => nom.split(/\s+/).map((m) => m[0]).slice(0, 2).join("").toUpperCase();
 // Frise de la journée (ordinateur) : de 7 h à 19 h, heure de Douala.
 const DEBUT_FRISE = 7 * 60;
@@ -51,7 +58,7 @@ export default function AccueilEtudiant() {
   const tenues = seances?.filter((s) => s.statut !== "annulee") ?? [];
   const prochaine = tenues.find((s) => Date.parse(s.fin) > maintenant);
   const duJour = seances?.filter((s) => jourDe(new Date(s.debut)) === aujourdhui) ?? [];
-  const suivantes = tenues.filter((s) => jourDe(new Date(s.debut)) !== aujourdhui && s !== prochaine).slice(0, 4);
+  const suivantes = tenues.filter((s) => jourDe(new Date(s.debut)) !== aujourdhui && s !== prochaine).slice(0, prof ? 6 : 4);
   const nbJour = duJour.filter((s) => s.statut !== "annulee").length;
 
   return (
@@ -92,6 +99,8 @@ export default function AccueilEtudiant() {
         </div>
 
         <div className="m-col">
+          {!prof && <ProchainCC maintenant={maintenant} />}
+          {!prof && <Assiduite />}
           {seances && (
             <section className="m-carte m-suite" aria-labelledby="suite-titre">
               <div className="m-carte__tete">
@@ -101,6 +110,12 @@ export default function AccueilEtudiant() {
                   <CaretRight weight="bold" aria-hidden="true" />
                 </Link>
               </div>
+              {tenues.length > 0 && (
+                <p className="m-sec a-volume">
+                  D'ici au {jourCourt(ajouter(aujourdhui, 7))} : {tenues.length > 1 ? `${tenues.length} séances` : "une séance"},{" "}
+                  {heuresDe(tenues)} de cours.
+                </p>
+              )}
               {suivantes.length === 0 ? (
                 <p className="m-sec">Aucune autre séance planifiée cette semaine.</p>
               ) : (
@@ -156,7 +171,8 @@ function ProchainCours({ s, maintenant, prof }: { s: Seance | undefined; mainten
         </p>
         <h2 id="seance-titre">{s.ec_intitule}</h2>
         <p className="m-seance__meta">
-          {TYPES[s.type] ?? s.type} {prof ? "pour" : "avec"} {qui(s, prof)}, {lieu(s)}
+          {TYPES[s.type] ?? s.type} {prof ? "pour" : "avec"} {qui(s, prof)}
+          {enLigne || prof ? `, ${lieu(s)}` : ""}, de {heure(s.debut)} à {heure(s.fin)}.
         </p>
         {s.motif && <p className="m-seance__meta">Reportée : {s.motif}</p>}
         {prof ? (
@@ -167,7 +183,16 @@ function ProchainCours({ s, maintenant, prof }: { s: Seance | undefined; mainten
               {enLigne ? "Ouvrir la salle" : "Ouvrir le QR de présence"}
             </Link>
           </div>
-        ) : enLigne && (
+        ) : !enLigne ? (
+          // Cours en salle : rien à rejoindre en ligne, l'aplat dit où aller et comment la présence est prise.
+          <p className="a-salle">
+            <MapPin weight="bold" aria-hidden="true" />
+            <span>
+              <strong>{s.salle}</strong>
+              La présence se prend en scannant le QR code affiché en salle.
+            </span>
+          </p>
+        ) : (
           <div className="m-seance__actions">
             {maintenant >= ouvre ? (
               <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
@@ -274,5 +299,84 @@ function Frise({ seances, maintenant }: { seances: Seance[]; maintenant: number 
         ))}
       </div>
     </div>
+  );
+}
+
+/** Étudiant : le CC ouvert (ou le prochain). Rubrique masquée si la liste ne se charge pas. */
+function ProchainCC({ maintenant }: { maintenant: number }) {
+  const [ccs, setCcs] = useState<CC[] | null>(null);
+  useEffect(() => {
+    api.GET("/evaluations/moi").then(({ data }) => data && setCcs(data)).catch(() => undefined);
+  }, []);
+  if (!ccs) return null;
+  const ouvert = ccs.find((c) => Date.parse(c.ouverture) <= maintenant && maintenant < Date.parse(c.fermeture));
+  const cc = ouvert ?? ccs.find((c) => Date.parse(c.ouverture) > maintenant);
+  return (
+    <section className="m-carte m-cc a-cc" aria-labelledby="cc-titre">
+      <div className="m-carte__tete">
+        <h2 id="cc-titre">{ouvert ? "CC ouvert" : "Prochain CC"}</h2>
+        <Link className="m-lien" to="/cc" aria-label="Tous les contrôles continus">
+          Tous les CC
+          <CaretRight weight="bold" aria-hidden="true" />
+        </Link>
+      </div>
+      {cc ? (
+        <>
+          <h3>{cc.titre}</h3>
+          <p className="m-sec">
+            {cc.ec_intitule}. {cc.nb_questions} questions en {cc.duree_min} minutes,{" "}
+            {ouvert ? `à rendre avant ${heure(cc.fermeture)}.` : `ouvre ${quand(cc.ouverture).toLowerCase()}.`}
+          </p>
+          {ouvert && (
+            <Link className="m-btn m-btn--trait" to="/cc">
+              {cc.tentative_en_cours ? "Reprendre ma copie" : "Aller au CC"}
+            </Link>
+          )}
+        </>
+      ) : (
+        <p className="m-sec">Aucun CC programmé pour l'instant.</p>
+      )}
+    </section>
+  );
+}
+
+/** Étudiant : part des séances validées (règle des 85 %), comme sur la page Présences. */
+function Assiduite() {
+  const [lignes, setLignes] = useState<Presence[] | null>(null);
+  useEffect(() => {
+    api.GET("/presences/moi").then(({ data }) => data && setLignes(data)).catch(() => undefined);
+  }, []);
+  if (!lignes) return null;
+  const ok = lignes.filter((l) => l.statut === "present" || l.statut === "en_retard").length;
+  const taux = lignes.length ? Math.round((ok / lignes.length) * 100) : 0;
+  return (
+    <section className="m-carte m-presence" aria-labelledby="presence-titre">
+      <div className="m-carte__tete">
+        <h2 id="presence-titre">Présence</h2>
+        <Link className="m-lien" to="/presences" aria-label="Détail de mes présences">
+          Détail
+          <CaretRight weight="bold" aria-hidden="true" />
+        </Link>
+      </div>
+      {lignes.length === 0 ? (
+        <p className="m-sec">Vos présences apparaîtront ici après votre premier cours.</p>
+      ) : (
+        <>
+          <p className="a-chiffre">
+            <strong className="num">
+              {taux}
+              <small>&nbsp;%</small>
+            </strong>
+            <span className="m-sec">
+              {ok} {ok > 1 ? "séances validées" : "séance validée"} sur {lignes.length}
+            </span>
+          </p>
+          <div className="m-jauge" role="img" aria-label={`${taux} % des séances validées`}>
+            <span className="m-jauge__plein" style={{ inlineSize: `${taux}%` }} />
+          </div>
+          <p className="m-sec a-note">Une séance est validée dès 85&nbsp;% du cours suivi.</p>
+        </>
+      )}
+    </section>
   );
 }

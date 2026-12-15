@@ -133,7 +133,7 @@ export default function Planifier() {
                 {semestres.map((s) => (
                   <optgroup key={s} label={`Semestre ${s}`}>
                     {duNiveau.filter((u) => u.semestre === s).flatMap((u) => u.ecs).map((e) => (
-                      <option key={e.id} value={e.id}>{e.code} · {e.intitule}</option>
+                      <option key={e.id} value={e.id}>{e.code}, {e.intitule}</option>
                     ))}
                   </optgroup>
                 ))}
@@ -142,7 +142,7 @@ export default function Planifier() {
             {ec && (
               <Segments
                 label="Type"
-                valeurs={types.map((t) => [t, `${t} · ${ec[HEURES[t]]} h`])}
+                valeurs={types.map((t) => [t, `${t}, ${ec[HEURES[t]]} h`])}
                 choix={type}
                 onChoix={setType}
               />

@@ -118,14 +118,14 @@ export default function Salle() {
                 </span>
                 <p className="s-scene__nom">{s.enseignant}</p>
                 <div
-                  className="s-moi"
+                  className="s-vignette"
                   role="img"
                   aria-label="Votre vignette, caméra coupée"
                 >
                   <span className="m-avatar" aria-hidden="true">
                     {etudiant.initiales}
                   </span>
-                  <span className="s-moi__nom">
+                  <span className="s-vignette__nom">
                     Vous
                     {!micro && (
                       <MicrophoneSlash weight="fill" aria-hidden="true" />
@@ -146,8 +146,9 @@ export default function Salle() {
           </div>
 
           {etat !== "video-hs" && (
-            <p className="s-direct-question" role="status">
-              <span className="s-direct-question__qui">
+            <p className="s-question-direct" role="status">
+              <span className="s-question-direct__qui">
+                <ChatCircle weight="fill" aria-hidden="true" />
                 {s.enseignant} répond à la question de {questionEnDirect.auteur}
               </span>
               {questionEnDirect.texte}

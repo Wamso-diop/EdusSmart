@@ -1,13 +1,23 @@
-/* Justificatifs à traiter (scolarité) : la photo, puis l'étudiant, la séance et la décision. */
-.j-liste { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.j-carte { display: grid; gap: 14px; }
-.j-photo { display: grid; place-items: center; min-block-size: 120px; border-radius: var(--rayon); background: var(--page); overflow: hidden; }
-.j-photo img { display: block; max-inline-size: 100%; max-block-size: 320px; object-fit: contain; }
-.j-photo a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.j-texte { display: grid; gap: 10px; align-content: start; min-inline-size: 0; }
+/* Justificatifs à traiter (scolarité) : une liste à filets ; la photo, puis l'étudiant, la séance et la décision. */
+.j-liste { display: grid; margin: 0; padding: 0; list-style: none; border-block: 3px solid var(--regle); border-block-end: 1px solid var(--trait); }
+.j-liste:empty { display: none; }
+.j-carte { display: grid; gap: 12px; padding-block: 16px; }
+.j-carte + .j-carte { border-block-start: 1px solid var(--trait); }
+.j-photo { display: grid; place-items: center; min-block-size: 96px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--panneau); overflow: hidden; }
+.j-photo a { display: block; }
+.j-photo img { display: block; max-inline-size: 100%; max-block-size: 220px; object-fit: contain; }
+.j-photo a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.j-photo .m-sec { margin: 0; padding: 12px; font-size: 14px; text-align: center; }
+.j-texte { display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
 .j-texte p { margin: 0; overflow-wrap: anywhere; }
-.j-motif { font-style: italic; }
+.j-texte .d-qui { font-family: var(--titre); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.j-texte .m-sec { font-size: 14px; }
+.j-motif { padding: 8px 12px; border-radius: var(--rayon); background: var(--panneau); font-size: 14px; }
+.j-texte .d-actions { margin-block-start: 4px; }
 @media (min-width: 720px) {
-  .j-carte { grid-template-columns: 280px 1fr; }
+  .j-carte { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding-block: 20px; }
+  .j-photo { min-block-size: 150px; }
+  .j-photo img { max-block-size: 260px; }
+  .j-texte { max-inline-size: 640px; }
   .j-texte .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 120px; }
 }

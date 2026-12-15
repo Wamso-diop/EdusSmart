@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { JitsiMeeting } from "@jitsi/react-sdk";
-import { Broadcast, CheckCircle, Microphone, MicrophoneSlash, Clock, PhoneDisconnect, QrCode, Stop, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
+import { Broadcast, CheckCircle, Microphone, MicrophoneSlash, Clock, PhoneDisconnect, QrCode, Stop, VideoCamera, VideoCameraSlash, WarningCircle, WifiSlash } from "@phosphor-icons/react";
 import { heure } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -113,7 +113,7 @@ export default function ClasseVirtuelle() {
         )}
 
         {salle && (
-          <div className="cv-bas">
+          <div className={etudiant ? "cv-bas" : "cv-bas cv-bas--enseignant"}>
             {etudiant && ouverte && !fini && <EtatPresence liaison={presence.liaison} />}
             {etudiant && ouverte && !fini && <Humeur onChoix={presence.dire} />}
             {!etudiant && !fini && <CommandesEnseignant salle={salle} onChange={charger} onFin={() => setTerminee(true)} />}
@@ -142,6 +142,8 @@ function Panneau({ icone: Icone, titre, children }: { icone: typeof Clock; titre
   );
 }
 
+const SansRoue = () => null; // la scène affiche déjà « Connexion à la vidéo du cours… »
+
 /** L'iframe Jitsi ; si elle ne se charge pas, le cours continue sans vidéo (présence comprise). */
 function Video({ domaine, salle, nom, sujet }: { domaine: string; salle: string; nom: string; sujet: string }) {
   const [prete, setPrete] = useState(false);
@@ -165,11 +167,19 @@ function Video({ domaine, salle, nom, sujet }: { domaine: string; salle: string;
       </div>
     );
   return (
+    <>
+    {!prete && (
+      <p className="cv-attente" role="status">
+        <VideoCamera aria-hidden="true" />
+        Connexion à la vidéo du cours…
+      </p>
+    )}
     <JitsiMeeting
       key={essai}
       domain={domaine}
       roomName={salle}
       lang="fr"
+      spinner={SansRoue}
       userInfo={{ displayName: nom, email: "" }}
       configOverwrite={{
         prejoinConfig: { enabled: false }, // on entre directement : l'identité vient d'EduSmart
@@ -185,6 +195,7 @@ function Video({ domaine, salle, nom, sujet }: { domaine: string; salle: string;
         cadre.querySelector("iframe")?.setAttribute("title", "Vidéo du cours");
       }}
     />
+    </>
   );
 }
 

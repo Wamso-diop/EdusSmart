@@ -1,58 +1,55 @@
-/* Emploi du temps : semaine, bloc fort (prochaine séance), jours et séances. */
+/* Emploi du temps : semaine, bloc fort (prochaine séance), jours en rubriques à filets. */
 .e-semaine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.e-semaine > p { flex: 1; margin: 0; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
-.e-fleche { inline-size: 48px; block-size: 48px; border: 1px solid var(--trait-champ); border-radius: var(--rayon); }
+.e-semaine > p { flex: 1; display: grid; margin: 0; text-align: center; font-family: var(--titre); font-weight: 700; font-size: 17px; line-height: 1.2; }
+.e-semaine > p span { font-family: var(--texte-f); font-weight: 400; font-size: 14px; color: var(--texte-2); }
+.e-fleche { inline-size: 48px; block-size: 48px; border: 1.5px solid var(--trait-champ); border-radius: var(--rayon); }
 .e-retour { inline-size: 100%; }
 
-/* Bloc fort : le seul de l'écran. */
-.e-bloc { display: grid; gap: 16px; padding: 22px 20px; border-radius: var(--rayon-carte); background: var(--bloc); color: var(--bloc-texte); }
-.e-bloc__texte { display: grid; gap: 6px; }
-.e-bloc__texte p { margin: 0; color: var(--bloc-texte-2); }
-.e-bloc__texte p:first-child { color: var(--cyan); font-weight: 650; }
-.e-bloc h2 { font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
-.e-chiffres {
-  display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none;
-  background: var(--bloc-voile); border: 1px solid var(--bloc-trait); border-radius: var(--rayon-carte);
-}
-.e-chiffres li { display: grid; padding: 12px 14px; color: var(--bloc-texte-2); font-size: 13px; }
-.e-chiffres li + li { border-inline-start: 1px solid var(--bloc-trait); }
-.e-chiffres strong {
-  font-family: var(--titre); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--bloc-texte);
-  font-variant-numeric: lining-nums tabular-nums;
-}
+/* Bloc fort : le seul de l'écran. Ligne d'état, intitulé, une phrase. */
+.e-bloc { display: grid; gap: 6px; padding: 18px 16px 16px; border-radius: var(--rayon-bloc); background: var(--bloc); color: var(--bloc-texte); }
+.e-bloc p { margin: 0; color: var(--bloc-texte-2); }
+.e-bloc__etat { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+.e-bloc__etat svg { inline-size: 18px; block-size: 18px; }
+.e-bloc h2 { margin-block-start: 4px; font-weight: 700; font-size: 32px; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
 
-.e-jours { display: grid; gap: 14px; }
-.e-jour { display: grid; gap: 8px; }
-.e-jour h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 700; }
-.e-auj { padding: 2px 8px; border-radius: var(--rayon); background: var(--cyan-pale); color: var(--cyan-profond); font-size: 12.5px; font-weight: 650; }
-.e-vide { margin: 0; padding: 12px 14px; border: 1px dashed var(--trait); border-radius: var(--rayon-carte); font-size: 14px; }
-.e-seances { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.e-seance {
-  display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 14px;
-  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-carte);
-}
-.e-jour[data-aujourdhui] .e-seance { border-color: var(--cyan); }
-.e-heure { display: grid; align-content: start; gap: 2px; margin: 0; padding-inline-end: 14px; border-inline-end: 1px solid var(--trait); font-variant-numeric: tabular-nums; }
-.e-heure time:first-child { font-weight: 700; }
-.e-heure time:last-child { color: var(--texte-2); font-size: 13.5px; }
-.e-corps { display: grid; gap: 4px; min-inline-size: 0; }
+/* Jours : filet fin au-dessus, règle épaisse pour aujourd'hui. */
+.e-jours { display: grid; gap: 20px; }
+.e-jour { min-inline-size: 0; padding-block-start: 10px; border-block-start: 1px solid var(--trait); }
+.e-jour[data-aujourdhui] { border-block-start: 3px solid var(--regle); }
+.e-jour h2 { margin: 0 0 2px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.e-vide { margin: 4px 0 0; font-size: 14px; }
+.e-seances { margin: 0; padding: 0; list-style: none; }
+.e-seance { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 12px; padding-block: 12px; }
+.e-seance + .e-seance { border-block-start: 1px solid var(--trait); }
+.e-heure { display: grid; align-content: start; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 19px; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.e-heure time:last-child { font-family: var(--texte-f); font-weight: 400; font-size: 13px; color: var(--texte-2); }
+.e-corps { display: grid; gap: 2px; min-inline-size: 0; }
 .e-corps p { margin: 0; }
-.e-titre { display: flex; align-items: baseline; gap: 8px; }
-.e-type { flex: none; padding: 1px 6px; border-radius: var(--rayon); background: var(--encre); color: var(--sur-encre); font-size: 12px; font-weight: 700; }
-.e-intitule { font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
-.e-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--texte-2); font-size: 13.5px; }
-.e-mode { display: inline-flex; align-items: center; gap: 4px; }
-.e-mode svg { inline-size: 16px; block-size: 16px; }
-.e-motif { color: var(--texte-2); font-size: 13.5px; font-style: italic; }
-.e-motif--annulee { color: var(--danger); font-style: normal; font-weight: 600; }
+.e-intitule { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.e-meta { color: var(--texte-2); font-size: 14px; overflow-wrap: anywhere; }
+.e-motif { display: flex; align-items: start; gap: 6px; margin-block-start: 2px !important; color: var(--texte-2); font-size: 14px; font-weight: 500; }
+.e-motif svg { inline-size: 17px; block-size: 17px; margin-block-start: 2px; }
+.e-motif--annulee { color: var(--danger); font-weight: 600; }
 .e-seance[data-annulee] .e-intitule { text-decoration: line-through; color: var(--texte-2); }
+.e-seance[data-annulee] .e-heure { color: var(--texte-2); }
 
 @media (min-width: 720px) {
+  .e-semaine > p { font-size: 19px; }
   .e-retour { inline-size: auto; }
-  .e-semaine > p { flex: 0 1 auto; min-inline-size: 260px; }
-  .e-bloc { grid-template-columns: 1fr minmax(260px, auto); align-items: end; padding: 26px 28px; }
-  .e-bloc h2 { font-size: 32px; }
-  .e-jours { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+  .e-semaine > p { flex: 0 1 auto; min-inline-size: 280px; }
+}
+@media (min-width: 1024px) {
+  .e-bloc { padding: 26px 28px 24px; }
+  .e-bloc h2 { font-size: 48px; }
+  /* Ordinateur : le jour à gauche, ses séances à droite, comme une feuille d'emploi du temps imprimée. */
+  .e-jours { gap: 0; }
+  .e-jour { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 24px; padding-block: 12px 4px; }
+  .e-jour h2 { padding-block-start: 10px; }
+  .e-vide { margin: 0; padding-block: 12px; }
+  .e-seance { grid-template-columns: 72px minmax(0, 1fr) auto; padding-block: 10px; }
+  .e-seance:first-child { padding-block-start: 10px; }
+  .e-corps { grid-column: 2; }
+  .e-seance .e-actions { grid-column: 3; grid-row: 1; margin: 0; align-self: start; }
 }
 
 /* Planifier une séance. */
@@ -62,14 +59,14 @@
 .pl-form { display: grid; gap: 22px; max-inline-size: 720px; }
 .pl-bloc { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .pl-bloc + .pl-bloc { padding-block-start: 20px; border-block-start: 1px solid var(--trait); }
-.pl-bloc legend { float: inline-start; inline-size: 100%; padding: 0; font-family: var(--titre); font-size: 18px; font-weight: 700; }
+.pl-bloc legend { float: inline-start; inline-size: 100%; padding: 0; font-family: var(--titre); font-size: 20px; font-weight: 700; line-height: 1.2; }
 .pl-champ { display: grid; gap: 6px; min-inline-size: 0; }
 .pl-champ label, .pl-label { font-weight: 600; font-size: 14px; }
 .pl-horaire { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pl-horaire > :first-child { grid-column: 1 / -1; }
 .pl-segments { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-segments button {
-  min-block-size: 48px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: var(--rayon);
+  min-block-size: 48px; padding-inline: 16px; border: 1.5px solid var(--trait-champ); border-radius: var(--rayon);
   background: var(--surface); color: var(--texte); font: inherit; font-weight: 600; cursor: pointer;
 }
 .pl-segments button:hover { background: var(--survol); }
@@ -102,3 +99,5 @@
 .e-dialogue__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .e-dialogue__actions .m-btn { flex: 1 1 auto; inline-size: auto; }
 @media (prefers-reduced-motion: reduce) { .e-dialogue[open] { animation: none; } }
+/* Téléphone : les boutons d'une séance passent sous son texte, dans la colonne de l'intitulé. */
+@media (max-width: 1023px) { .e-seance > .e-actions { grid-column: 2; } }

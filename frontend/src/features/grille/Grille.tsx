@@ -118,9 +118,10 @@ export default function Grille() {
           d'intérêt, code UE, intitulé UE, crédits UE, code EC, intitulé EC, CM, TD, TP, TPE, TH, crédits EC.
         </p>
         <form className="k-formulaire" onSubmit={lire}>
-          <label className="k-fichier">
+          <label className="k-fichier k-depot">
             <FileXls aria-hidden="true" />
             <span>{fichier ? fichier.name : "Choisir le fichier Excel"}</span>
+            <span className="k-depot__aide">{fichier ? "Choisir un autre fichier" : "ou déposez-le ici, au format .xlsx"}</span>
             <input
               type="file"
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -195,7 +196,7 @@ function LigneACorriger({
 }) {
   const id = `g-l${x.numero}`;
   return (
-    <li className="m-carte g-ligne" aria-labelledby={id}>
+    <li className="g-ligne" aria-labelledby={id}>
       <h3 id={id}>
         Ligne {x.numero} <span className="m-sec">{[x.filiere, x.code_ec, x.intitule_ec].filter(Boolean).join(", ")}</span>
       </h3>

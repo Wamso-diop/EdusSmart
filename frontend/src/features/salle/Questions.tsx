@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CaretUp, CheckCircle } from "@phosphor-icons/react";
+import { CaretUp, CheckCircle, Question as IconeQuestion } from "@phosphor-icons/react";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Saisie } from "./Saisie";
@@ -61,7 +61,15 @@ export function Questions({ seanceId, ouverte, active, enseignant }: { seanceId:
       <div className="s-contenu">
         {erreur && <p className="c-erreur-champ" role="alert">{erreur}</p>}
         {questions?.length === 0 && (
-          <p className="m-sec">{enseignant ? "Aucune question pour l'instant." : "Aucune question pour l'instant. Posez la vôtre : la classe pourra la soutenir."}</p>
+          <div className="cv-vide">
+            <IconeQuestion aria-hidden="true" />
+            <p className="cv-vide__titre">Aucune question pour l'instant.</p>
+            <p className="m-sec">
+              {enseignant
+                ? "Les questions des étudiants s'affichent ici, les plus soutenues en tête. Marquez-les « répondue » après y avoir répondu à l'oral."
+                : "Posez la vôtre : la classe pourra la soutenir."}
+            </p>
+          </div>
         )}
         <ul className="s-questions">
           {questions?.map((q) => {

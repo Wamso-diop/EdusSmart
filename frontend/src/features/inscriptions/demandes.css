@@ -1,22 +1,29 @@
-/* Demandes d'inscription (responsable de filière). */
-.d-demandes h2 { margin: 0 0 8px; }
-.d-liste { margin: 0; padding: 0; list-style: none; }
-.d-liste li { display: grid; gap: 12px; padding: 14px 0; border-block-start: 1px solid var(--trait); }
+/* Demandes d'inscription (responsable de filière) ; .d-actions et .d-refus servent aussi aux justificatifs. */
+.d-demandes { container-type: inline-size; }
+.d-demandes h2 { margin-block-end: 6px; }
+.d-liste { margin: 0; padding: 0; list-style: none; border-block-end: 1px solid var(--trait); }
+.d-liste li { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
 .d-liste p { margin: 0; overflow-wrap: anywhere; }
+.d-liste .m-sec { font-size: 14px; }
 .d-qui { font-weight: 600; }
 .d-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .d-actions .m-btn { inline-size: auto; flex: 1 1 120px; }
 .d-refus { display: grid; gap: 6px; }
 .d-refus label { font-weight: 600; font-size: 14px; }
 .d-refus textarea {
-  font: inherit; font-size: 16px; padding: 10px 12px; color: var(--texte); background: var(--surface);
-  border: 1px solid var(--trait-champ); border-radius: var(--rayon); resize: vertical;
+  min-block-size: 72px; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 14px; color: var(--texte); background: var(--surface);
+  border: 1.5px solid var(--trait-champ); border-radius: var(--rayon); resize: vertical;
 }
-.d-refus textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.d-refus textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.d-refus textarea[aria-invalid="true"] { border-color: var(--danger); }
 .d-erreur { grid-column: 1 / -1; }
-@media (min-width: 720px) {
-  .d-liste li { grid-template-columns: 1fr auto; align-items: center; }
+/* Selon la place de la rubrique (colonne étroite de l'accueil ou pleine largeur), pas selon l'écran. */
+@container (min-width: 560px) {
+  .d-liste li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; }
   .d-liste li > .d-actions { flex-wrap: nowrap; }
-  .d-liste li > .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 120px; }
-  .d-refus { grid-column: 1 / -1; }
+  .d-liste li > .d-actions .m-btn, .d-refus .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 112px; }
+  .d-refus { grid-column: 1 / -1; max-inline-size: 640px; }
+}
+@media (min-width: 720px) {
+  .d-refus .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 112px; }
 }

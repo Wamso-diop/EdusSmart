@@ -13,3 +13,7 @@ export const TYPES_QUESTION = {
 
 /** « Mardi 15 décembre à 08 h 00 », heure de Douala. */
 export const quand = (iso: string) => `${nomDuJour(jourDe(new Date(iso)))} à ${heure(iso)}`;
+
+/** « 16 déc. », pour la colonne de date des listes (heure de Douala). */
+export const jourBref = (iso: string) =>
+  new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Douala", day: "numeric", month: "short" }).format(new Date(iso));
