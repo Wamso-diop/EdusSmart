@@ -23,4 +23,4 @@ from app.models.referentiel import (  # noqa: F401
     Filiere,
     ResponsableFiliere,
 )
-from app.models.salle import MessageSalle  # noqa: F401
+from app.models.salle import MessageSalle, QuestionSalle, VoteQuestion  # noqa: F401

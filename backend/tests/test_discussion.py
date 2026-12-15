@@ -43,3 +43,43 @@ def test_discussion(client, salle):  # noqa: F811
     agir(deroulement.terminer, salle["ens"], sid)
     assert client.post(url, headers=qui["assidu"], json={"texte": "Merci"}).status_code == 400
     assert len(client.get(url, headers=qui["assidu"]).json()) == 2  # relisible après le cours
+
+
+def test_questions_votees(client, salle):  # noqa: F811
+    sid = salle["seance"]
+    url = f"/seances/{sid}/questions"
+    qui = {n: {"Authorization": f"Bearer {j}"} for n, j in salle["jetons"].items()}
+    assert client.post(url, headers=qui["assidu"], json={"texte": "Q"}).status_code == 400  # fermé
+    agir(deroulement.demarrer, salle["ens"], sid)
+
+    for n, texte in (("assidu", "Newton converge-t-il toujours ?"), ("retard", "Et la sécante ?")):
+        assert client.post(url, headers=qui[n], json={"texte": texte}).status_code == 201
+    q1, q2 = (q["id"] for q in client.get(url, headers=qui["ens"]).json())
+    vote = f"{url}/{q2}/vote"
+    for n in ("assidu", "delegue", "delegue"):  # répété : une seule voix
+        assert client.put(vote, headers=qui[n]).status_code == 204
+    lues = client.get(url, headers=qui["assidu"]).json()
+    assert [(q["id"], q["votes"], q["mon_vote"], q["moi"]) for q in lues] == [
+        (q2, 2, True, False), (q1, 0, False, True)
+    ]  # fmt: skip
+    assert client.delete(vote, headers=qui["delegue"]).status_code == 204
+    assert client.get(url, headers=qui["ens"]).json()[0]["votes"] == 1
+
+    r = client.put(f"{url}/{q1}/vote", headers=qui["assidu"])
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "vote_propre_question"
+    assert client.put(vote, headers=qui["ens"]).status_code == 403
+    assert client.post(url, headers=qui["ens"], json={"texte": "x"}).status_code == 403
+    assert client.post(f"{url}/{q1}/repondue", headers=qui["assidu"]).status_code == 403
+    assert client.put(f"{url}/999/vote", headers=qui["retard"]).status_code == 404
+    assert client.get(url, headers=qui["rt"]).status_code == 404
+    assert client.post(url, headers=qui["assidu"], json={"texte": " "}).status_code == 400
+    assert client.post(url, headers=qui["assidu"], json={"texte": "x" * 301}).status_code == 422
+
+    for _ in range(2):  # répété : sans effet
+        assert client.post(f"{url}/{q2}/repondue", headers=qui["ens"]).status_code == 204
+    lues = client.get(url, headers=qui["ens"]).json()
+    assert [(q["id"], q["repondue"]) for q in lues] == [(q1, False), (q2, True)]  # répondues après
+
+    agir(deroulement.terminer, salle["ens"], sid)
+    assert client.put(f"{url}/{q1}/vote", headers=qui["retard"]).status_code == 400
+    assert len(client.get(url, headers=qui["assidu"]).json()) == 2

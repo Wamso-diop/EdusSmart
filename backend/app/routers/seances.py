@@ -242,6 +242,62 @@ def ecrire(seance_id: int, corps: NouveauMessage, moi: Courant, session: Session
     return messages(seance_id, moi, session, m.id - 1)[0]
 
 
+class NouvelleQuestion(BaseModel):
+    texte: str = Field(min_length=1, max_length=300)
+
+
+class Question(BaseModel):
+    id: int
+    texte: str
+    auteur: str
+    moi: bool
+    votes: int
+    mon_vote: bool
+    repondue: bool
+    cree_le: datetime
+
+
+@router.get("/{seance_id}/questions", response_model=list[Question], responses=_ERREURS)
+def questions(seance_id: int, moi: Courant, session: SessionDep) -> list[Question]:
+    """Questions votées : sans réponse d'abord, les plus soutenues en tête."""
+    try:
+        return [Question(**q) for q in discussion.questions(session, moi, seance_id)]
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.post("/{seance_id}/questions", status_code=201, responses=_ERREURS)
+def poser(seance_id: int, corps: NouvelleQuestion, moi: Courant, session: SessionDep) -> None:
+    try:
+        discussion.poser(session, moi, seance_id, corps.texte)
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.put("/{seance_id}/questions/{question_id}/vote", status_code=204, responses=_ERREURS)
+def voter(seance_id: int, question_id: int, moi: Courant, session: SessionDep) -> None:
+    try:
+        discussion.voter(session, moi, seance_id, question_id, True)
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.delete("/{seance_id}/questions/{question_id}/vote", status_code=204, responses=_ERREURS)
+def retirer_vote(seance_id: int, question_id: int, moi: Courant, session: SessionDep) -> None:
+    try:
+        discussion.voter(session, moi, seance_id, question_id, False)
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.post("/{seance_id}/questions/{question_id}/repondue", status_code=204, responses=_ERREURS)
+def repondue(seance_id: int, question_id: int, moi: Courant, session: SessionDep) -> None:
+    try:
+        discussion.repondre(session, moi, seance_id, question_id)
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
 EtudiantSeul = Annotated[Utilisateur, Depends(exige_role("etudiant", "delegue"))]
 
 
