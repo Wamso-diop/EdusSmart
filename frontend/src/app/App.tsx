@@ -20,9 +20,6 @@ const Scan = lazy(() => import("@/features/salle/Scan"));
 const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
 const AccueilEtudiant = lazy(() => import("@/features/accueil/AccueilEtudiant"));
-// shortcut: accueil enseignant = maquette validée à l'étape 1 (données de démonstration)
-// jusqu'à ce que les étapes 5 à 7 la branchent sur l'API.
-const AccueilEnseignant = lazy(() => import("@/prototypes/Enseignant"));
 
 // shortcut: maquettes de l'étape 1 (?maquette=…) ; chacune disparaît quand son écran réel existe.
 const maquettes = {
@@ -114,9 +111,7 @@ function AccueilSelonRole() {
     case "chef_departement":
     case "resp_filiere":
       return <AccueilResponsable />;
-    case "enseignant":
-      return <AccueilEnseignant />;
-    default:
+    default: // étudiant, délégué, enseignant
       return <AccueilEtudiant />;
   }
 }

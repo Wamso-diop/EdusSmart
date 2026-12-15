@@ -87,7 +87,7 @@ function Lien({ vers, ...props }: ComponentProps<"a"> & { vers?: string }) {
   return vers && routeur ? <Link to={vers} {...props} /> : <a href="#" {...props} />;
 }
 
-/** Coquille de l'espace étudiant : drapeau, menu latéral (ordinateur), barre et onglets (téléphone). */
+/** Coquille de l'espace étudiant : menu latéral (ordinateur), barre et onglets (téléphone). */
 export function Coquille({
   actif,
   role = "etudiant",
@@ -98,20 +98,22 @@ export function Coquille({
   children: ReactNode;
 }) {
   const utilisateur = useSession((s) => s.utilisateur);
-  const navigation = {
+  const complete = {
     etudiant: navEtudiant,
     enseignant: navEnseignant,
     gestion: utilisateur?.roles.some((r) => r === "admin" || r === "scolarite") ? navReferentiel : navGestion,
   }[role];
+  // Dans l'application, on n'affiche pas d'entrée ni de bouton qui ne mène nulle part ;
+  // les maquettes (sans session) gardent tout.
+  const navigation = utilisateur ? complete.filter((e) => e.vers) : complete;
   // Sans session (maquettes ?maquette=), les données de démonstration de l'étape 1.
   const moi = utilisateur
     ? identite(utilisateur)
     : role === "enseignant"
       ? enseignant
       : { ...profil, initiales: etudiant.initiales };
-  // Gestion (scolarité, admin, responsables) : recherche et notifications arrivent plus tard ;
-  // on n'affiche pas de bouton qui ne fait rien.
-  const gestion = role === "gestion";
+  // Recherche et notifications arrivent plus tard : visibles seulement dans les maquettes.
+  const gestion = role === "gestion" || Boolean(utilisateur);
   const deconnexion = utilisateur && (
     <button
       className="m-icone-btn"
@@ -141,7 +143,7 @@ export function Coquille({
               </Lien>
             ))}
           </nav>
-          <a className="m-profil" href="#">
+          <div className="m-profil">
             <span className="m-avatar" aria-hidden="true">
               {moi.initiales}
             </span>
@@ -149,7 +151,7 @@ export function Coquille({
               <span className="m-profil__nom">{moi.nom}</span>
               <span className="m-sec">{moi.parcours}</span>
             </span>
-          </a>
+          </div>
         </aside>
 
         <header className="m-barre">
@@ -199,7 +201,7 @@ export function Coquille({
         {navigation.length > 1 && (
           <nav className="m-onglets" aria-label="Navigation">
             {/* Téléphone : 5 onglets au plus, les écrans qui existent d'abord. */}
-            {[...navigation.filter((e) => e.vers), ...navigation.filter((e) => !e.vers)].slice(0, 5).map(({ court, label, icone: Icone, vers }) => (
+            {navigation.slice(0, 5).map(({ court, label, icone: Icone, vers }) => (
               <Lien
                 key={label}
                 vers={vers}

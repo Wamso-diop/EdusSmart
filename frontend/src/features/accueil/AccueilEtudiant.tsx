@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Broadcast, CalendarBlank, CaretRight, CheckCircle, Clock, Hash, MapPin, UserCheck, VideoCamera, WarningCircle, XCircle } from "@phosphor-icons/react";
+import { Broadcast, CalendarBlank, CaretRight, CheckCircle, Clock, Hash, MapPin, QrCode, UserCheck, VideoCamera, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { useSession } from "@/features/auth/session";
 import { ajouter, debutDu, etatSeance, heure, jourDe, nomDuJour } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
@@ -13,6 +13,8 @@ const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revie
 const TYPES: Record<string, string> = { CM: "Cours magistral", TD: "Travaux dirigés", TP: "Travaux pratiques" };
 const lieu = (s: Seance) =>
   s.mode === "en_ligne" ? "en ligne" : s.mode === "hybride" ? `hybride, ${s.salle}` : `en salle ${s.salle}`;
+// L'étudiant voit qui enseigne ; l'enseignant voit à quelle classe.
+const qui = (s: Seance, prof: boolean) => (prof ? s.classes.map((c) => `${c.filiere} ${c.niveau}`).join(", ") : s.enseignant);
 const initiales = (nom: string) => nom.split(/\s+/).map((m) => m[0]).slice(0, 2).join("").toUpperCase();
 // Frise de la journée (ordinateur) : de 7 h à 19 h, heure de Douala.
 const DEBUT_FRISE = 7 * 60;
@@ -24,9 +26,11 @@ const minutes = (iso: string) => {
 const pct = (min: number) => `${(Math.min(Math.max(min - DEBUT_FRISE, 0), DUREE_FRISE) / DUREE_FRISE) * 100}%`;
 const heuresFrise = Array.from({ length: 11 }, (_, i) => (i + 8) * 60);
 
-/** Accueil de l'étudiant : le prochain cours en grand, puis sa journée et les jours qui viennent. */
+/** Accueil de l'étudiant et de l'enseignant : le prochain cours en grand, puis la journée et les
+jours qui viennent. L'API /seances ne renvoie déjà que les séances du périmètre de chacun. */
 export default function AccueilEtudiant() {
   const prenom = useSession((s) => s.utilisateur?.prenom);
+  const prof = useSession((s) => s.utilisateur?.roles.includes("enseignant") ?? false);
   const [seances, setSeances] = useState<Seance[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [maintenant, setMaintenant] = useState(() => Date.now());
@@ -51,7 +55,7 @@ export default function AccueilEtudiant() {
   const nbJour = duJour.filter((s) => s.statut !== "annulee").length;
 
   return (
-    <Coquille actif="Accueil">
+    <Coquille actif="Accueil" role={prof ? "enseignant" : "etudiant"}>
       <div className="m-salut">
         <h1>Bonjour{prenom ? `, ${prenom}` : ""}</h1>
         <p>
@@ -69,7 +73,7 @@ export default function AccueilEtudiant() {
 
       <div className="m-grille">
         <div className="m-col">
-          {seances && <ProchainCours s={prochaine} maintenant={maintenant} />}
+          {seances && <ProchainCours s={prochaine} maintenant={maintenant} prof={prof} />}
 
           {seances && duJour.length > 0 && (
             <section className="m-carte m-jour-carte" aria-labelledby="jour-titre">
@@ -80,7 +84,7 @@ export default function AccueilEtudiant() {
               <Frise seances={duJour} maintenant={maintenant} />
               <ol className="m-jour">
                 {duJour.map((s) => (
-                  <LigneJour key={s.id} s={s} maintenant={maintenant} />
+                  <LigneJour key={s.id} s={s} maintenant={maintenant} prof={prof} />
                 ))}
               </ol>
             </section>
@@ -109,7 +113,7 @@ export default function AccueilEtudiant() {
                       </time>
                       <div>
                         <p className="m-ec">{s.ec_intitule}</p>
-                        <p className="m-sec">{s.type}, {s.enseignant}, {lieu(s)}</p>
+                        <p className="m-sec">{s.type}, {qui(s, prof)}, {lieu(s)}</p>
                       </div>
                     </li>
                   ))}
@@ -125,7 +129,7 @@ export default function AccueilEtudiant() {
 }
 
 /** Bloc fort : le prochain cours, avec son compte à rebours. */
-function ProchainCours({ s, maintenant }: { s: Seance | undefined; maintenant: number }) {
+function ProchainCours({ s, maintenant, prof }: { s: Seance | undefined; maintenant: number; prof: boolean }) {
   if (!s)
     return (
       <section className="m-seance" aria-labelledby="seance-titre">
@@ -152,10 +156,18 @@ function ProchainCours({ s, maintenant }: { s: Seance | undefined; maintenant: n
         </p>
         <h2 id="seance-titre">{s.ec_intitule}</h2>
         <p className="m-seance__meta">
-          {TYPES[s.type] ?? s.type} avec {s.enseignant}, {lieu(s)}
+          {TYPES[s.type] ?? s.type} {prof ? "pour" : "avec"} {qui(s, prof)}, {lieu(s)}
         </p>
         {s.motif && <p className="m-seance__meta">Reportée : {s.motif}</p>}
-        {enLigne && (
+        {prof ? (
+          // L'enseignant ouvre la séance quand il veut : il y démarre le cours ou affiche le QR (en salle).
+          <div className="m-seance__actions">
+            <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
+              {enLigne ? <VideoCamera weight="fill" aria-hidden="true" /> : <QrCode weight="bold" aria-hidden="true" />}
+              {enLigne ? "Ouvrir la salle" : "Ouvrir le QR de présence"}
+            </Link>
+          </div>
+        ) : enLigne && (
           <div className="m-seance__actions">
             {maintenant >= ouvre ? (
               <Link className="m-btn m-btn--cyan" to={`/cours/${s.id}`}>
@@ -205,7 +217,7 @@ function ProchainCours({ s, maintenant }: { s: Seance | undefined; maintenant: n
   );
 }
 
-function LigneJour({ s, maintenant }: { s: Seance; maintenant: number }) {
+function LigneJour({ s, maintenant, prof }: { s: Seance; maintenant: number; prof: boolean }) {
   const annulee = s.statut === "annulee";
   const finie = Date.parse(s.fin) <= maintenant;
   return (
@@ -216,7 +228,7 @@ function LigneJour({ s, maintenant }: { s: Seance; maintenant: number }) {
       </time>
       <div>
         <p className="m-ec">{s.ec_intitule}</p>
-        <p className="m-sec">{s.type}, {s.enseignant}, {lieu(s)}</p>
+        <p className="m-sec">{s.type}, {qui(s, prof)}, {lieu(s)}</p>
       </div>
       <span className={annulee ? "m-jour__etat m-jour__etat--annulee" : finie ? "m-jour__etat m-jour__etat--ok" : "m-jour__etat"}>
         {annulee ? <XCircle weight="fill" aria-hidden="true" /> : finie ? <CheckCircle weight="fill" aria-hidden="true" /> : <Clock aria-hidden="true" />}
