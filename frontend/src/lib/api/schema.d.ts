@@ -619,6 +619,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/presences/regles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Regles
+         * @description Règles de l'école appliquées par le calcul : l'interface les affiche sans les recopier.
+         */
+        get: operations["regles_presences_regles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/presences/alertes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alertes
+         * @description Étudiants de la classe au-delà du seuil d'absences non justifiées dans un EC.
+         */
+        get: operations["alertes_presences_alertes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/justificatifs": {
         parameters: {
             query?: never;
@@ -692,6 +732,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlerteAbsences */
+        AlerteAbsences: {
+            /** Etudiant Id */
+            etudiant_id: number;
+            /** Nom */
+            nom: string;
+            /** Prenom */
+            prenom: string;
+            /** Matricule */
+            matricule: string | null;
+            /** Ec Id */
+            ec_id: number;
+            /** Ec Code */
+            ec_code: string;
+            /** Ec Intitule */
+            ec_intitule: string;
+            /** Absences */
+            absences: number;
+        };
         /** Annulation */
         Annulation: {
             /** Motif */
@@ -1113,6 +1172,13 @@ export interface components {
         Refus: {
             /** Motif */
             motif: string;
+        };
+        /** Regles */
+        Regles: {
+            /** Seuil Presence */
+            seuil_presence: number;
+            /** Seuil Absences */
+            seuil_absences: number;
         };
         /** Reinitialisation */
         Reinitialisation: {
@@ -3615,6 +3681,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaPresence"][];
+                };
+            };
+        };
+    };
+    regles_presences_regles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Regles"];
+                };
+            };
+        };
+    };
+    alertes_presences_alertes_get: {
+        parameters: {
+            query: {
+                filiere_id: number;
+                niveau: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlerteAbsences"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurReponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

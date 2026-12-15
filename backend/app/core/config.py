@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     jitsi_domain: str = "meet.jit.si"
     # Année académique en cours (décision de Boris, 14/12/2026) : à changer à chaque rentrée.
     annee_academique: str = Field("2026-2027", pattern=r"^\d{4}-\d{4}$")
+    # Alerte au-delà de N absences non justifiées par EC (décision du 15/12/2026 : N = 3).
+    seuil_absences: int = Field(3, ge=1, le=50)
 
     backup_dir: Path = Path("./backups")
     # Justificatifs déposés : hors du dossier servi par nginx, lus seulement via l'API.

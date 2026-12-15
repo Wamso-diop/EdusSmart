@@ -12,6 +12,7 @@ import {
 import { rolePrincipal, useSession } from "@/features/auth/session";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { AlertesAbsences } from "@/features/presences/AlertesAbsences";
 import { Coquille } from "@/prototypes/Coquille";
 import "@/features/comptes/comptes.css";
 import "./programme.css";
@@ -140,6 +141,7 @@ export default function Programme() {
             contexte={`Niveau ${niveau}, semestres ${semestres[0]} et ${semestres[1]}`}
             ues={duNiveau}
           />
+          {!etudiant && <AlertesAbsences filiereId={filiere.id} niveau={niveau} />}
           {duNiveau.length > 0 && (
             <div className="p-onglets" role="group" aria-label="Semestre">
               {semestres.map((s) => {

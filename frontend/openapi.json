@@ -2849,6 +2849,136 @@
         }
       }
     },
+    "/presences/regles": {
+      "get": {
+        "tags": [
+          "presences"
+        ],
+        "summary": "Regles",
+        "description": "Règles de l'école appliquées par le calcul : l'interface les affiche sans les recopier.",
+        "operationId": "regles_presences_regles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Regles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/presences/alertes": {
+      "get": {
+        "tags": [
+          "presences"
+        ],
+        "summary": "Alertes",
+        "description": "Étudiants de la classe au-delà du seuil d'absences non justifiées dans un EC.",
+        "operationId": "alertes_presences_alertes_get",
+        "parameters": [
+          {
+            "name": "filiere_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filiere Id"
+            }
+          },
+          {
+            "name": "niveau",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Niveau"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlerteAbsences"
+                  },
+                  "title": "Response Alertes Presences Alertes Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreurReponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/justificatifs": {
       "post": {
         "tags": [
@@ -3217,6 +3347,61 @@
   },
   "components": {
     "schemas": {
+      "AlerteAbsences": {
+        "properties": {
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "ec_code": {
+            "type": "string",
+            "title": "Ec Code"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "absences": {
+            "type": "integer",
+            "title": "Absences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etudiant_id",
+          "nom",
+          "prenom",
+          "matricule",
+          "ec_id",
+          "ec_code",
+          "ec_intitule",
+          "absences"
+        ],
+        "title": "AlerteAbsences"
+      },
       "Annulation": {
         "properties": {
           "motif": {
@@ -4410,6 +4595,24 @@
           "motif"
         ],
         "title": "Refus"
+      },
+      "Regles": {
+        "properties": {
+          "seuil_presence": {
+            "type": "integer",
+            "title": "Seuil Presence"
+          },
+          "seuil_absences": {
+            "type": "integer",
+            "title": "Seuil Absences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seuil_presence",
+          "seuil_absences"
+        ],
+        "title": "Regles"
       },
       "Reinitialisation": {
         "properties": {

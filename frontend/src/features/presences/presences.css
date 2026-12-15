@@ -45,3 +45,14 @@
 .pr-justif .m-btn { justify-self: start; inline-size: auto; }
 .pr-justif__refus { margin: 0; color: var(--danger); overflow-wrap: anywhere; }
 .pr-fichier { padding-block: 10px; }
+
+/* Alertes d'absences : dans la carte EC de l'étudiant, et la liste de suivi d'une classe. */
+.pr-alerte { display: flex; gap: 8px; align-items: start; margin: 0; padding: 10px 12px; border-radius: var(--rayon); border: 1px solid var(--danger); color: var(--danger); font-size: 14px; font-weight: 600; }
+.pr-alerte svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; }
+.pr-alertes h2 { margin: 0 0 8px; font-size: 18px; }
+.pr-alertes ul { margin: 0; padding: 0; list-style: none; }
+.pr-alertes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
+.pr-alertes li > span:first-child { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.pr-alertes .m-sec { font-size: 13.5px; }
+.pr-alertes__n { display: inline-flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pr-alertes__n svg { inline-size: 18px; block-size: 18px; }

@@ -20,6 +20,7 @@ from app.models import (
     ChefDepartement,
     Classe,
     Filiere,
+    Presence,
     ResponsableFiliere,
     Seance,
     SeanceClasse,
@@ -306,9 +307,9 @@ def annuler(session: Session, acteur: Utilisateur, seance_id: int, motif: str) -
     return seance
 
 
-def bilan_heures(session: Session, acteur: Utilisateur, filiere_id: int, niveau: int) -> list[dict]:
-    """Heures par EC et par type pour la classe de l'année : prévues par la grille, réalisées
-    (séances non annulées déjà finies) et planifiées (à venir)."""
+def classe_suivie(session: Session, acteur: Utilisateur, filiere_id: int, niveau: int) -> Filiere:
+    """La classe filière + niveau relève-t-elle du suivi de l'acteur ? (scolarité, admin : tout ;
+    chef : ses départements ; responsable : ses filières)"""
     filiere = session.get(Filiere, filiere_id)
     if filiere is None:
         raise ErreurSeance("filiere_introuvable", "Filière introuvable.")
@@ -326,6 +327,13 @@ def bilan_heures(session: Session, acteur: Utilisateur, filiere_id: int, niveau:
             "niveau_invalide",
             f"{filiere.nom} va du niveau {filiere.niveau_min} au niveau {filiere.niveau_max}.",
         )
+    return filiere
+
+
+def bilan_heures(session: Session, acteur: Utilisateur, filiere_id: int, niveau: int) -> list[dict]:
+    """Heures par EC et par type pour la classe de l'année : prévues par la grille, réalisées
+    (séances non annulées déjà finies) et planifiées (à venir)."""
+    classe_suivie(session, acteur, filiere_id, niveau)
 
     lignes = session.exec(
         select(EC, UE.semestre)
@@ -369,3 +377,34 @@ def bilan_heures(session: Session, acteur: Utilisateur, filiere_id: int, niveau:
                     "planifie": round(a_venir.get(cle, 0), 2),
                 })  # fmt: skip
     return bilan
+
+
+def alertes_absences(
+    session: Session, acteur: Utilisateur, filiere_id: int, niveau: int
+) -> list[tuple[Utilisateur, EC, int]]:
+    """Étudiants de la classe qui dépassent le seuil d'absences non justifiées dans un EC, sur
+    les séances de l'année en cours (SPEC F5). Les plus absents d'abord."""
+    classe_suivie(session, acteur, filiere_id, niveau)
+    n = func.count(col(Presence.id))
+    return [
+        (u, e, nombre)
+        for u, e, nombre in session.exec(
+            select(Utilisateur, EC, n)
+            .join(Presence, col(Presence.etudiant_id) == Utilisateur.id)
+            .join(Seance, col(Seance.id) == Presence.seance_id)
+            .join(SeanceClasse, col(SeanceClasse.seance_id) == Seance.id)
+            .join(Classe, col(Classe.id) == SeanceClasse.classe_id)
+            .join(EC, col(EC.id) == Seance.ec_id)
+            .where(
+                Presence.statut == "absent",
+                Classe.filiere_id == filiere_id,
+                Classe.niveau == niveau,
+                Classe.annee_academique == get_settings().annee_academique,
+                Utilisateur.filiere_id == filiere_id,
+                Utilisateur.niveau == niveau,
+            )
+            .group_by(col(Utilisateur.id), col(EC.id))
+            .having(n > get_settings().seuil_absences)
+            .order_by(n.desc(), col(Utilisateur.nom), col(EC.code))
+        ).all()
+    ]

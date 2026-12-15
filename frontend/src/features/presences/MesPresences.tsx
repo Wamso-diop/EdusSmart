@@ -31,7 +31,12 @@ export default function MesPresences() {
   const [justifs, setJustifs] = useState<Justificatif[]>([]);
   const [aJustifier, setAJustifier] = useState<Ligne | null>(null);
   const [annonce, setAnnonce] = useState<string | null>(null);
+  const [regles, setRegles] = useState<components["schemas"]["Regles"] | null>(null);
   useEffect(() => {
+    api
+      .GET("/presences/regles")
+      .then(({ data }) => data && setRegles(data))
+      .catch(() => {});
     api
       .GET("/presences/moi")
       .then(({ data, error }) => (data ? setLignes(data) : setErreur(messageErreur(error))))
@@ -78,7 +83,7 @@ export default function MesPresences() {
           <Bilan lignes={lignes} />
           <div className="pr-ecs">
             {[...parEC.values()].map((l) => (
-              <CarteEC key={l[0].ec_id} lignes={l} justifs={dernier} onJustifier={setAJustifier} />
+              <CarteEC key={l[0].ec_id} lignes={l} justifs={dernier} onJustifier={setAJustifier} seuil={regles?.seuil_absences} />
             ))}
           </div>
         </>
@@ -136,11 +141,12 @@ function Bilan({ lignes }: { lignes: Ligne[] }) {
   );
 }
 
-type PropsEC = { lignes: Ligne[]; justifs: Map<number, Justificatif>; onJustifier: (l: Ligne) => void };
+type PropsEC = { lignes: Ligne[]; justifs: Map<number, Justificatif>; onJustifier: (l: Ligne) => void; seuil?: number };
 
-function CarteEC({ lignes, justifs, onJustifier }: PropsEC) {
+function CarteEC({ lignes, justifs, onJustifier, seuil }: PropsEC) {
   const e = lignes[0];
   const ok = lignes.filter(valide).length;
+  const absences = lignes.filter((l) => l.statut === "absent").length;
   return (
     <article className="m-carte pr-ec" aria-labelledby={`pr-ec${e.ec_id}`}>
       <header className="pr-ec__tete">
@@ -153,6 +159,12 @@ function CarteEC({ lignes, justifs, onJustifier }: PropsEC) {
           <span>{ok} sur {lignes.length}</span>
         </p>
       </header>
+      {seuil !== undefined && absences > seuil && (
+        <p className="pr-alerte" role="status">
+          <WarningCircle weight="fill" aria-hidden="true" />
+          {absences} absences non justifiées dans cet EC, au-delà de la limite de {seuil}. Justifiez-les ou voyez la scolarité.
+        </p>
+      )}
       <ul className="pr-seances">
         {lignes.map((l) => {
           const s = STATUTS[l.statut] ?? STATUTS.absent;
