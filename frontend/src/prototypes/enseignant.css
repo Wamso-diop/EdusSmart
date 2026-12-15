@@ -1,7 +1,7 @@
 /* Accueil enseignant : la prochaine séance en bloc fort, puis les décisions qui n'attendent que lui. */
 .e-copies > .m-carte__tete + .m-sec { font-size: 14px; }
 
-.e-copie { margin-block-start: 14px; padding: 16px; border: 1px solid var(--trait); border-radius: 12px; display: grid; gap: 12px; }
+.e-copie { margin-block-start: 14px; padding: 16px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); display: grid; gap: 12px; }
 .e-copie p { margin: 0; }
 .e-copie__tete { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
 .e-copie__tete .m-sec { font-weight: 400; font-size: 13.5px; }

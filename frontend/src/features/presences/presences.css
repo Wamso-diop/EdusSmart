@@ -1,14 +1,14 @@
 /* Mes présences : bloc fort (assiduité), puis une carte par EC. */
-.pr-bloc { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 20px; border-radius: 16px; background: var(--bloc); color: var(--bloc-texte); }
+.pr-bloc { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 20px; border-radius: var(--rayon-carte); background: var(--bloc); color: var(--bloc-texte); }
 .pr-anneau { position: relative; inline-size: 108px; block-size: 108px; }
 .pr-anneau svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
 .pr-anneau circle { fill: none; stroke-width: 10; }
 .pr-anneau__piste { stroke: var(--bloc-voile); }
 .pr-anneau__plein { stroke: var(--cyan); stroke-linecap: round; }
-.pr-anneau p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 30px; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+.pr-anneau p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 30px; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .pr-anneau small { font-size: 0.5em; color: var(--bloc-texte-2); }
 .pr-bloc__texte { display: grid; gap: 10px; min-inline-size: 0; }
-.pr-bloc h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.pr-bloc h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .pr-compteurs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--bloc-texte-2); font-size: 13.5px; }
 .pr-compteurs strong { color: var(--bloc-texte); font-variant-numeric: tabular-nums; }
 
@@ -30,7 +30,7 @@
 .pr-statut--retard svg { color: var(--cyan-profond); }
 .pr-statut--absent { color: var(--danger); }
 .pr-statut--justifie svg { color: var(--texte-2); }
-.pr-taux { margin-inline-start: 4px; padding: 1px 6px; border-radius: 8px; background: var(--page); color: var(--texte-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pr-taux { margin-inline-start: 4px; padding: 1px 6px; border-radius: var(--rayon); background: var(--page); color: var(--texte-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 720px) {
   .pr-bloc { padding: 26px 28px; gap: 28px; }

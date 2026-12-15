@@ -1,4 +1,21 @@
-/* Pages d'accès (connexion, premier mot de passe) : bandeau encre avec le nom de l'école en très grand, carte du formulaire juste en dessous. */
+/* Pages d'accès (connexion, premier mot de passe) : bandeau encre avec le nom de l'école en très grand, carte du formulaire juste en dessous.
+   Elles gardent le système du 14/12/2026 (Mozilla, bandeau encre) : la refonte du 15/12 les exclut à la demande de Boris. */
+@import "@fontsource-variable/mozilla-headline";
+@import "@fontsource-variable/mozilla-text";
+.c-page {
+  --titre: "Mozilla Headline Variable", system-ui, sans-serif;
+  --texte-f: "Mozilla Text Variable", system-ui, sans-serif;
+  --page: #f4f6f6; --surface: #ffffff; --texte-2: #52696d; --trait: #dfe6e7; --survol: #eef2f2;
+  --cyan-profond: #16707e; --cyan-pale: #e2f4f7; --focus: #16707e;
+  --bloc: #0d2f34; --bloc-texte: #ffffff; --bloc-texte-2: #a7d6de;
+  --rayon-s: 8px; --rayon: 10px; --rayon-carte: 14px; --rayon-bloc: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  .c-page {
+    --page: #08191c; --surface: #0e252a; --texte-2: #9cb6bb; --trait: #1d3a40; --survol: #143238;
+    --cyan-profond: #74d1df; --cyan-pale: #12393f; --focus: #74d1df; --bloc: #113a41;
+  }
+}
 .c-page { display: flex; flex-direction: column; min-block-size: 100dvh; --taille-ecole: clamp(40px, 11.6vw, 60px); }
 
 .c-bandeau {

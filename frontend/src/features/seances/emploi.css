@@ -1,35 +1,35 @@
 /* Emploi du temps : semaine, bloc fort (prochaine séance), jours et séances. */
 .e-semaine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .e-semaine > p { flex: 1; margin: 0; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
-.e-fleche { inline-size: 48px; block-size: 48px; border: 1px solid var(--trait-champ); border-radius: 10px; }
+.e-fleche { inline-size: 48px; block-size: 48px; border: 1px solid var(--trait-champ); border-radius: var(--rayon); }
 .e-retour { inline-size: 100%; }
 
 /* Bloc fort : le seul de l'écran. */
-.e-bloc { display: grid; gap: 16px; padding: 22px 20px; border-radius: 16px; background: var(--bloc); color: var(--bloc-texte); }
+.e-bloc { display: grid; gap: 16px; padding: 22px 20px; border-radius: var(--rayon-carte); background: var(--bloc); color: var(--bloc-texte); }
 .e-bloc__texte { display: grid; gap: 6px; }
 .e-bloc__texte p { margin: 0; color: var(--bloc-texte-2); }
 .e-bloc__texte p:first-child { color: var(--cyan); font-weight: 650; }
-.e-bloc h2 { font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.e-bloc h2 { font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
 .e-chiffres {
   display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; list-style: none;
-  background: var(--bloc-voile); border: 1px solid var(--bloc-trait); border-radius: 14px;
+  background: var(--bloc-voile); border: 1px solid var(--bloc-trait); border-radius: var(--rayon-carte);
 }
 .e-chiffres li { display: grid; padding: 12px 14px; color: var(--bloc-texte-2); font-size: 13px; }
 .e-chiffres li + li { border-inline-start: 1px solid var(--bloc-trait); }
 .e-chiffres strong {
-  font-family: var(--titre); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--bloc-texte);
+  font-family: var(--titre); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--bloc-texte);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .e-jours { display: grid; gap: 14px; }
 .e-jour { display: grid; gap: 8px; }
 .e-jour h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 700; }
-.e-auj { padding: 2px 8px; border-radius: 8px; background: var(--cyan-pale); color: var(--cyan-profond); font-size: 12.5px; font-weight: 650; }
-.e-vide { margin: 0; padding: 12px 14px; border: 1px dashed var(--trait); border-radius: 14px; font-size: 14px; }
+.e-auj { padding: 2px 8px; border-radius: var(--rayon); background: var(--cyan-pale); color: var(--cyan-profond); font-size: 12.5px; font-weight: 650; }
+.e-vide { margin: 0; padding: 12px 14px; border: 1px dashed var(--trait); border-radius: var(--rayon-carte); font-size: 14px; }
 .e-seances { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .e-seance {
   display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 14px;
-  background: var(--surface); border: 1px solid var(--trait); border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-carte);
 }
 .e-jour[data-aujourdhui] .e-seance { border-color: var(--cyan); }
 .e-heure { display: grid; align-content: start; gap: 2px; margin: 0; padding-inline-end: 14px; border-inline-end: 1px solid var(--trait); font-variant-numeric: tabular-nums; }
@@ -38,7 +38,7 @@
 .e-corps { display: grid; gap: 4px; min-inline-size: 0; }
 .e-corps p { margin: 0; }
 .e-titre { display: flex; align-items: baseline; gap: 8px; }
-.e-type { flex: none; padding: 1px 6px; border-radius: 8px; background: var(--encre); color: var(--sur-encre); font-size: 12px; font-weight: 700; }
+.e-type { flex: none; padding: 1px 6px; border-radius: var(--rayon); background: var(--encre); color: var(--sur-encre); font-size: 12px; font-weight: 700; }
 .e-intitule { font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 .e-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--texte-2); font-size: 13.5px; }
 .e-mode { display: inline-flex; align-items: center; gap: 4px; }
@@ -58,7 +58,7 @@
 /* Planifier une séance. */
 .e-planifier { inline-size: auto; justify-self: start; margin-block-start: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 .pl-retour { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; color: var(--cyan-profond); font-weight: 600; text-decoration: none; }
-.pl-retour:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.pl-retour:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--rayon); }
 .pl-form { display: grid; gap: 22px; max-inline-size: 720px; }
 .pl-bloc { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .pl-bloc + .pl-bloc { padding-block-start: 20px; border-block-start: 1px solid var(--trait); }
@@ -69,7 +69,7 @@
 .pl-horaire > :first-child { grid-column: 1 / -1; }
 .pl-segments { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-segments button {
-  min-block-size: 48px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: 10px;
+  min-block-size: 48px; padding-inline: 16px; border: 1px solid var(--trait-champ); border-radius: var(--rayon);
   background: var(--surface); color: var(--texte); font: inherit; font-weight: 600; cursor: pointer;
 }
 .pl-segments button:hover { background: var(--survol); }
@@ -90,13 +90,13 @@
 .e-actions .m-btn { min-block-size: 44px; padding-inline: 14px; font-size: 14px; }
 .e-dialogue {
   margin: auto; inline-size: min(480px, calc(100% - 32px)); box-sizing: border-box; padding: 24px;
-  border: 1px solid var(--trait); border-radius: 18px; background: var(--surface); color: var(--texte);
+  border: 1px solid var(--trait); border-radius: var(--rayon-carte); background: var(--surface); color: var(--texte);
 }
 .e-dialogue::backdrop { background: var(--voile); }
 .e-dialogue[open] { animation: e-apparait var(--duree) var(--courbe); }
 @keyframes e-apparait { from { transform: scale(0.97); opacity: 0; } }
 .e-dialogue form { display: grid; gap: 14px; }
-.e-dialogue h2 { margin: 0; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; }
+.e-dialogue h2 { margin: 0; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
 .e-dialogue .m-sec { margin: 0; }
 .e-motif-champ { padding-block: 12px; resize: vertical; }
 .e-dialogue__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

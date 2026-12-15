@@ -7,7 +7,7 @@
 .r-qui .m-sec { font-weight: 400; }
 .r-filieres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .r-filieres li {
-  display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: var(--rayon);
   background: var(--cyan-pale); color: var(--texte); font-size: 14px; font-weight: 600;
 }
 .r-retirer {

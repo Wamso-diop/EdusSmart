@@ -2,7 +2,7 @@
 
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo__mark { block-size: 28px; inline-size: auto; }
-.logo__nom { font-family: var(--titre); font-weight: 700; font-size: 21px; letter-spacing: -0.03em; color: var(--logo-encre); }
+.logo__nom { font-family: var(--titre); font-weight: 700; font-size: 21px; letter-spacing: -0.01em; color: var(--logo-encre); }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 

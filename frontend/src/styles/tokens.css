@@ -1,54 +1,59 @@
-/* Tokens du design system EduSmart (docs/DESIGN.md, « Système retenu »). Aucune couleur en dur ailleurs. */
-@import "@fontsource-variable/mozilla-headline";
-@import "@fontsource-variable/mozilla-text";
+/* Tokens du design system EduSmart (docs/DESIGN.md, « Système retenu », direction C du 15/12/2026).
+   Aucune couleur en dur ailleurs. */
+@import "@fontsource/zilla-slab/600.css";
+@import "@fontsource/zilla-slab/700.css";
+@import "@fontsource-variable/schibsted-grotesk";
 
 :root {
-
   /* Couleurs du logo et nuances dérivées */
-  --encre: #0d2f34;          /* logo */
-  --cyan: #35bbd0;           /* logo ; jamais en texte sur fond clair (2,3:1) */
-  --cyan-profond: #16707e;   /* nuance ajoutée : le cyan lisible en texte sur fond clair */
-  --cyan-pale: #e2f4f7;
-  --sur-encre: #ffffff;      /* texte posé sur l'encre ou le bloc fort */
+  --encre: #0d2f34;          /* logo ; boutons pleins */
+  --cyan: #35bbd0;           /* logo ; en aplat, jamais en texte sur fond clair */
+  --cyan-profond: #0e6976;   /* le cyan lisible en texte sur fond clair (6,1:1) */
+  --cyan-pale: #e3f2f5;
+  --sur-encre: #ffffff;
 
-  /* Neutres froids */
-  --page: #f4f6f6;
+  /* Neutres : page blanche, panneau bleuté pour le menu et les encadrés */
+  --page: #ffffff;
   --surface: #ffffff;
+  --panneau: #edf3f4;
   --texte: #0d2f34;
-  --texte-2: #52696d;
-  --trait: #dfe6e7;
-  --trait-champ: #7d9195; /* bord des champs et contrôles : 3,3:1 sur --surface (WCAG 1.4.11) */
-  --survol: #eef2f2;
+  --texte-2: #4d6367;
+  --trait: #d5e0e2;
+  --trait-champ: #7d9195;    /* bord des champs : ≥ 3:1 (WCAG 1.4.11) */
+  --survol: #edf3f4;
+  --regle: #0d2f34;          /* règle épaisse au-dessus des rubriques */
+  --plein: #0d2f34;          /* bouton principal : encre plein en clair, cyan plein en sombre */
+  --sur-plein: #ffffff;
 
   /* Sens */
   --succes: #0f7a55;
   --danger: #b42318;
 
-  /* Bloc fort (une seule fois par écran) */
-  --bloc: #0d2f34;
-  --bloc-texte: #ffffff;
-  --bloc-texte-2: #a7d6de;
-  --bloc-contour: rgb(255 255 255 / 0.3);
-  --bloc-voile: rgb(255 255 255 / 0.06);
-  --bloc-trait: rgb(255 255 255 / 0.1);
+  /* Bloc fort : l'aplat cyan, texte encre (6,9:1). Une seule fois par écran. */
+  --bloc: #35bbd0;
+  --bloc-texte: #0d2f34;
+  --bloc-texte-2: #0d2f34;
+  --bloc-contour: rgb(13 47 52 / 0.7);
+  --bloc-voile: rgb(13 47 52 / 0.07);
+  --bloc-trait: rgb(13 47 52 / 0.28);
 
-  /* Graphiques : barres de contexte (validées CVD contre la surface) et accent = cyan profond */
-  --graphe-neutre: #7d9195;
-  --voile: rgb(8 25 28 / 0.55);   /* fond derrière une boîte de dialogue */
-  --focus: #16707e;
+  --graphe-neutre: #a3b8bb;
+  --graphe-moi: #0d2f34;
+  --voile: rgb(7 27 30 / 0.55);
+  --focus: #0e6976;
   --logo-encre: #0d2f34;
   --logo-cyan: #35bbd0;
   --logo-fond: var(--surface);
 
-  /* Typographie */
-  --titre: "Mozilla Headline Variable", system-ui, sans-serif;
-  --texte-f: "Mozilla Text Variable", system-ui, sans-serif;
+  /* Typographie : Zilla Slab (titres, chiffres), Schibsted Grotesk (texte) */
+  --titre: "Zilla Slab", Georgia, serif;
+  --texte-f: "Schibsted Grotesk Variable", system-ui, sans-serif;
 
-  /* Formes et mouvement */
-  --rayon-s: 8px;
-  --rayon: 10px;     /* boutons, champs */
-  --rayon-carte: 14px;
-  --rayon-bloc: 16px;
+  /* Formes et mouvement : angles nets d'imprimé officiel */
+  --rayon-s: 4px;
+  --rayon: 6px;      /* boutons, champs */
+  --rayon-carte: 8px;
+  --rayon-bloc: 8px;
   --duree-courte: 120ms;
   --duree: 200ms;
   --courbe: cubic-bezier(0.2, 0, 0, 1);
@@ -57,20 +62,42 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #08191c;
-    --surface: #0e252a;
-    --texte: #e9f1f2;
-    --texte-2: #9cb6bb;
-    --trait: #1d3a40;
+    --page: #071b1e;
+    --surface: #071b1e;
+    --panneau: #0c272b;
+    --texte: #e8f1f2;
+    --texte-2: #9ab3b7;
+    --trait: #1f4248;
     --trait-champ: #557a81;
-    --survol: #143238;
-    --cyan-pale: #12393f;
-    --cyan-profond: #74d1df;
+    --survol: #0f2e33;
+    --regle: #e8f1f2;
+    --plein: #35bbd0;
+    --sur-plein: #0d2f34;
+    --cyan-pale: #0f3036;
+    --cyan-profond: #6fd0de;
     --succes: #5fd3a5;
     --danger: #ff9e94;
-    --bloc: #113a41;
-    --focus: #74d1df;
-    --logo-encre: #e9f1f2;
-    --graphe-neutre: #5a7b81;
+    --bloc: #2aa0b3;       /* cyan un ton plus bas la nuit, encre dessus 5:1 */
+    --focus: #6fd0de;
+    --logo-encre: #e8f1f2;
+    --graphe-neutre: #3b5f65;
+    --graphe-moi: #35bbd0;
   }
+}
+
+/* Dans l'aplat cyan, les rôles s'inversent : ce qui était cyan devient encre, ce qui était encre devient blanc.
+   Le bouton « cyan » du bloc fort devient ainsi un bouton encre plein. */
+.m-seance, .pr-bloc, .r-note, .q-temps, .q-minuteur, .e-bloc, .s-sondage, .s-verif, .s-direct-question, .s-moi, .p-bloc, .bloc-fort {
+  --cyan: #0d2f34;
+  --cyan-profond: #0d2f34;
+  --encre: #ffffff;
+  --plein: #0d2f34;
+  --sur-plein: #ffffff;
+  --succes: #0d2f34;
+  --danger: #7a1109;
+  --focus: #0d2f34;
+  --logo-encre: #0d2f34;
+  --texte: #0d2f34;
+  --texte-2: #0d2f34;
+  --trait: rgb(13 47 52 / 0.28);
 }

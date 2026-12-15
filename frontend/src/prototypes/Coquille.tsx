@@ -128,6 +128,7 @@ export function Coquille({
       <div className="m-cadre">
         <aside className="m-menu" aria-label="Menu principal">
           <LogoEduSmart />
+          <p className="m-ecole">École nationale supérieure polytechnique de Douala</p>
           <nav className="m-nav">
             {navigation.map(({ label, icone: Icone, vers }) => (
               <Lien

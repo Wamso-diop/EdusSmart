@@ -16,13 +16,13 @@
   .cv-corps > .k-message { margin: 0; }
   .cv-scene { border-radius: var(--rayon-bloc); overflow: hidden; min-block-size: 320px; }
   .cv-scene > div:not(.s-scene__panne) { min-block-size: 0; block-size: 100%; }
-  .cv-bas { padding: 12px 16px; border: 1px solid var(--trait); border-radius: 14px; }
+  .cv-bas { padding: 12px 16px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); }
   .cv-commandes { flex: 0 1 320px; }
 }
 
 /* QR code en salle : grand, contrasté (fond blanc imposé par la lecture des appareils photo). */
 .cv-qr { display: grid; justify-items: center; align-content: center; gap: 16px; padding: 20px; text-align: center; }
-.cv-qr__image { inline-size: min(70vw, 52dvh, 420px); aspect-ratio: 1; border-radius: 14px; overflow: hidden; }
+.cv-qr__image { inline-size: min(70vw, 52dvh, 420px); aspect-ratio: 1; border-radius: var(--rayon-carte); overflow: hidden; }
 .cv-qr__image svg { display: block; inline-size: 100%; block-size: 100%; }
 .cv-qr__texte { display: grid; align-content: start; gap: 6px; max-inline-size: 46ch; }
 .cv-qr__texte p { margin: 0; color: var(--bloc-texte-2); font-size: 14px; }
@@ -32,7 +32,7 @@
   .cv-qr { grid-template-columns: auto minmax(0, 40ch); align-items: center; text-align: start; justify-items: start; gap: 32px; justify-content: center; }
 }
 .cv-dialogue-qr { inline-size: min(560px, calc(100% - 24px)); }
-.cv-dialogue-qr .s-scene { border-radius: 14px; aspect-ratio: auto; }
+.cv-dialogue-qr .s-scene { border-radius: var(--rayon-carte); aspect-ratio: auto; }
 
 /* Thermomètre de l'enseignant : barre des avis récents, chiffres en clair (pas la couleur seule). */
 .cv-thermo { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--surface); }
