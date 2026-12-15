@@ -1,0 +1,41 @@
+/* Mes présences : bloc fort (assiduité), puis une carte par EC. */
+.pr-bloc { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 20px; border-radius: 16px; background: var(--bloc); color: var(--bloc-texte); }
+.pr-anneau { position: relative; inline-size: 108px; block-size: 108px; }
+.pr-anneau svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.pr-anneau circle { fill: none; stroke-width: 10; }
+.pr-anneau__piste { stroke: var(--bloc-voile); }
+.pr-anneau__plein { stroke: var(--cyan); stroke-linecap: round; }
+.pr-anneau p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: var(--titre); font-weight: 700; font-size: 30px; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+.pr-anneau small { font-size: 0.5em; color: var(--bloc-texte-2); }
+.pr-bloc__texte { display: grid; gap: 10px; min-inline-size: 0; }
+.pr-bloc h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.pr-compteurs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--bloc-texte-2); font-size: 13.5px; }
+.pr-compteurs strong { color: var(--bloc-texte); font-variant-numeric: tabular-nums; }
+
+.pr-ecs { display: grid; gap: 14px; }
+.pr-ec { display: grid; gap: 8px; }
+.pr-ec__tete { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.pr-ec__tete h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.pr-ec__tete .m-sec { margin: 2px 0 0; font-size: 13.5px; }
+.pr-ec__chiffre { display: grid; justify-items: end; margin: 0; flex: none; }
+.pr-ec__chiffre strong { font-family: var(--titre); font-size: 22px; font-variant-numeric: tabular-nums; }
+.pr-ec__chiffre span { color: var(--texte-2); font-size: 12.5px; }
+.pr-seances { margin: 0; padding: 0; list-style: none; }
+.pr-seances li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-block: 12px; border-block-start: 1px solid var(--trait); }
+.pr-quand { display: grid; font-weight: 600; }
+.pr-quand span { color: var(--texte-2); font-size: 13px; font-weight: 400; }
+.pr-statut { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.pr-statut svg { inline-size: 18px; block-size: 18px; }
+.pr-statut--ok svg { color: var(--succes); }
+.pr-statut--retard svg { color: var(--cyan-profond); }
+.pr-statut--absent { color: var(--danger); }
+.pr-statut--justifie svg { color: var(--texte-2); }
+.pr-taux { margin-inline-start: 4px; padding: 1px 6px; border-radius: 8px; background: var(--page); color: var(--texte-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 720px) {
+  .pr-bloc { padding: 26px 28px; gap: 28px; }
+  .pr-anneau { inline-size: 132px; block-size: 132px; }
+  .pr-anneau p { font-size: 38px; }
+  .pr-bloc h2 { font-size: 26px; }
+  .pr-ecs { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+}

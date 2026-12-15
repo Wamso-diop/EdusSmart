@@ -2626,6 +2626,32 @@
           }
         }
       }
+    },
+    "/presences/moi": {
+      "get": {
+        "tags": [
+          "presences"
+        ],
+        "summary": "Mes Presences",
+        "description": "Ses propres présences, de la plus récente à la plus ancienne (chacun ne voit que soi).",
+        "operationId": "mes_presences_presences_moi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MaPresence"
+                  },
+                  "type": "array",
+                  "title": "Response Mes Presences Presences Moi Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3498,6 +3524,66 @@
           "erreurs"
         ],
         "title": "LigneRapport"
+      },
+      "MaPresence": {
+        "properties": {
+          "seance_id": {
+            "type": "integer",
+            "title": "Seance Id"
+          },
+          "ec_id": {
+            "type": "integer",
+            "title": "Ec Id"
+          },
+          "ec_code": {
+            "type": "string",
+            "title": "Ec Code"
+          },
+          "ec_intitule": {
+            "type": "string",
+            "title": "Ec Intitule"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "debut": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fin"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "taux": {
+            "type": "number",
+            "title": "Taux"
+          },
+          "minutes_actives": {
+            "type": "number",
+            "title": "Minutes Actives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seance_id",
+          "ec_id",
+          "ec_code",
+          "ec_intitule",
+          "type",
+          "debut",
+          "fin",
+          "statut",
+          "taux",
+          "minutes_actives"
+        ],
+        "title": "MaPresence"
       },
       "RapportGrille": {
         "properties": {

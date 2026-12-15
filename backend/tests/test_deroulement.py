@@ -188,3 +188,18 @@ def test_cloture_automatique_resiste_aux_erreurs(monkeypatch, caplog):
     monkeypatch.setattr(deroulement, "cloturer_oubliees", panne)
     scheduler.cloture_seances()
     assert "clôture des séances en échec" in caplog.text
+
+
+def test_mes_presences(client, classe, connecter, monkeypatch):
+    e = classe["etus"]
+    assidu, rt, ens = (connecter(e["assidu"].matricule), connecter(e["rt"].matricule),
+                       connecter("ENS1"))  # fmt: skip
+    horloge_a(monkeypatch, h(11, 8))
+    client.post(f"/seances/{classe['seance']}/demarrer", headers=ens)
+    signaux(classe["seance"], e["assidu"], h(11, 8), h(11, 10))
+    horloge_a(monkeypatch, h(11, 10))
+    client.post(f"/seances/{classe['seance']}/terminer", headers=ens)
+    r = client.get("/presences/moi", headers=assidu).json()
+    assert [(x["ec_code"], x["statut"], x["taux"]) for x in r] == [("EPD-GIT-3011", "present", 100)]
+    assert client.get("/presences/moi", headers=rt).json() == []  # autre classe : rien
+    assert client.get("/presences/moi").status_code == 401

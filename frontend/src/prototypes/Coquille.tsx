@@ -58,7 +58,7 @@ const navEtudiant: Entree[] = [
   { label: "Emploi du temps", court: "Planning", icone: CalendarDots, vers: "/emploi-du-temps" },
   { label: "Contrôles continus", court: "CC", icone: Exam },
   { label: "Résultats", court: "Notes", icone: ChartBar },
-  { label: "Présences", court: "Présences", icone: UserCheck },
+  { label: "Présences", court: "Présences", icone: UserCheck, vers: "/presences" },
 ];
 const navGestion: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },
@@ -198,7 +198,8 @@ export function Coquille({
 
         {navigation.length > 1 && (
           <nav className="m-onglets" aria-label="Navigation">
-            {navigation.slice(0, 5).map(({ court, label, icone: Icone, vers }) => (
+            {/* Téléphone : 5 onglets au plus, les écrans qui existent d'abord. */}
+            {[...navigation.filter((e) => e.vers), ...navigation.filter((e) => !e.vers)].slice(0, 5).map(({ court, label, icone: Icone, vers }) => (
               <Lien
                 key={label}
                 vers={vers}

@@ -559,6 +559,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/presences/moi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mes Presences
+         * @description Ses propres présences, de la plus récente à la plus ancienne (chacun ne voit que soi).
+         */
+        get: operations["mes_presences_presences_moi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -864,6 +884,35 @@ export interface components {
             roles: string[];
             /** Erreurs */
             erreurs: string[];
+        };
+        /** MaPresence */
+        MaPresence: {
+            /** Seance Id */
+            seance_id: number;
+            /** Ec Id */
+            ec_id: number;
+            /** Ec Code */
+            ec_code: string;
+            /** Ec Intitule */
+            ec_intitule: string;
+            /** Type */
+            type: string;
+            /**
+             * Debut
+             * Format: date-time
+             */
+            debut: string;
+            /**
+             * Fin
+             * Format: date-time
+             */
+            fin: string;
+            /** Statut */
+            statut: string;
+            /** Taux */
+            taux: number;
+            /** Minutes Actives */
+            minutes_actives: number;
         };
         /** RapportGrille */
         RapportGrille: {
@@ -3213,6 +3262,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_presences_presences_moi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaPresence"][];
                 };
             };
         };
