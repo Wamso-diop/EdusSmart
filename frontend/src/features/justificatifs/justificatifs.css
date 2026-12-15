@@ -1,0 +1,13 @@
+/* Justificatifs à traiter (scolarité) : la photo, puis l'étudiant, la séance et la décision. */
+.j-liste { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.j-carte { display: grid; gap: 14px; }
+.j-photo { display: grid; place-items: center; min-block-size: 120px; border-radius: var(--rayon); background: var(--page); overflow: hidden; }
+.j-photo img { display: block; max-inline-size: 100%; max-block-size: 320px; object-fit: contain; }
+.j-photo a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.j-texte { display: grid; gap: 10px; align-content: start; min-inline-size: 0; }
+.j-texte p { margin: 0; overflow-wrap: anywhere; }
+.j-motif { font-style: italic; }
+@media (min-width: 720px) {
+  .j-carte { grid-template-columns: 280px 1fr; }
+  .j-texte .d-actions .m-btn { flex: 0 0 auto; min-inline-size: 120px; }
+}

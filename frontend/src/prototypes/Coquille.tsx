@@ -6,6 +6,7 @@ import {
   CalendarDots,
   ChartBar,
   Exam,
+  FileText,
   House,
   MagnifyingGlass,
   SignOut,
@@ -69,6 +70,7 @@ const navGestion: Entree[] = [
 const navReferentiel: Entree[] = [
   ...navGestion,
   { label: "Grille", court: "Grille", icone: Table, vers: "/grille" },
+  { label: "Justificatifs", court: "Justificatifs", icone: FileText, vers: "/justificatifs" },
 ];
 const navEnseignant: Entree[] = [
   { label: "Accueil", court: "Accueil", icone: House, vers: "/" },

@@ -4,10 +4,13 @@ import { heure, jourDe, nomDuJour } from "@/features/seances/semaine";
 import { api, messageErreur } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { Coquille } from "@/prototypes/Coquille";
+import { Justifier } from "./Justifier";
 import "@/features/comptes/comptes.css";
+import "@/features/seances/emploi.css";
 import "./presences.css";
 
 type Ligne = components["schemas"]["MaPresence"];
+type Justificatif = components["schemas"]["JustificatifPublic"];
 
 const HORS_LIGNE = "Pas de connexion internet. Réessayez quand le réseau revient.";
 const STATUTS: Record<string, { texte: string; icone: Icon; classe: string }> = {
@@ -17,18 +20,32 @@ const STATUTS: Record<string, { texte: string; icone: Icon; classe: string }> = 
   justifie: { texte: "Absence justifiée", icone: FileText, classe: "justifie" },
 };
 const valide = (l: Ligne) => l.statut === "present" || l.statut === "en_retard";
+// « absence justifiée » → « absences justifiées » : chaque mot prend un s
+const pluriel = (texte: string, n: number) => (n > 1 ? texte.replace(/(\S+)/g, "$1s") : texte);
 const pourcent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
 /** L'étudiant voit ses présences : le bilan, puis chaque EC et chaque séance (SPEC F5). */
 export default function MesPresences() {
   const [lignes, setLignes] = useState<Ligne[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [justifs, setJustifs] = useState<Justificatif[]>([]);
+  const [aJustifier, setAJustifier] = useState<Ligne | null>(null);
+  const [annonce, setAnnonce] = useState<string | null>(null);
   useEffect(() => {
     api
       .GET("/presences/moi")
       .then(({ data, error }) => (data ? setLignes(data) : setErreur(messageErreur(error))))
       .catch(() => setErreur(HORS_LIGNE));
+    // sans la liste des justificatifs, la page reste utile : on n'affiche simplement pas leur état
+    api
+      .GET("/justificatifs/moi")
+      .then(({ data }) => data && setJustifs(data))
+      .catch(() => {});
   }, []);
+
+  // le plus récent d'abord (ordre du serveur) : c'est lui qui donne l'état de la séance
+  const dernier = new Map<number, Justificatif>();
+  for (const j of justifs) if (!dernier.has(j.seance_id)) dernier.set(j.seance_id, j);
 
   const parEC = new Map<number, Ligne[]>();
   for (const l of lignes ?? []) parEC.set(l.ec_id, [...(parEC.get(l.ec_id) ?? []), l]);
@@ -38,6 +55,14 @@ export default function MesPresences() {
       <div className="m-salut">
         <h1>Mes présences</h1>
         <p>Une séance est validée quand vous en suivez au moins 85 %. Le calcul est fait à la fin de chaque séance.</p>
+      </div>
+      <div aria-live="polite">
+        {annonce && (
+          <p className="k-message">
+            <CheckCircle weight="fill" aria-hidden="true" />
+            {annonce}
+          </p>
+        )}
       </div>
       {erreur && (
         <p className="k-message k-message--erreur" role="alert">
@@ -53,12 +78,23 @@ export default function MesPresences() {
           <Bilan lignes={lignes} />
           <div className="pr-ecs">
             {[...parEC.values()].map((l) => (
-              <CarteEC key={l[0].ec_id} lignes={l} />
+              <CarteEC key={l[0].ec_id} lignes={l} justifs={dernier} onJustifier={setAJustifier} />
             ))}
           </div>
         </>
       )}
       {!lignes && !erreur && <p className="m-sec">Chargement…</p>}
+      {aJustifier && (
+        <Justifier
+          ligne={aJustifier}
+          onFermer={() => setAJustifier(null)}
+          onFait={(j) => {
+            setJustifs((liste) => [j, ...liste]);
+            setAJustifier(null);
+            setAnnonce("Justificatif envoyé. La scolarité va l'examiner.");
+          }}
+        />
+      )}
     </Coquille>
   );
 }
@@ -91,7 +127,7 @@ function Bilan({ lignes }: { lignes: Ligne[] }) {
         <ul className="pr-compteurs">
           {Object.entries(STATUTS).map(([cle, s]) => (
             <li key={cle}>
-              <strong>{compte(cle)}</strong> {s.texte.toLowerCase()}
+              <strong>{compte(cle)}</strong> {pluriel(s.texte.toLowerCase(), compte(cle))}
             </li>
           ))}
         </ul>
@@ -100,7 +136,9 @@ function Bilan({ lignes }: { lignes: Ligne[] }) {
   );
 }
 
-function CarteEC({ lignes }: { lignes: Ligne[] }) {
+type PropsEC = { lignes: Ligne[]; justifs: Map<number, Justificatif>; onJustifier: (l: Ligne) => void };
+
+function CarteEC({ lignes, justifs, onJustifier }: PropsEC) {
   const e = lignes[0];
   const ok = lignes.filter(valide).length;
   return (
@@ -129,10 +167,27 @@ function CarteEC({ lignes }: { lignes: Ligne[] }) {
                 {s.texte}
                 <span className="pr-taux">{Math.round(l.taux)} %</span>
               </span>
+              <EtatJustificatif ligne={l} j={justifs.get(l.seance_id)} onJustifier={onJustifier} />
             </li>
           );
         })}
       </ul>
     </article>
+  );
+}
+
+/** Sous une absence ou un retard : justificatif en cours, refusé (avec le motif), ou bouton pour en déposer un. */
+function EtatJustificatif({ ligne: l, j, onJustifier }: { ligne: Ligne; j?: Justificatif; onJustifier: (l: Ligne) => void }) {
+  if (l.statut !== "absent" && l.statut !== "en_retard") return null;
+  if (j?.statut === "en_attente") return <p className="pr-justif">Justificatif envoyé, en cours d'examen par la scolarité.</p>;
+  return (
+    <div className="pr-justif">
+      {j?.statut === "refuse" && (
+        <p className="pr-justif__refus">Justificatif refusé{j.commentaire ? ` : ${j.commentaire}` : "."}</p>
+      )}
+      <button type="button" className="m-btn m-btn--trait" onClick={() => onJustifier(l)}>
+        {j?.statut === "refuse" ? "Envoyer un autre justificatif" : "Justifier"}
+      </button>
+    </div>
   );
 }

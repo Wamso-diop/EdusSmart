@@ -15,6 +15,7 @@ const Grille = lazy(() => import("@/features/grille/Grille"));
 const EmploiDuTemps = lazy(() => import("@/features/seances/EmploiDuTemps"));
 const Planifier = lazy(() => import("@/features/seances/Planifier"));
 const MesPresences = lazy(() => import("@/features/presences/MesPresences"));
+const Justificatifs = lazy(() => import("@/features/justificatifs/Justificatifs"));
 const Scan = lazy(() => import("@/features/salle/Scan"));
 const ClasseVirtuelle = lazy(() => import("@/features/salle/ClasseVirtuelle"));
 const AccueilResponsable = lazy(() => import("@/features/accueil/AccueilResponsable"));
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/presences" element={<Protege roles={["etudiant", "delegue"]}><MesPresences /></Protege>} />
           <Route path="/scan/:id" element={<Protege roles={["etudiant", "delegue"]}><Scan /></Protege>} />
           <Route path="/grille" element={<Protege roles={["admin", "scolarite"]}><Grille /></Protege>} />
+          <Route path="/justificatifs" element={<Protege roles={["scolarite", "admin"]}><Justificatifs /></Protege>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
