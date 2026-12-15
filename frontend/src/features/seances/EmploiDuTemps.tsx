@@ -208,13 +208,19 @@ function CarteSeance({ s, gestion, enseignant, onAction }: {
   enseignant: boolean;
   onAction?: (a: Action) => void;
 }) {
-  const [ouverture] = useState(() => Date.now());
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  useEffect(() => {
+    const minuterie = setInterval(() => setMaintenant(Date.now()), 30_000); // le bouton apparaît sans recharger
+    return () => clearInterval(minuterie);
+  }, []);
   // Le serveur refuse de toute façon une séance commencée ou déjà annulée.
-  const modifiable = onAction && s.statut === "planifiee" && Date.parse(s.debut) > ouverture;
-  // Enseignant et étudiants : lien vers la classe virtuelle, de 10 min avant le début jusqu'à la fin.
+  const modifiable = onAction && s.statut === "planifiee" && Date.parse(s.debut) > maintenant;
+  // Lien vers la salle de 10 min avant le début jusqu'à la fin, et tant qu'elle n'est pas terminée.
+  // L'enseignant y va aussi pour un cours en salle : c'est là qu'il affiche le QR code.
   const rejoindre =
-    !gestion && s.mode !== "salle" && ["planifiee", "en_cours"].includes(s.statut) &&
-    ouverture >= Date.parse(s.debut) - 10 * 60_000 && ouverture < Date.parse(s.fin);
+    !gestion && (enseignant || s.mode !== "salle") &&
+    (s.statut === "en_cours" ||
+      (s.statut === "planifiee" && maintenant >= Date.parse(s.debut) - 10 * 60_000 && maintenant < Date.parse(s.fin)));
   const annulee = s.statut === "annulee";
   const Icone = s.mode === "salle" ? MapPin : VideoCamera;
   return (
