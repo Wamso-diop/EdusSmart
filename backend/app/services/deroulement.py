@@ -1,0 +1,123 @@
+"""Déroulement d'une séance (SPEC F4, F5) : l'enseignant la démarre et la termine (heures réelles
+enregistrées) ; à la fin, la présence de chaque étudiant des classes est calculée et enregistrée,
+sans validation de l'enseignant (Boris, 14/12/2026)."""
+
+from datetime import timedelta
+
+from sqlmodel import Session, col, select
+
+from app.core import horloge
+from app.models import (
+    CheckIn,
+    Classe,
+    Heartbeat,
+    Presence,
+    Role,
+    Seance,
+    SeanceClasse,
+    Utilisateur,
+    UtilisateurRole,
+)
+from app.services import presence
+from app.services.audit import journaliser
+from app.services.seances import ErreurSeance
+
+OUVERTURE_AVANT = timedelta(minutes=10)  # « Rejoindre » actif 10 min avant (SPEC F4)
+
+
+def _sienne(session: Session, enseignant: Utilisateur, seance_id: int) -> Seance:
+    seance = session.get(Seance, seance_id)
+    # Une séance d'un autre enseignant répond comme une séance inexistante.
+    if seance is None or seance.enseignant_id != enseignant.id:
+        raise ErreurSeance("seance_introuvable", "Séance introuvable.")
+    return seance
+
+
+def etudiants(session: Session, seance_id: int) -> list[Utilisateur]:
+    """Étudiants et délégués actifs des classes de la séance (comptes validés ou importés)."""
+    classes = session.exec(
+        select(Classe)
+        .join(SeanceClasse, col(SeanceClasse.classe_id) == Classe.id)
+        .where(SeanceClasse.seance_id == seance_id)
+    ).all()
+    comptes = session.exec(
+        select(Utilisateur)
+        .join(UtilisateurRole, col(UtilisateurRole.utilisateur_id) == Utilisateur.id)
+        .join(Role, col(Role.id) == UtilisateurRole.role_id)
+        .where(
+            col(Role.code).in_(["etudiant", "delegue"]),
+            col(Utilisateur.actif).is_(True),
+            col(Utilisateur.inscription_statut).is_distinct_from("en_attente"),
+            col(Utilisateur.inscription_statut).is_distinct_from("refuse"),
+        )
+    ).all()
+    dans = {(c.filiere_id, c.niveau) for c in classes}
+    return sorted(
+        {u.id: u for u in comptes if (u.filiere_id, u.niveau) in dans}.values(), key=lambda u: u.id
+    )
+
+
+def demarrer(session: Session, enseignant: Utilisateur, seance_id: int) -> Seance:
+    seance = _sienne(session, enseignant, seance_id)
+    if seance.statut != "planifiee":
+        raise ErreurSeance("seance_figee", "Cette séance n'est plus à démarrer.")
+    maintenant = horloge.maintenant()
+    if maintenant < seance.debut_prevu - OUVERTURE_AVANT:
+        raise ErreurSeance(
+            "trop_tot", "La séance se démarre au plus tôt 10 minutes avant le début."
+        )
+    if maintenant >= seance.fin_prevue:
+        raise ErreurSeance(
+            "trop_tard", "L'heure de fin prévue est passée : faites reporter la séance."
+        )
+    seance.debut_reel, seance.statut = maintenant, "en_cours"
+    journaliser(
+        session, enseignant.id, "demarrer", "seance", seance_id, apres={"debut": maintenant}
+    )
+    session.commit()
+    session.refresh(seance)
+    return seance
+
+
+def terminer(session: Session, enseignant: Utilisateur, seance_id: int) -> Seance:
+    seance = _sienne(session, enseignant, seance_id)
+    if seance.statut != "en_cours":
+        raise ErreurSeance("seance_figee", "Seule une séance en cours peut être terminée.")
+    seance.fin_reelle, seance.statut = horloge.maintenant(), "terminee"
+    bilan = {}
+    if seance.fin_reelle > seance.debut_reel:
+        for etu in etudiants(session, seance_id):
+            bilan[etu.id] = _enregistrer(session, seance, etu.id)
+    journaliser(
+        session, enseignant.id, "terminer", "seance", seance_id,
+        apres={"fin": seance.fin_reelle, "presences": bilan},
+    )  # fmt: skip
+    session.commit()
+    session.refresh(seance)
+    return seance
+
+
+def _enregistrer(session: Session, seance: Seance, etudiant_id: int) -> str:
+    filtre = (col(Heartbeat.seance_id) == seance.id, col(Heartbeat.etudiant_id) == etudiant_id)
+    signaux = [
+        presence.Signal(h.horodatage, h.visible)
+        for h in session.exec(select(Heartbeat).where(*filtre))
+    ]
+    checks = [
+        presence.CheckIn(c.envoye_a, c.repondu_a)
+        for c in session.exec(
+            select(CheckIn).where(
+                CheckIn.seance_id == seance.id, CheckIn.etudiant_id == etudiant_id
+            )
+        )
+    ]
+    r = presence.calculer(seance.debut_reel, seance.fin_reelle, signaux, checks)
+    ligne = session.exec(
+        select(Presence).where(Presence.seance_id == seance.id, Presence.etudiant_id == etudiant_id)
+    ).first() or Presence(seance_id=seance.id, etudiant_id=etudiant_id, statut=r.statut)
+    ligne.minutes_actives, ligne.taux, ligne.statut, ligne.arrive_a = (
+        r.minutes_actives, r.taux, r.statut, r.arrive_a,
+    )  # fmt: skip
+    ligne.calcule_le = horloge.maintenant()
+    session.add(ligne)
+    return r.statut

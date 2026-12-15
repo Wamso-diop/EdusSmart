@@ -35,7 +35,7 @@ from app.schemas.seances import (
     SeanceCreation,
     SeancePublique,
 )
-from app.services import seances
+from app.services import deroulement, seances
 from app.services.seances import ErreurSeance
 
 router = APIRouter(prefix="/seances", tags=["seances"])
@@ -143,6 +143,27 @@ def enseignants(acteur: Planificateur, session: SessionDep) -> list[EnseignantCh
         .order_by(col(Utilisateur.nom), col(Utilisateur.prenom))
     ).all()
     return [EnseignantChoix(id=u.id, nom=u.nom, prenom=u.prenom) for u in comptes]
+
+
+Enseignant = Annotated[Utilisateur, Depends(exige_role("enseignant"))]
+
+
+@router.post("/{seance_id}/demarrer", response_model=SeancePublique, responses=_ERREURS)
+def demarrer(seance_id: int, moi: Enseignant, session: SessionDep) -> SeancePublique:
+    """L'enseignant de la séance la démarre, au plus tôt 10 min avant ; heure réelle notée."""
+    try:
+        return _une(session, deroulement.demarrer(session, moi, seance_id))
+    except ErreurSeance as e:
+        raise _http(e) from e
+
+
+@router.post("/{seance_id}/terminer", response_model=SeancePublique, responses=_ERREURS)
+def terminer(seance_id: int, moi: Enseignant, session: SessionDep) -> SeancePublique:
+    """L'enseignant termine la séance ; la présence de chaque étudiant est calculée."""
+    try:
+        return _une(session, deroulement.terminer(session, moi, seance_id))
+    except ErreurSeance as e:
+        raise _http(e) from e
 
 
 Suivi = Annotated[

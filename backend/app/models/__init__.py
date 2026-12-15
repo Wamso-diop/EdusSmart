@@ -14,6 +14,7 @@ from app.models.planning import (  # noqa: F401
     Seance,
     SeanceClasse,
 )
+from app.models.presence import CheckIn, Heartbeat, Presence  # noqa: F401
 from app.models.referentiel import (  # noqa: F401
     EC,
     UE,
