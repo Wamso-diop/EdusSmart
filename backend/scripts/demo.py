@@ -10,6 +10,7 @@ Refusé en production.
 """
 
 import logging
+import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -28,7 +29,8 @@ from app.core.db import engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.models import EC, Evaluation, Filiere, Seance, Utilisateur  # noqa: E402
 
-MDP = "pluie-de-mangues-a-bonamoussadi"
+# Démo publique : mot de passe hors du dépôt (variable Render). Le défaut ne sert qu'en local et en e2e.
+MDP = os.environ.get("DEMO_MOT_DE_PASSE") or "pluie-de-mangues-a-bonamoussadi"
 DOUALA = ZoneInfo("Africa/Douala")
 REFERENTIEL = Path(__file__).resolve().parents[2] / "docs" / "referentiel"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

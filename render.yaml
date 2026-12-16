@@ -12,7 +12,7 @@ services:
     buildCommand: pip install uv && uv sync --frozen --no-dev
     startCommand: >-
       uv run --no-sync alembic upgrade head &&
-      uv run --no-sync python scripts/demo.py &&
+      (uv run --no-sync python scripts/demo.py || echo "démo : données non rechargées") &&
       uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
       --proxy-headers --forwarded-allow-ips '*'
     healthCheckPath: /health
@@ -27,6 +27,8 @@ services:
       - key: DATABASE_URL       # Supabase > Connect > Session pooler (port 5432)
         sync: false
       - key: FRONTEND_ORIGIN    # l'adresse Vercel, ex. https://edusmart-enspd.vercel.app
+        sync: false
+      - key: DEMO_MOT_DE_PASSE  # mot de passe des comptes de démo, jamais celui du dépôt
         sync: false
       - key: GEMINI_API_KEY     # facultatif : sans clé, les fonctions IA sont désactivées
         sync: false
