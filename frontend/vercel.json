@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:chemin*", "destination": "https://edusmart-api.onrender.com/:chemin*" },
+    { "source": "/api/:chemin*", "destination": "https://edusmart-api-0n2v.onrender.com/:chemin*" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [

@@ -77,10 +77,10 @@ salle de cours va directement à Render.
 2. **Render** : *New* > *Blueprint*, choisir ce dépôt (le fichier `render.yaml` décrit le service).
    Renseigner `DATABASE_URL` (l'adresse Supabase) et `FRONTEND_ORIGIN` (l'adresse Vercel, à
    compléter après l'étape 3). Le premier démarrage crée les tables et les données de démonstration.
-   Noter l'adresse du service, par exemple `https://edusmart-api.onrender.com`.
+   Noter l'adresse du service, par exemple `https://edusmart-api-0n2v.onrender.com`.
 3. **Vercel** : *Add New* > *Project*, choisir ce dépôt, *Root Directory* : `frontend`. Ajouter la
-   variable `VITE_WS_URL` = `wss://edusmart-api.onrender.com` (l'adresse Render, en `wss://`).
-   Si l'adresse Render n'est pas `edusmart-api.onrender.com`, la corriger aussi dans
+   variable `VITE_WS_URL` = `wss://edusmart-api-0n2v.onrender.com` (l'adresse Render, en `wss://`).
+   Si l'adresse Render n'est pas `edusmart-api-0n2v.onrender.com`, la corriger aussi dans
    `frontend/vercel.json`.
 
 Limites de l'offre gratuite : l'API s'endort après 15 minutes sans visite (le premier chargement
